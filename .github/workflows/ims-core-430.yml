@@ -1,4 +1,4 @@
-name: 4.3.0 isolated IMS core
+name: 4.3.0 isolated IMS candidate
 on:
   push:
     branches: [feature/muscle-stimulus-4.3.0]
@@ -16,10 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: IMS reference, unit, security and performance tests
-        run: node --test tests/ims-core.test.cjs
+      - name: IMS reference, unit, security, performance and UI contracts
+        run: node --test tests/ims-core.test.cjs tests/ims-ui.test.cjs
       - name: Existing knowledge, observation and progression regression
-        run: node --test tests/exercise-knowledge-420.test.cjs tests/data-quality-safety.test.cjs tests/unified-fatigue-e1rm-warmup.test.cjs tests/adaptive-integration.test.cjs tests/staging-release.test.cjs
+        run: node --test tests/exercise-knowledge-420.test.cjs tests/data-quality-safety.test.cjs tests/unified-fatigue-e1rm-warmup.test.cjs tests/adaptive-integration.test.cjs tests/staging-release.test.cjs tests/intelligent-progression-release-414.test.cjs tests/dashboard-single-fatigue.test.cjs tests/progress-v2.test.cjs
   integrity:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -32,7 +32,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Exact production runtime guard and isolated preview additions
+      - name: Exact production runtime guard and reviewed preview changes
+        run: node scripts/verify-ims-core-430.cjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Local only IMS and existing browser regression
         run: |
           set -euo pipefail
-          node scripts/verify-ims-core-430.cjs
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/ims-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/preview/ >/dev/null && break; sleep 1; done
+          node tests/ims-ui-browser-430.cjs
+          node tests/exercise-knowledge-browser-420.cjs
+          node tests/ipe-414-final-browser.cjs
+          node -e "require('./tests/trainer-browser-smoke.cjs')('preview').catch(e=>{console.error(e);process.exitCode=1})"
