@@ -1,0 +1,32 @@
+name: 4.2.0 isolated knowledge core gate
+on:
+  push:
+    branches: [feature/knowledge-base-4.2.0]
+permissions:
+  contents: read
+jobs:
+  knowledge-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm exact head and immutable existing runtime
+        env:
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git fetch --no-tags --depth=1 origin 9f4389c07182c194ae2a4361abb089f3a348b7e3
+          git diff --exit-code 9f4389c07182c194ae2a4361abb089f3a348b7e3 HEAD -- . ':!docs' ':!tests/exercise-knowledge-420.test.cjs' ':!preview/modules/exercise-knowledge-data.js' ':!preview/modules/exercise-knowledge-core.js' ':!.github/workflows/exercise-knowledge-420.yml'
+      - name: Validate knowledge and actual baseline catalog
+        run: node --test tests/exercise-knowledge-420.test.cjs
+      - name: Existing progression and data safety regression
+        run: |
+          node --test tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs tests/intelligent-progression-integration-414.test.cjs tests/intelligent-progression-explanation-414.test.cjs tests/data-quality-safety.test.cjs tests/trainer-preparation.test.cjs tests/trainer-drafts.test.cjs
+          SAFETY_SURFACE=production node --test tests/data-quality-safety.test.cjs
