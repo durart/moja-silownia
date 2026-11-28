@@ -29,7 +29,11 @@ const {chromium}=require('playwright');
     assert.match(await third.locator('.ipe-next').textContent(),/15 powt.*RIR co najmniej 2/);
     assert.match(await third.locator('.ipe-evidence').textContent(),/1 · ostrożna propozycja/);
     assert.equal(await card.locator('.ipe-set-goal').count(),3);
-    assert.equal(await card.locator('.ipe-details').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true);
+    const toggle=card.locator('.compact-advisor-toggle');
+    await toggle.waitFor({state:'visible'});
+    if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+    assert.equal(await card.locator('.ipe-details').isVisible(),true);
+    assert.equal(await card.locator('.ipe-details').evaluate(el=>el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1),true);
     const before=await page.evaluate(()=>JSON.stringify(state.sessions));
     await card.locator('#r_0_0_w').fill('42.5');
     assert.equal(await card.locator('#r_0_0_w').inputValue(),'42.5');
@@ -48,6 +52,35 @@ const {chromium}=require('playwright');
     await page.evaluate(()=>{state.trainerSettings={explanation:false};renderPlanWorkout();});
     assert.equal(await card.locator('.advisor-progression').count(),0);
     assert.equal(await card.locator('.ipe-details').count(),0);
+    // U02, U03: exact messages on a fresh synthetic draft, not stale prior advice.
+    const reset=async(step,missingRir)=>page.evaluate(({before,step,missingRir})=>{
+      state.sessions=JSON.parse(before);
+      if(missingRir)state.sessions[0].sets[1].rir=null;
+      state.exercises.find(e=>e.id==='ipe-dom-bench').equipmentStepKg=step;
+      state.activeExerciseNotes={};state.trainerSettings={};
+      MojaTrainerDrafts.initialize(state);renderPlanWorkout();
+      if(!save())throw Error('Synthetic draft save failed');
+    },{before,step,missingRir});
+    await reset(10,false);
+    assert.match(await third.locator('.ipe-why').textContent(),/skok ciężaru przekracza limit/);
+    assert.equal(await third.locator('.ipe-next').count(),0);
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'50');
+    await reset(2.5,true);
+    assert.equal(await card.locator('.ipe-set-goal').count(),0);
+    assert.match(await card.locator('.advisor-progression p').textContent(),/RIR/);
+    await reset(2.5,false);
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'52.5');
+    // R03: prove that actual new IPE recommendations survive offline reload.
+    await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+    if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload({waitUntil:'load'});
+    await page.evaluate(()=>{tab('workout');renderPlanWorkout();});
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'52.5');
+    assert.match(await third.locator('.ipe-today').textContent(),/52,5 kg × 12/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(state.sessions)),before);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'ipe-dom-production-sentinel');
     assert.deepEqual(errors,[]);
     console.log('IPE DOM live edit, safety and history passed width '+width);
    }finally{await context.close();}
