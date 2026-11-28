@@ -18,7 +18,7 @@
     },
     "assistant/assistant-progression-ui.js": {
       "production": "8b2e476c80ca786cee37f06e0e140e577fd7bad8",
-      "preview": "1af27edf59edb6f7d7cce1e9ac957845c08b69c4"
+      "preview": "5d736710b3dc7106c97be252c6f399cf1d78abf5"
     },
     "assistant/assistant-progression.css": {
       "production": "225b9ddf3bb4aab043a1bab0d339af6e15c74dc5",
@@ -30,7 +30,7 @@
     },
     "assistant/trainer-preparation.js": {
       "production": "38e21da0028d16be1ed576259fd0554039a4b8fc",
-      "preview": "f8b17605d544dfc8206843541c06fa8fd10f122e"
+      "preview": "3a8cd9ff99ecc8c19579af87b39c101b2d204dab"
     },
     "assistant/trainer-workout-ui.js": {
       "production": "d4b883135f0b6835962e3c9b6ced4ee996823d57",
@@ -39,7 +39,7 @@
   },
   "integrity": {
     "productionRef": "3ae304d9d4cd1a4b26ed6043bad3793fae98129a",
-    "previewRef": "fa05006b7f72a848f6e527b530997553f6ab4160",
+    "previewRef": "86f74a4ccc51ad8cad5e37c01cb567c26ab130f4",
     "stagingBaseRef": "3ae304d9d4cd1a4b26ed6043bad3793fae98129a",
     "previousReleaseRef": "3ae304d9d4cd1a4b26ed6043bad3793fae98129a",
     "stagingAllowedPaths": [
