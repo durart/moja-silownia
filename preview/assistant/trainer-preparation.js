@@ -182,9 +182,10 @@
           if(!rows[i]||rows[i].weight===null||protectedRows[i])continue;
           const change=next.action.startsWith('increase_')&&!changedDraft;
           const action=change?next.action:next.action==='review'?'review':'hold';
+          const baseWeight=rows[i].weight,baseReps=rows[i].reps;
           if(change){rows[i]={...rows[i],weight:next.weight,reps:next.reps};applied=true;}
           const why=changedDraft&&next.action.startsWith('increase_')?'draft_context_changed':next.reason;
-          decisions.push({index:i,action,reason:why,weight:rows[i].weight,reps:rows[i].reps,observations:candidate.observations,tentative:change&&next.tentative===true});
+          decisions.push({index:i,action,reason:why,weight:rows[i].weight,reps:rows[i].reps,baseWeight,baseReps,observations:candidate.observations,tentative:change&&next.tentative===true});
           if(explanation)rows[i].explanation=explanation.explain({reason:action==='hold'?'maintain':action,observations:candidate.observations,comparable:true});
         }
       }

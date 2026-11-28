@@ -34,13 +34,13 @@
   function removeRow(id,slot,index,completed) {
     const record=drafts.get(state,id,slot);
     if(!record||!drafts.row(state,id,slot,index))return null;
-    const previousRows=structuredClone(record.rows),previousActive=structuredClone(state.active);
+    const previousRecord=structuredClone(record),previousActive=structuredClone(state.active);
     if(!drafts.removeRow(state,id,slot,index))return null;
     const item=completed[index];
     if(item)state.active=state.active.filter(x=>x!==item);
     const key=Number.isInteger(slot)?'planSetIndex':'manualSetIndex';
     completed.forEach((set,i)=>{if(set&&i>index)set[key]=i-1;});
-    if(!save()){record.rows=previousRows;state.active=previousActive;return false;}
+    if(!save()){Object.keys(record).forEach(k=>delete record[k]);Object.assign(record,previousRecord);state.active=previousActive;return false;}
     return true;
   }
   function removeExercise(id,slot){return drafts.removeExercise(state,id,slot);}
@@ -54,12 +54,32 @@
     const manual=/^m_(.+)_(\d+)_(w|r|rir|type)$/.exec(input.id);
     return manual?{id:manual[1],slot:null,index:Number(manual[2]),field:fieldNames[manual[3]]}:null;
   }
+  function syncManagedCard(id,slot,card){
+    if(!card||!drafts.get(state,id,slot)?.advice?.ipeVersion)return;
+    const completed=Number.isInteger(slot)?planSets(id,slot):manualSetRows(id);
+    const plan=state.plans?.find(p=>p.id===state.activePlan);
+    let target=Number.isInteger(slot)?plan?.targets?.[slot]:null;
+    if(target&&state.workoutSwaps?.[slot]===id)target={...target,weight:null,setDetails:target.setDetails?.map(detail=>({...detail,weight:null}))};
+    const record=drafts.ensure(state,id,slot,target,completed).entry;
+    if(!record)return;
+    record.rows.forEach((value,i)=>{
+      if(completed[i]||value?.edited)return;
+      const prefix=Number.isInteger(slot)?'r_'+slot+'_'+i:'m_'+id+'_'+i;
+      for(const [suffix,field] of [['w','weight'],['r','reps']]){
+        const input=document.getElementById(prefix+'_'+suffix);
+        if(input&&!input.closest('.hevy-done'))input.value=value[field]??'';
+      }
+      const hint=document.getElementById(prefix+'_w')?.closest('.hevy-set')?.querySelector('.adaptive-explanation');
+      if(hint){const message=explanationText(value);if(message)hint.textContent=message;else hint.remove();}
+    });
+    window.MojaAdvisorProgressionUI?.refreshAdvice(card,record.advice);
+  }
   function onInput(event) {
     if(!drafts.active(state)||event.target.closest('.hevy-done'))return;
     const identity=inputIdentity(event.target);
     if(!identity)return;
     const {id,slot,index,field}=identity;
-    if(drafts.change(state,id,slot,index,field,event.target.value)){event.target.closest('.hevy-set')?.querySelector('.adaptive-explanation')?.remove();const summary=event.target.closest('[data-workout-slot]')?.querySelector('.adaptive-exercise-explanation');if(summary)summary.textContent=exerciseExplanation(id,slot);save();}
+    if(drafts.change(state,id,slot,index,field,event.target.value)){event.target.closest('.hevy-set')?.querySelector('.adaptive-explanation')?.remove();const card=event.target.closest('.exercise-card');syncManagedCard(id,slot,card);const summary=card?.querySelector('.adaptive-exercise-explanation')??event.target.closest('[data-workout-slot]')?.querySelector('.adaptive-exercise-explanation');if(summary)summary.textContent=exerciseExplanation(id,slot);save();}
   }
   function caution(id,card) {
     if(!drafts.active(state)||!flags.has(state.activeExerciseNotes?.[id]?.flag))return;
@@ -94,7 +114,7 @@
       }
     });
     if(record.reason!=='review'){record.reason='review';changed=true;}
-    if(changed){card?.querySelectorAll('.adaptive-explanation').forEach(el=>el.remove());const summary=card?.querySelector('.adaptive-exercise-explanation');if(summary)summary.textContent=exerciseExplanation(id,slot);save();}
+    if(changed){syncManagedCard(id,slot,card);card?.querySelectorAll('.adaptive-explanation').forEach(el=>el.remove());const summary=card?.querySelector('.adaptive-exercise-explanation');if(summary)summary.textContent=exerciseExplanation(id,slot);save();}
   }
   function renderSettings(root) {
     if(!root)return;

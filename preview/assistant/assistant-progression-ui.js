@@ -156,6 +156,14 @@ function decorate(root,mode){
  }
 }
 function safely(root,mode){try{decorate(root,mode)}catch(error){console.warn('Wskazówki progresji są niedostępne',error)}}
+function refreshAdvice(card,result){
+ if(!result?.ipeVersion)return;
+ const box=card?.querySelector('.advisor-progression');if(!box)return;
+ const meta=guidance(result),title=box.querySelector('strong'),reason=box.querySelector('p');
+ if(title)title.textContent=meta.label;if(reason)reason.textContent=result.reason;
+ for(const tone of ['progress','steady','caution','neutral'])box.classList.toggle('advisor-'+tone,tone===meta.tone);
+}
+window.MojaAdvisorProgressionUI=Object.freeze({refreshAdvice});
 function init(){
  if(window.__mojaAdvisorProgressionReady)return;
  window.__mojaAdvisorProgressionReady=true;

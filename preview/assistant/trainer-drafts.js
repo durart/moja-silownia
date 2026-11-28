@@ -80,6 +80,29 @@
     }
     return entry;
   }
+  // A manual change invalidates pending IPE escalation immediately, even before the next render.
+  function invalidatePending(entry){
+    const advice=entry.advice;
+    if(!advice?.ipeVersion||!Array.isArray(advice.decisions))return;
+    let changed=false;
+    const decisions=advice.decisions.flatMap(d=>{
+      if(!d||!Number.isSafeInteger(d.index)||typeof d.action!=='string')return [];
+      const row=entry.rows[d.index];
+      if(!row||row.edited||row.weight!==d.weight||row.reps!==d.reps)return [];
+      if(!d.action.startsWith('increase_'))return [d];
+      const weight=validNumber(d.baseWeight,0,10000)?d.baseWeight:null;
+      const reps=validNumber(d.baseReps,1,10000,true)?d.baseReps:null;
+      entry.rows[d.index]={...row,weight,reps};
+      if(explanation&&weight!==null&&reps!==null)entry.rows[d.index].explanation=explanation.explain({reason:'maintain',observations:d.observations,comparable:true});
+      else delete entry.rows[d.index].explanation;
+      changed=true;
+      return [{...d,weight,reps,action:'hold',reason:'draft_context_changed',tentative:false}];
+    });
+    if(changed||decisions.length!==advice.decisions.length){
+      entry.advice={...advice,action:'maintain',suggestedWeight:null,decisions,reason:'Zmieniono serię. Pozostałe propozycje progresji zostały wycofane.'};
+      if(entry.reason==='progression')entry.reason='history';
+    }
+  }
   function ensure(state,id,slot,target,completed=[]) {
     if (!active(state)) return {entry:null,changed:false};
     const existing=get(state,id,slot);
@@ -147,18 +170,20 @@
       const limits=field==='weight'?[0,10000,false]:field==='reps'?[1,10000,true]:field==='durationSeconds'?[1,86400,true]:[0,5,true];
       if (!validNumber(value,...limits)) return false;
     }
-    delete prior.explanation;entry.rows[index]={...prior,[field]:value,edited:true};reconcileAdvice(entry);return true;
+    delete prior.explanation;entry.rows[index]={...prior,[field]:value,edited:true};invalidatePending(entry);reconcileAdvice(entry);return true;
   }
   function capture(state,id,slot,index,actual) {
     const entry=get(state,id,slot);
     if (!entry||!row(state,id,slot,index)) return false;
     const previous=row(state,id,slot,index);
     entry.rows[index]={...normalizeRow(previous.measurementType==='duration'?{...actual,measurementType:'duration'}:{...actual,targetRir:previous.targetRir}),edited:true};
+    if(previous.weight!==actual?.weight||previous.reps!==actual?.reps||previous.setType!==(actual?.setType??'W')||!validNumber(actual?.rir,0,5,true)||actual.rir<(previous.targetRir??2))invalidatePending(entry);
     reconcileAdvice(entry);return true;
   }
   function append(state,id,slot,previous) {
     const entry=get(state,id,slot);
     if (!entry||entry.rows.length>=MAX_ROWS) return false;
+    invalidatePending(entry);
     const tail=normalizeRow(entry.rows.at(-1));
     const last=normalizeRow(tail.measurementType==='duration'&&previous?.measurementType!=='duration'?tail:previous??tail);
     entry.rows.push(last.measurementType==='duration'?{...last,edited:true}:{...last,rir:null,edited:true});entry.manualSetCount=true;return true;
@@ -166,6 +191,7 @@
   function removeRow(state,id,slot,index) {
     const entry=get(state,id,slot);
     if (!entry||!row(state,id,slot,index)) return false;
+    invalidatePending(entry);
     entry.rows.splice(index,1);entry.manualSetCount=true;if(entry.advice?.ipeVersion){entry.advice={...entry.advice,action:'maintain',suggestedWeight:null,decisions:[],reason:'Zmieniono układ serii. Sprawdź obciążenia ręcznie.'};entry.reason='history';}return true;
   }
   function refreshMode(state,id,slot,target,completed=[]) {

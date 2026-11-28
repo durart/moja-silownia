@@ -24,7 +24,7 @@ jobs:
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           git fetch --no-tags --depth=1 origin 3ae304d9d4cd1a4b26ed6043bad3793fae98129a
           git diff --exit-code 3ae304d9d4cd1a4b26ed6043bad3793fae98129a HEAD -- . ':!preview' ':!docs' ':!tests' ':!.github/workflows/intelligent-progression-414.yml'
-          git diff --exit-code 3ae304d9d4cd1a4b26ed6043bad3793fae98129a HEAD -- preview ':!preview/assistant/intelligent-progression.js' ':!preview/assistant/intelligent-progression-history.js' ':!preview/assistant/trainer-preparation.js' ':!preview/assistant/trainer-drafts.js' ':!preview/assistant/assistant-progression-ui.js' ':!preview/index.html' ':!preview/sw.js'
+          git diff --exit-code 3ae304d9d4cd1a4b26ed6043bad3793fae98129a HEAD -- preview ':!preview/assistant/intelligent-progression.js' ':!preview/assistant/intelligent-progression-history.js' ':!preview/assistant/trainer-preparation.js' ':!preview/assistant/trainer-drafts.js' ':!preview/assistant/trainer-workout-ui.js' ':!preview/assistant/assistant-progression-ui.js' ':!preview/index.html' ':!preview/sw.js'
       - name: Run isolated policy and existing safety tests
         run: |
           node --test tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs tests/intelligent-progression-integration-414.test.cjs tests/data-quality-safety.test.cjs
@@ -38,3 +38,24 @@ jobs:
           cp -a tests "$RUNNER_TEMP/preview-domain/tests"
           cd "$RUNNER_TEMP/preview-domain"
           node --test tests/trainer-preparation.test.cjs tests/trainer-drafts.test.cjs tests/adaptive-adapter.test.cjs tests/adaptive-evidence.test.cjs tests/adaptive-prescription.test.cjs tests/adaptive-trends.test.cjs tests/adaptive-recovery.test.cjs tests/adaptive-explanation.test.cjs tests/progress-v2.test.cjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Local-only browser integration and existing smoke
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ipe-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/preview/ >/dev/null && break; sleep 1; done
+          node tests/intelligent-progression-browser-414.cjs
+          node tests/adaptive-browser.cjs
+          node -e "require('./tests/trainer-browser-smoke.cjs')('preview').catch(e=>{console.error(e);process.exitCode=1})"

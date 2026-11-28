@@ -39,3 +39,6 @@ test('browser global order and precache assets',()=>{const root=path.join(__dirn
 
 test('blocked indexed advice retains null-weight compatibility contract',()=>{const r=prepare({planId:null,slotIndex:null});assert.equal(r.advice.suggestedWeight,null);assert.equal(r.advice.action,'maintain');});
 test('uniform direct policy requires explicit clearance',()=>{const policy=require('../preview/assistant/intelligent-progression.js');assert.equal(policy.prescribeUniform({samples:[rows([50,50,50],[4,4,4],[15,15,15])],targets:[0,1,2].map(index=>({index,min:12,max:15,rir:2}))}).status,'blocked');});
+
+test('manual edit immediately invalidates pending progression before ensure',()=>{const s=state();drafts.initialize(s);draft(s);drafts.change(s,'bench',0,0,'weight',47.5);const r=drafts.get(s,'bench',0);assert.deepEqual(weights(r),[47.5,45,50]);assert.equal(r.rows[2].reps,15);assert.equal(r.advice.action,'maintain');});
+test('captured worse completed set immediately invalidates pending progression',()=>{const s=state();drafts.initialize(s);draft(s);drafts.capture(s,'bench',0,0,row(0,40,0,13));const r=drafts.get(s,'bench',0);assert.equal(r.rows[0].reps,13);assert.equal(r.rows[2].weight,50);assert.equal(r.advice.action,'maintain');});
