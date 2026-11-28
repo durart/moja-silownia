@@ -54,8 +54,8 @@
   function analyze(input){
    if(!ready)return fail('unavailable');
    if(!object(input))return fail('invalid_input');
-   const plans=get(input,'plans'),schedule=get(input,'schedule'),goal=get(input,'goal'),priorityGroup=get(input,'priorityGroup')??null,priorityExerciseId=get(input,'priorityExerciseId')??null;
-   if(!Array.isArray(plans)||plans.length>MAX_PLANS||!Array.isArray(schedule)||schedule.length>7||!array(schedule)||!['strength','hypertrophy','mixed'].includes(goal)||
+   const plans=get(input,'plans'),schedule=get(input,'schedule'),goal=get(input,'goal'),priorityGroup=get(input,'priorityGroup')??null,priorityExerciseId=get(input,'priorityExerciseId')??null,cycleDays=get(input,'cycleDays')??7;
+   if(!Array.isArray(plans)||plans.length>MAX_PLANS||!Array.isArray(schedule)||![7,14].includes(cycleDays)||schedule.length>cycleDays||!array(schedule)||!['strength','hypertrophy','mixed'].includes(goal)||
      (priorityGroup!==null&&!ids.has(priorityGroup))||(priorityExerciseId!==null&&!knownId(priorityExerciseId)))return fail('invalid_input');
    if(!schedule.length)return fail('no_schedule');
    let priorityPolicy=null;
@@ -63,7 +63,7 @@
    const usedDays=new Set(),entries=[];
    for(const entry of schedule){
     const day=get(entry,'day'),planIndex=get(entry,'planIndex');
-    if(!integer(day,0,6)||usedDays.has(day)||!integer(planIndex,0,plans.length-1)||!Object.hasOwn(plans,planIndex))return fail('invalid_schedule');
+    if(!integer(day,0,cycleDays-1)||usedDays.has(day)||!integer(planIndex,0,plans.length-1)||!Object.hasOwn(plans,planIndex))return fail('invalid_schedule');
     usedDays.add(day);
     const plan=plans[planIndex],exerciseIds=get(plan,'exerciseIds'),targets=get(plan,'targets');
     if(!Array.isArray(exerciseIds)||!exerciseIds.length||exerciseIds.length>MAX_SLOTS||!array(exerciseIds)||
@@ -71,7 +71,7 @@
     entries.push({day,planIndex,exerciseIds,targets});
    }
    entries.sort((a,b)=>a.day-b.day);
-   const groupMap=new Map(groupsExpected.map(groupId=>[groupId,{groupId,direct:0,indirect:0,timedDirect:0,timedIndirect:0,unknownSlots:0,conditionalSlots:0,dynamicDays:new Set(),timedDays:new Set(),unknownDays:new Set()}]));
+   const groupMap=new Map(groupsExpected.map(groupId=>[groupId,{groupId,direct:0,indirect:0,timedDirect:0,timedIndirect:0,explicitDirect:0,explicitIndirect:0,explicitTimedDirect:0,explicitTimedIndirect:0,unknownSlots:0,conditionalSlots:0,dynamicDays:new Set(),timedDays:new Set(),unknownDays:new Set()}]));
    const totals={slots:0,dynamicSets:0,timedSets:0,warmupSets:0,implicitWorkingSets:0,unknownSlots:0,withheldSlots:0,excludedSlots:0,conditionalSlots:0,duplicateSlots:0};
    const findings=[],days=[];let priorityOccurrences=0;
    try{
@@ -81,7 +81,7 @@
      for(let slotIndex=0;slotIndex<exerciseIds.length;slotIndex++){
       totals.slots++;
       const id=exerciseIds[slotIndex],policy=knownId(id)?imsAnalyzer.getPolicy(id):null;
-      const slot={slotIndex,exerciseId:policy?id:null,lane:policy?.lane??'unknown',workingSets:null,warmupSets:null,reason:null};
+      const slot={slotIndex,exerciseId:policy?id:null,lane:policy?.lane??'unknown',workingSets:null,explicitWorkingSets:null,implicitWorkingSets:null,warmupSets:null,reason:null};
       slots.push(slot);
       if(!policy){totals.unknownSlots++;slot.reason='unknown_exercise';note(slot.reason,slotIndex);continue;}
       if(seen.has(policy.canonicalId)){totals.duplicateSlots++;note('repeated_canonical_exercise',slotIndex);}
@@ -95,14 +95,15 @@
       const conditional=policy.reviewStatus==='conditional';
       if(conditional)totals.conditionalSlots++;
       if(count.reason){totals.unknownSlots++;slot.reason=count.reason;note(count.reason,slotIndex);}
-      else{slot.workingSets=count.working;slot.warmupSets=count.warmup;totals.warmupSets+=count.warmup;totals.implicitWorkingSets+=count.implicit;totals[policy.lane==='dynamic'?'dynamicSets':'timedSets']+=count.working;}
+      else{slot.workingSets=count.working;slot.explicitWorkingSets=count.working-count.implicit;slot.implicitWorkingSets=count.implicit;slot.warmupSets=count.warmup;totals.warmupSets+=count.warmup;totals.implicitWorkingSets+=count.implicit;totals[policy.lane==='dynamic'?'dynamicSets':'timedSets']+=count.working;}
       for(const [role,roles] of [['direct',policy.direct],['indirect',policy.indirect]])for(const g of roles){
        const row=groupMap.get(g);
        if(conditional)row.conditionalSlots++;
        if(count.reason){row.unknownSlots++;row.unknownDays.add(day);continue;}
        if(!count.working)continue;
-       if(policy.lane==='dynamic'){row[role]+=count.working;row.dynamicDays.add(day);}
-       else{row[role==='direct'?'timedDirect':'timedIndirect']+=count.working;row.timedDays.add(day);}
+       const explicit=count.working-count.implicit,cap=role==='direct'?'Direct':'Indirect';
+       if(policy.lane==='dynamic'){row[role]+=count.working;row['explicit'+cap]+=explicit;row.dynamicDays.add(day);}
+       else{row['timed'+cap]+=count.working;row['explicitTimed'+cap]+=explicit;row.timedDays.add(day);}
       }
      }
      if(priorityExerciseId!==null&&(goal==='strength'||goal==='mixed')){
@@ -119,17 +120,21 @@
      days.push({day,planIndex,slots});
     }
     const partial=totals.unknownSlots>0||totals.withheldSlots>0;
-    const groups=[...groupMap.values()].map(({dynamicDays,timedDays,unknownDays,...r})=>({...r,equivalents:r.direct+r.indirect/2,dynamicDays:dynamicDays.size,timedDays:timedDays.size,unknownDays:unknownDays.size,status:partial?'partial':r.direct+r.indirect+r.timedDirect+r.timedIndirect>0?'mapped_exposure':'no_mapped_exposure'}));
+    const weeks=cycleDays/7;
+    const groups=[...groupMap.values()].map(({dynamicDays,timedDays,unknownDays,...r})=>{
+     const equivalents=r.direct+r.indirect/2,explicitEquivalents=r.explicitDirect+r.explicitIndirect/2;
+     return {...r,equivalents,explicitEquivalents,weeklyAverage:equivalents/weeks,explicitWeeklyAverage:explicitEquivalents/weeks,dynamicDays:dynamicDays.size,timedDays:timedDays.size,unknownDays:unknownDays.size,status:partial?'partial':r.direct+r.indirect+r.timedDirect+r.timedIndirect>0?'mapped_exposure':'no_mapped_exposure'};
+    });
     if(priorityGroup!==null){
      const r=groups.find(g=>g.groupId===priorityGroup);
-     const code=partial?'priority_incomplete':r.direct===0&&r.timedDirect===0?'priority_no_direct':r.direct>0&&r.dynamicDays===1&&entries.length>1?'priority_distribution_review':'priority_mapped';
+     const code=partial?'priority_incomplete':r.direct===0&&r.timedDirect===0?'priority_no_direct':r.direct>0&&r.dynamicDays<=weeks&&entries.length>weeks?'priority_distribution_review':'priority_mapped';
      findings.push({code,groupId:priorityGroup});
     }
     if(priorityExerciseId!==null&&(goal==='strength'||goal==='mixed')&&priorityOccurrences===0)findings.push({code:'priority_not_scheduled'});
     if(totals.conditionalSlots)findings.push({code:'conditional_mapping'});
     if(totals.implicitWorkingSets)findings.push({code:'implicit_working_sets'});
     if(partial)findings.push({code:'partial_projection'});
-    return freeze({version:VERSION,status:partial?'partial':'available',reason:null,goal,priorityGroup,scheduledDays:days.length,groups,days,findings,totals});
+    return freeze({version:VERSION,status:partial?'partial':'available',reason:null,goal,priorityGroup,cycleDays,scheduledDays:days.length,groups,days,findings,totals});
    }catch{return fail('calculation_unavailable');}
   }
   return Object.freeze({ready,analyze});

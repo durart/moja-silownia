@@ -111,3 +111,26 @@ test('P24 failing dependency on priority lookup cannot throw or emit advice',asy
  assert.equal(a.analyze(input(undefined,undefined,{priorityExerciseId:'seed-0'})).reason,'calculation_unavailable');
  assert.equal(a.analyze(input()).reason,'calculation_unavailable');
 });
+
+test('P25 two-week A/B cycle averages and explicit working set distinction',async()=>{
+ const plans=[plan(),plan(['seed-3'],[target(4)])],schedule=[0,2,4,7,9,11].map((day,i)=>({day,planIndex:i%2}));
+ const r=await result(plans,schedule,{cycleDays:14});
+ assert.equal(r.cycleDays,14);assert.equal(r.scheduledDays,6);assert.equal(group(r,'chest').equivalents,9);assert.equal(group(r,'chest').weeklyAverage,4.5);assert.equal(group(r,'back').weeklyAverage,6);assert.equal(group(r,'chest').dynamicDays,3);
+ assert.equal(group(r,'chest').explicitWeeklyAverage,0);assert.ok(has(r,'implicit_working_sets'));
+});
+test('P26 explicit W vs implicit count, including warmup exclusion',async()=>{
+ const r=await result([plan(['seed-0'],[target(3,{setDetails:[{setType:'R'},{setType:'W'},{}]})])]);
+ const g=group(r,'chest');assert.equal(g.direct,4);assert.equal(g.explicitDirect,2);assert.equal(g.explicitEquivalents,2);assert.equal(g.explicitWeeklyAverage,2);assert.equal(group(r,'triceps').explicitIndirect,2);
+ assert.equal(r.days[0].slots[0].explicitWorkingSets,1);assert.equal(r.days[0].slots[0].implicitWorkingSets,1);
+});
+test('P27 cycle validation',async()=>{
+ const o=await make();assert.equal(o.analyze(input([plan()],[{day:7,planIndex:0}])).reason,'invalid_schedule');
+ assert.equal(o.analyze(input([plan()],[{day:14,planIndex:0}],{cycleDays:14})).reason,'invalid_schedule');
+ assert.equal(o.analyze(input([plan()],undefined,{cycleDays:10})).reason,'invalid_input');
+});
+test('P28 bounded 14 day maximum 840 slots/25200 sets',async()=>{
+ const a=await make(),p=plan(Array(60).fill('seed-0'),Array.from({length:60},()=>target(30))),i=input([p],Array.from({length:14},(_,day)=>({day,planIndex:0})),{cycleDays:14}),raw=JSON.stringify(i);
+ const start=performance.now(),r=a.analyze(i),elapsed=performance.now()-start;
+ console.log('IPO 14d benchmark: '+elapsed.toFixed(2)+' ms; 840 slots, 25200 planned sets; Node '+process.version+'; '+process.platform+'/'+process.arch);
+ assert.equal(r.totals.dynamicSets,25200);assert.equal(group(r,'chest').weeklyAverage,12600);assert.ok(elapsed<250);assert.equal(JSON.stringify(i),raw);
+});
