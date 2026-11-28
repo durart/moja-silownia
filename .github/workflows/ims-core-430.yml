@@ -1,0 +1,38 @@
+name: 4.3.0 isolated IMS core
+on:
+  push:
+    branches: [feature/muscle-stimulus-4.3.0]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: IMS reference, unit, security and performance tests
+        run: node --test tests/ims-core.test.cjs
+      - name: Existing knowledge, observation and progression regression
+        run: node --test tests/exercise-knowledge-420.test.cjs tests/data-quality-safety.test.cjs tests/unified-fatigue-e1rm-warmup.test.cjs tests/adaptive-integration.test.cjs tests/staging-release.test.cjs
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact production runtime guard and isolated preview additions
+        run: |
+          set -euo pipefail
+          node scripts/verify-ims-core-430.cjs
