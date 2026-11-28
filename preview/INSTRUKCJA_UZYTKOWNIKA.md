@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.0 | Aplikacja: 4.3.0 | Aktualizacja: 28.11.2026
+Wersja dokumentacji: 2.1 | Aplikacja: 4.4.0-alpha.1 | Aktualizacja: 28.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -15,6 +15,9 @@ Panel umożliwia rozpoczęcie treningu oraz przegląd obciążenia mięśni. Pok
 
 ### Rozwój muskulatury — 4.3.0
 Na ekranie Start rozwiń raport. Wybierz 7 lub 28 dni. Raport pokazuje 15 grup mięśniowych na podstawie zapisanych, zakończonych treningów. Seria bezpośrednia ma wagę 1, pośrednia 0,5; stabilizacja nie jest automatycznie liczona. Rozgrzewki, niepewne zapisy i aktywności nieoporowe nie zwiększają wyniku. Rozwiń grupę, aby zobaczyć ćwiczenia, daty, częstotliwość, RIR i oddzielny czas pracy izometrycznej/czasowej. Brak danych nie oznacza braku bodźca. To szacunek dawki, nie pomiar wzrostu mięśnia, regeneracji ani optymalnej objętości. Raport nie zmienia planu, ciężarów ani historii. Porównanie dotyczy zapisanych danych z poprzedniego okresu.
+
+### Adaptacja objętości (ATV)
+Na ekranie Start, pod Rozwojem muskulatury, rozwiń Adaptację objętości. Wybierz jedną z 15 grup, zadeklaruj aktualną gotowość, opcjonalnie oznacz grupę jako priorytet i wybierz Analizuj. Wskazanie gotowości nie jest zapisywane. Rekomendacja dotyczy jednej grupy i tygodnia, nie każdej sesji; nigdy nie sumuj rekomendacji grup. Rozważ najwyżej jedną zmianę serii bezpośredniej, ręcznie, i obserwuj porównywalne wyniki przez co najmniej dwa tygodnie przed następną zmianą. Aplikacja nie egzekwuje tego okresu, nie zmienia planu, ciężarów ani historii. Brak danych, ból, nieporównywalne wyniki lub niepewna regeneracja mogą wstrzymać decyzję. Ból: przerwij bolesne ćwiczenie i rozważ konsultację ze specjalistą. To ostrożna heurystyka, nie diagnoza regeneracji ani pomiar wzrostu.
 
 ## 4. Plany
 W Plany → Moje plany wpisz nazwę, wybierz ćwiczenia według partii i zapisz plan. Możesz edytować zapisane plany i uruchamiać je. Plany trenera zawierają 10 gotowych propozycji, które można dodać bez usuwania własnych planów.

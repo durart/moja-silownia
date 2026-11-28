@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const {treeEntries,surfaceTree,verifyRelease}=require('./verify-staging-release.cjs');
+const base='443cd5dc45cb863aa43580fd7634953df5d118a6',prior='df213b8bc0885d7a853717aa5cbc54f1f504fd4c',cwd=process.cwd(),head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+assert.equal(head,process.env.GITHUB_SHA||head);
+const before=treeEntries(cwd,base),after=treeEntries(cwd,head),previous=treeEntries(cwd,prior);
+assert.deepEqual(surfaceTree(after,'production'),surfaceTree(before,'production'));assert.equal(surfaceTree(before,'production').length,672);
+const allowed=new Set(['preview/index.html','preview/sw.js','preview/INSTRUKCJA_UZYTKOWNIKA.md',...["modules/adaptive-volume-core.js","modules/adaptive-volume-ui.js","styles/adaptive-volume.css"].map(x=>'preview/'+x)]);
+assert.deepEqual(surfaceTree(after,'preview').filter(([p])=>!allowed.has(p)),surfaceTree(before,'preview').filter(([p])=>!allowed.has(p)));
+assert.equal(surfaceTree(before,'preview').length,379);assert.deepEqual(after.find(([p])=>p==='preview/modules/adaptive-volume-core.js'),previous.find(([p])=>p==='preview/modules/adaptive-volume-core.js'));
+assert.deepEqual(verifyRelease(cwd,head),{production:672,preview:382});
+console.log('PASS: 672 root files and 376 unrelated preview files unchanged; ATV core exact, 382 preview runtime files pinned.');
