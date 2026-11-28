@@ -76,6 +76,7 @@
     exercise_review:'Inna seria wymaga oceny przed zwiększaniem parametrów.',
     uniform_wait:'Najpierw wszystkie serie robocze muszą osiągnąć górny zakres z odpowiednim zapasem.',
     declining_trend:'Ostatnie wyniki lub zapas siły słabną. Oceń regenerację.',
+    preferences_disabled:'Automatyczna progresja wymaga włączonego uzupełniania ciężaru i powtórzeń.',
     draft_context_changed:'Zmieniono układ lub wykonanie bieżących serii. Nie dodaję kolejnej progresji.'
   });
   const owns=(obj,key)=>typeof key==='string'&&Object.hasOwn(obj,key);
@@ -102,12 +103,12 @@
       const row=rows[d.index];
       if(!row||row.edited||row.setType!=='W'||row.weight!==d.weight||row.reps!==d.reps||row.targetRir!==d.goal.rir)continue;
       const g=d.goal,p=d.previous;
-      const review=d.action==='review'||['exercise_review','declining_trend','draft_context_changed'].includes(d.reason);
+      const review=d.action==='review'||['exercise_review','declining_trend','draft_context_changed','preferences_disabled'].includes(d.reason);
       const nextAllowed=!review&&!['step_too_large','equipment_review','structure_guard','one_load_change','one_progression_change','downstream_fatigue'].includes(d.reason);
       let next='';
       if(nextAllowed){
         const required=Math.max(2,g.rir);
-        if(advice.structure==='flat')next='Do oceny kolejnej progresji: wszystkie serie po '+g.max+' powt. przy RIR co najmniej '+required+'.';
+        if(advice.uniform===true)next='Do oceny kolejnej progresji: wszystkie serie po '+g.max+' powt. przy RIR co najmniej '+required+'.';
         else if(d.action==='increase_weight'||d.action==='increase_reps')next='Do oceny kolejnej progresji: osiągnij '+g.max+' powt. przy RIR co najmniej '+required+' na tym ciężarze; zapisz wynik.';
         else next='Cel do potwierdzenia: '+g.max+' powt. przy RIR co najmniej '+required+'. Silnik ponownie oceni historię, sprzęt i zmęczenie.';
       }

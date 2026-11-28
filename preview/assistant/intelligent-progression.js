@@ -8,7 +8,7 @@
  'use strict';
  const VERSION='ipe-1';
  const validTarget=t=>Number.isSafeInteger(t?.min)&&t.min>=1&&Number.isSafeInteger(t.max)&&t.max>=t.min&&t.max<=10000&&Number.isInteger(t.rir)&&t.rir>=0&&t.rir<=5;
- const validRow=r=>observation.isTrustedWorking(r)&&observation.validRepetitions(r)&&Number(r.weight)>0&&Number(r.reps)<=10000&&observation.rir(r.rir).status==='valid'&&!observation.isAssistedLoad(r);
+ const validRow=r=>observation.isTrustedWorking(r)&&observation.validRepetitions(r)&&Number(r.weight)>0&&Number(r.weight)<=10000&&Number(r.reps)<=10000&&observation.rir(r.rir).status==='valid'&&!observation.isAssistedLoad(r);
  function decide({samples, target, equipmentType, equipmentStepKg, comparable=false, safetyCleared=false}={}){
   const first=Array.isArray(samples)?samples[0]:null;
   const reference=observation.isTrustedWorking(first)&&observation.validRepetitions(first)?{weight:Number(first.weight),reps:Number(first.reps)}:{weight:null,reps:null};
@@ -34,7 +34,7 @@
   const confirmed=repeated&&current.rir>=Math.max(2,target.rir)&&Number(previous.reps)===target.max&&observation.rir(previous.rir).value>=Math.max(2,target.rir);
   if(!fast&&!confirmed)return result('hold','confirm_target');
   const load=progression.calculateNextWeight(current.weight,equipmentType,equipmentStepKg);
-  if(!Number.isFinite(load?.suggestedWeight))return result('hold',load?.blockedByStep?'step_too_large':'equipment_review');
+  if(!Number.isFinite(load?.suggestedWeight)||load.suggestedWeight>10000)return result('hold',load?.blockedByStep?'step_too_large':'equipment_review');
   return result('increase_weight',fast?'high_reserve':'confirmed_target',{weight:load.suggestedWeight,reps:target.min, tentative:fast&&!confirmed});
  }
  // Preserve the sign of every adjacent difference, including equal-load groups.
@@ -94,16 +94,16 @@
   if(!first.every(r=>Number(r.weight)===weight)||!targets.every(t=>t.min===goal.min&&t.max===goal.max&&t.rir===goal.rir))return {version:VERSION,status:'blocked',reason:'invalid_structure',recommendations:[]};
   const allReady=first.every(r=>Number(r.reps)===goal.max&&observation.rir(r.rir).value>=Math.max(2,goal.rir));
   const load=allReady?progression.calculateNextWeight(weight,equipmentType,equipmentStepKg):null;
-  const increase=Number.isFinite(load?.suggestedWeight);
+  const increase=Number.isFinite(load?.suggestedWeight)&&load.suggestedWeight<=10000;
   const recommendations=targets.map((target,i)=>{
    const row=first[i],decision=decide({samples:samples.map(s=>s[i]),target,equipmentType,equipmentStepKg,comparable:true,safetyCleared:true});
    const base={...decision,index:target.index,weight:Number(row.weight),reps:Number(row.reps),tentative:false};
    if(increase)return {...base,action:'increase_weight',reason:'uniform_double_progression',weight:load.suggestedWeight,reps:target.min};
-   if(decision.action==='increase_weight')return {...base,action:'hold',reason:load?.blockedByStep?'step_too_large':allReady?'equipment_review':'uniform_wait'};
+   if(allReady||decision.action==='increase_weight')return {...base,action:'hold',reason:load?.blockedByStep?'step_too_large':allReady?'equipment_review':'uniform_wait'};
    return base.action==='increase_reps'?{...base,reps:decision.reps}:base;
   });
   const review=recommendations.some(r=>r.action==='review');
-  return {version:VERSION,status:'ready',structure:'flat',observations:samples.length,recommendations:recommendations.map((r,i)=>review&&r.action.startsWith('increase_')?{...r,action:'hold',reason:'exercise_review',weight:Number(first[i].weight),reps:Number(first[i].reps)}:r)};
+  return {version:VERSION,status:'ready',structure:'flat',uniform:true,observations:samples.length,recommendations:recommendations.map((r,i)=>review&&r.action.startsWith('increase_')?{...r,action:'hold',reason:'exercise_review',weight:Number(first[i].weight),reps:Number(first[i].reps)}:r)};
  }
  return Object.freeze({decide,prescribeExercise,prescribeUniform,classify,VERSION});
 });

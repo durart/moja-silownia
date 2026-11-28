@@ -28,3 +28,5 @@ test('corrupt persisted metadata cannot generate goals',()=>{const r=make();for(
 test('no draft does not claim applied goals and unknown version is ignored',()=>{const r=make();assert.equal(ipeView(r.advice).items.length,0);assert.equal(ipeView({...r.advice,ipeVersion:'other'}),null);});
 test('unknown block is fail closed',()=>{assert.equal(view(make(),{block:'__proto__'}).items.length,0);});
 test('display does not mutate decision or rows',()=>{const r=make(),before=structuredClone(r);view(r);assert.deepEqual(r,before);});
+
+test('flat weights with distinct goals are not a uniform group',()=>{const t={sets:3,reps:'12-15',rir:2,setDetails:[{reps:'12-15'},{reps:'12-14'},{reps:'12-15'}]};const r=make({target:t,sessions:[session([50,50,50],[2,2,2],[15,14,15])]});assert.equal(r.advice.uniform,false);assert.ok(view(r).items.every(i=>!i.next.includes('wszystkie serie')));});
