@@ -11,10 +11,15 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "ui-enhancements.js": {
+      "production": "15f7e9a69825c2d66a1f31f3fb603170d4167797",
+      "preview": "86e7ef7156abc3855211a2f3c3943155d4993662"
+    }
+  },
   "integrity": {
     "productionRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
-    "previewRef": "170a39faf49318ecf8a408626e8dbb005042839d",
+    "previewRef": "e5db8126c398c47eaf4ada2e0cdcfd920baa3737",
     "stagingBaseRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
     "previousReleaseRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
     "stagingAllowedPaths": [
@@ -34,6 +39,7 @@
       "preview/modules/exercise-knowledge-ui.js",
       "preview/styles/exercise-knowledge.css",
       "preview/sw.js",
+      "preview/ui-enhancements.js",
       "tests/exercise-knowledge-420.test.cjs",
       "tests/exercise-knowledge-browser-420.cjs",
       "tests/ipe-414-final-browser.cjs",
@@ -79,7 +85,8 @@
       "modules/exercise-knowledge-data.js": 1,
       "modules/exercise-knowledge-core.js": 1,
       "modules/exercise-knowledge-ui.js": 1,
-      "styles/exercise-knowledge.css": 1
+      "styles/exercise-knowledge.css": 1,
+      "ui-enhancements.js": 164
     }
   }
 }

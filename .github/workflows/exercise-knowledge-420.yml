@@ -23,7 +23,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           git fetch --no-tags --depth=1 origin 9f4389c07182c194ae2a4361abb089f3a348b7e3
-          git diff --exit-code 9f4389c07182c194ae2a4361abb089f3a348b7e3 HEAD -- . ':!docs' ':!tests' ':!preview/index.html' ':!preview/sw.js' ':!preview/modules/exercise-knowledge-data.js' ':!preview/modules/exercise-knowledge-core.js' ':!preview/modules/exercise-knowledge-ui.js' ':!preview/styles/exercise-knowledge.css' ':!.github/workflows/exercise-knowledge-420.yml'
+          git diff --exit-code 9f4389c07182c194ae2a4361abb089f3a348b7e3 HEAD -- . ':!docs' ':!tests' ':!preview/index.html' ':!preview/sw.js' ':!preview/modules/exercise-knowledge-data.js' ':!preview/modules/exercise-knowledge-core.js' ':!preview/modules/exercise-knowledge-ui.js' ':!preview/styles/exercise-knowledge.css' ':!preview/ui-enhancements.js' ':!.github/workflows/exercise-knowledge-420.yml'
       - name: Run isolated policy and existing safety tests
         run: |
           node --test tests/exercise-knowledge-420.test.cjs tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs tests/intelligent-progression-integration-414.test.cjs tests/intelligent-progression-explanation-414.test.cjs tests/intelligent-progression-release-414.test.cjs tests/data-quality-safety.test.cjs
