@@ -1,0 +1,89 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ try {
+  for(const width of [390,1100]){
+   const context=await browser.newContext({viewport:{width,height:844},serviceWorkers:'allow'});
+   try {
+    const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto('http://127.0.0.1:8765/preview/');
+    await page.waitForFunction(()=>!!window.MojaAdvisorProgressionUI&&!!window.MojaTrainerWorkoutUI);
+    await page.evaluate(()=>{
+     const id='ipe-dom-bench',planId='ipe-dom-plan';
+     state.exercises.push({id,name:'IPE test',group:'Klatka',equipment:'Wyciąg',equipmentStepKg:2.5});
+     state.plans.push({id:planId,name:'IPE DOM',exerciseIds:[id],targets:[{sets:3,reps:'12-15',rir:2}]});
+     state.sessions=[{date:new Date(Date.now()-86400000).toISOString(),sets:[40,45,50].map((weight,i)=>({exerciseId:id,planId,planSlotIndex:0,planSetIndex:i,setType:'W',weight,reps:[15,14,15][i],rir:[2,2,3][i]}))}];
+     state.activePlan=planId;state.startedAt=new Date().toISOString();state.active=[];state.activeSessionMode='standard';state.activeExerciseNotes={};state.hiddenWorkoutSlots=[];state.workoutSwaps={};state.preWorkout={};state.trainerSettings={};
+     localStorage.setItem('moja-silownia-v01','ipe-dom-production-sentinel');
+     MojaTrainerDrafts.initialize(state);tab('workout');renderPlanWorkout();
+    });
+    const card=page.locator('[data-workout-slot="0"]');
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'52.5');
+    assert.equal(await card.locator('#r_0_2_r').inputValue(),'12');
+    assert.match(await card.locator('.advisor-progression p').textContent(),/52.5 kg/);
+    const third=card.locator('.ipe-set-goal[data-set-index="2"]');
+    assert.match(await third.locator('.ipe-previous').textContent(),/50 kg × 15 · RIR 3/);
+    assert.match(await third.locator('.ipe-today').textContent(),/52,5 kg × 12 · cel RIR 2/);
+    assert.match(await third.locator('.ipe-next').textContent(),/15 powt.*RIR co najmniej 2/);
+    assert.match(await third.locator('.ipe-evidence').textContent(),/1 · ostrożna propozycja/);
+    assert.equal(await card.locator('.ipe-set-goal').count(),3);
+    const toggle=card.locator('.compact-advisor-toggle');
+    await toggle.waitFor({state:'visible'});
+    if(await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+    assert.equal(await card.locator('.ipe-details').isVisible(),true);
+    assert.equal(await card.locator('.ipe-details').evaluate(el=>el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1),true);
+    const before=await page.evaluate(()=>JSON.stringify(state.sessions));
+    await card.locator('#r_0_0_w').fill('42.5');
+    assert.equal(await card.locator('#r_0_0_w').inputValue(),'42.5');
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'50');
+    assert.equal(await card.locator('#r_0_2_r').inputValue(),'15');
+    assert.doesNotMatch(await card.locator('.advisor-progression p').textContent(),/52.5 kg/);
+    assert.equal(await card.locator('.ipe-set-goal[data-set-index="0"]').count(),0);
+    assert.doesNotMatch(await card.locator('.ipe-details').textContent(),/52,5 kg/);
+    await page.evaluate(()=>{state.activeExerciseNotes['ipe-dom-bench']={flag:'pain'};MojaTrainerWorkoutUI.caution('ipe-dom-bench',document.querySelector('[data-workout-slot="0"]'));});
+    assert.equal(await card.locator('#r_0_0_w').inputValue(),'42.5');
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'');
+    assert.equal(await card.locator('.ipe-set-goal').count(),0);
+    assert.match(await card.locator('.advisor-progression p').textContent(),/Ból, technika lub zmiana sprzętu/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(state.sessions)),before);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'ipe-dom-production-sentinel');
+    await page.evaluate(()=>{state.trainerSettings={explanation:false};renderPlanWorkout();});
+    assert.equal(await card.locator('.advisor-progression').count(),0);
+    assert.equal(await card.locator('.ipe-details').count(),0);
+    // U02, U03: exact messages on a fresh synthetic draft, not stale prior advice.
+    const reset=async(step,missingRir)=>page.evaluate(({before,step,missingRir})=>{
+      state.sessions=JSON.parse(before);
+      if(missingRir)state.sessions[0].sets[1].rir=null;
+      state.exercises.find(e=>e.id==='ipe-dom-bench').equipmentStepKg=step;
+      state.activeExerciseNotes={};state.trainerSettings={};
+      MojaTrainerDrafts.initialize(state);renderPlanWorkout();
+      if(!save())throw Error('Synthetic draft save failed');
+    },{before,step,missingRir});
+    await reset(10,false);
+    assert.match(await third.locator('.ipe-why').textContent(),/skok ciężaru przekracza limit/);
+    assert.equal(await third.locator('.ipe-next').count(),0);
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'50');
+    await reset(2.5,true);
+    assert.equal(await card.locator('.ipe-set-goal').count(),0);
+    assert.match(await card.locator('.advisor-progression p').textContent(),/RIR/);
+    await reset(2.5,false);
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'52.5');
+    // R03: prove that actual new IPE recommendations survive offline reload.
+    await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
+    if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+    await context.setOffline(true);
+    await page.reload({waitUntil:'load'});
+    await page.evaluate(()=>{tab('workout');renderPlanWorkout();});
+    assert.equal(await card.locator('#r_0_2_w').inputValue(),'52.5');
+    assert.match(await third.locator('.ipe-today').textContent(),/52,5 kg × 12/);
+    assert.equal(await page.evaluate(()=>JSON.stringify(state.sessions)),before);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'ipe-dom-production-sentinel');
+    assert.deepEqual(errors,[]);
+    console.log('IPE DOM live edit, safety and history passed width '+width);
+   }finally{await context.close();}
+  }
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

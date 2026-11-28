@@ -10,10 +10,11 @@
     ? require('./adaptive-adapter.js') : root.MojaAdaptiveAdapter;
   const recoveryEngine=typeof module==='object'&&module.exports?require('./adaptive-recovery.js'):root.MojaAdaptiveRecovery;
   const explanation=typeof module==='object'&&module.exports?require('./adaptive-explanation.js'):root.MojaAdaptiveExplanation;
-  const api = factory(progression,timed,timedCore,adaptive,recoveryEngine,explanation);
+  const intelligent=typeof module==='object'&&module.exports?(typeof require==='function'?require('./intelligent-progression-history.js'):null):root.MojaIntelligentProgressionHistory;
+  const api = factory(progression,timed,timedCore,adaptive,recoveryEngine,explanation,intelligent);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.MojaTrainerPreparation = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function(progression,timed,timedCore,adaptive,recoveryEngine,explanation) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function(progression,timed,timedCore,adaptive,recoveryEngine,explanation,intelligent) {
   'use strict';
   const observation=typeof module==='object'&&module.exports?require('../modules/set-observation.js'):globalThis.MojaSetObservation;
   const MAX_SETS = 30;
@@ -67,7 +68,7 @@
       .sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
   }
   const readinessCaution=safety.readinessCaution;
-  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, adaptiveRecovery = false} = {}) {
+  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false, legacyActive = false} = {}) {
     if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
     if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
     const history = historyFor(sessions, exercise.id, {planId, slotIndex});
@@ -113,10 +114,16 @@
     const caution=restriction!==null;
     if(restriction)advice=safety.blockedAdvice(advice,restriction);
     const hasTimedTarget = /\b(?:s|sek\.?|sekund|min\.?|maks\.?)\s*$/i.test(String(target?.reps ?? ''));
-    const mayIncrease = !isRecovery && !caution && !hasTimedTarget && advice.action === 'consider_increase' && Number.isFinite(advice.suggestedWeight) && (overall !== null || target?.reps == null || target?.reps === '');
+    // Explicit indexed history never falls back to legacy escalation when the strict adapter rejects it.
+    const indexedHistory=(Array.isArray(sessions)?sessions:[]).some(s=>Array.isArray(s?.sets)&&s.sets.some(r=>r&&((String(r.exerciseId)===String(exercise.id)&&safety.rowContext(r)!=='legacy')||(scoped&&r.planId===planId))));
+    // Only the explicitly restored pre-draft workout UI may use the established 4.1.3 confirmation path.
+    const managed=legacyActive!==true&&!assisted&&!bodyweight&&!hasTimedTarget&&!isRecovery&&indexedHistory;
+    const exactReference=managed&&prior.length&&prior.every(r=>scoped?r.planId===planId&&r.planSlotIndex===slotIndex&&Number.isInteger(r.planSetIndex):safety.rowContext(r)==='manual');
+    const previousAt=i=>exactReference?prior.find(r=>r[scoped?'planSetIndex':'manualSetIndex']===i):prior[i];
+    const mayIncrease = !managed && !isRecovery && !caution && !hasTimedTarget && advice.action === 'consider_increase' && Number.isFinite(advice.suggestedWeight) && (overall !== null || target?.reps == null || target?.reps === '');
     const rows = Array.from({length: count}, (_, i) => {
       const detail = target?.setDetails?.[i];
-      const previous = prior[i];
+      const previous = previousAt(i);
       const plannedRir = number(detail?.rir ?? target?.rir);
       const targetRir = plannedRir !== null && Number.isInteger(plannedRir) && plannedRir >= 0 && plannedRir <= 5 ? plannedRir : 2;
       const hasExplicitClass=detail?.setType!=null||detail?.type!=null;
@@ -136,14 +143,14 @@
           const step=number(exercise.equipmentStepKg)??config?.step;
           kg=recoveryEngine?.prescribe({rows:[{setType:'W',weight:normal,reps:integer(standardRows[i]?.reps)}],step})?.[0]?.weight??null;
         } else if ((!recovery.length && !isWarmup) || !previous || (normal !== null && kg > normal)) kg = null;
-      } else if (!caution && !isRecovery && !isWarmup && previous && advice.action === 'consider_decrease' && Number.isFinite(advice.suggestedWeight) && Number(previous.weight) === advice.weight) {
+      } else if (!managed && !caution && !isRecovery && !isWarmup && previous && advice.action === 'consider_decrease' && Number.isFinite(advice.suggestedWeight) && Number(previous.weight) === advice.weight) {
         kg = advice.suggestedWeight;
         if (range) reps = range.min;
       } else if (mayIncrease && !isWarmup && previous && Number(previous.weight) === advice.weight) {
         kg = advice.suggestedWeight;
         if (range) reps = range.min;
         else reps = Math.min(Number(previous.reps), inferred.min);
-      } else if (!caution && !isRecovery && !isWarmup && previous && Number.isInteger(number(previous.rir)) && number(previous.rir) <= 5 && number(previous.rir) >= (explicitRir ? targetRir + 1 : 2) && advice.action !== 'review' && (range ? Number(previous.reps) < range.max : !target && Number(previous.reps) < 30)) {
+      } else if (!managed && !caution && !isRecovery && !isWarmup && previous && Number.isInteger(number(previous.rir)) && number(previous.rir) <= 5 && number(previous.rir) >= (explicitRir ? targetRir + 1 : 2) && advice.action !== 'review' && (range ? Number(previous.reps) < range.max : !target && Number(previous.reps) < 30)) {
         // Progress repetitions from actual performance; never force a missed lower goal.
         reps = Math.min(range?.max ?? 30, Number(previous.reps) + 1);
       }
@@ -156,25 +163,50 @@
       const rir = number(target?.setDetails?.[index]?.rir ?? target?.rir);
       return [{ ...range, rir, index }];
     });
-    const candidate = !assisted && !bodyweight && !hasTimedTarget && !caution && !isRecovery &&
-      advice.action !== 'review' && advice.action !== 'consider_decrease' && target &&
-      targets.every(t => Number.isInteger(t.min) && Number.isInteger(t.rir))
-      ? adaptive?.evaluate({sessions,exerciseId:exercise.id,planId,slotIndex,targets,
-          equipmentType: equipmentType === 'unknown' ? 'unknown' : progression.resolveEquipmentType(equipmentType,topWeight),
-          equipmentStepKg:exercise.equipmentStepKg,sessionMode,caution}) : null;
-    if (candidate) targets.forEach((t,i) => {
-      const next = candidate.recommendations[i];
-      if (next && rows[t.index].weight !== null) {
-        rows[t.index] = {...rows[t.index],weight:next.weight,reps:next.reps,...(explanation?{explanation:explanation.explain({reason:next.reason,observations:candidate.observations,comparable:true})}:{})};
+    let applied=false;
+    if(managed){
+      // Strict plan/slot identity; an extra manual exercise in an active plan is still manual.
+      const candidate=!caution&&intelligent?intelligent.evaluate({sessions,exercise,target,targets,planId:scoped?planId:null,slotIndex:scoped?slotIndex:null,
+        sessionMode,preWorkout,activeFlag,broadDecline:!!broadDecline,safetyCleared:true,resolveUniform:true,strategy:target?.strategy}):null;
+      const block=restriction??candidate?.reason??(candidate?'':'engine_unavailable');
+      const changedDraft=suppressProgression||manualSetCount||protectedRows.some((p,i)=>{
+        if(!p)return false;
+        if(!p.completed)return true;
+        const prior=previousAt(i);
+        return !prior||Number(p.weight)!==Number(prior.weight)||Number(p.reps)!==Number(prior.reps)||observation.setClass(p)!==observation.setClass(prior)||
+          (!warmup(prior)&&(observation.rir(p.rir).status!=='valid'||observation.rir(p.rir).value<(rows[i]?.targetRir??2)));
+      });
+      const decisions=[];
+      if(candidate?.status==='ready'&&!caution){
+        for(const next of candidate.recommendations){
+          const i=next.index;
+          if(!rows[i]||rows[i].weight===null||protectedRows[i])continue;
+          const change=next.action.startsWith('increase_')&&!changedDraft;
+          const action=change?next.action:next.action==='review'?'review':'hold';
+          const baseWeight=rows[i].weight,baseReps=rows[i].reps;
+          if(change){rows[i]={...rows[i],weight:next.weight,reps:next.reps};applied=true;}
+          const why=changedDraft&&next.action.startsWith('increase_')?(suppressProgression?'preferences_disabled':'draft_context_changed'):next.reason;
+          decisions.push({index:i,action,reason:why,weight:rows[i].weight,reps:rows[i].reps,baseWeight,baseReps,previous:next.previous,goal:next.goal,observations:candidate.observations,tentative:change&&next.tentative===true});
+          if(explanation)rows[i].explanation=explanation.explain({reason:action==='hold'?'maintain':action,observations:candidate.observations,comparable:true});
+        }
       }
-    });
+      const {weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate}=advice;
+      const changes=decisions.filter(d=>d.action.startsWith('increase_'));
+      const review=decisions.some(d=>d.action==='review');
+      const reasons={invalid_target:'Ustal zakres powtórzeń i docelowy RIR każdej serii.',reference_only:'Historia jest tylko punktem odniesienia.',invalid_observation:'Brak kompletnych wiarygodnych danych serii.',stale_history:'Ostatnie wykonanie jest starsze niż 42 dni.',duplicate_date:'Niejednoznaczna data treningu.',invalid_date:'Nieprawidłowa data w historii.',different_context:'Historia pochodzi z innego kontekstu.',incomplete_slot:'Brakuje kompletu serii.',invalid_indices:'Niejednoznaczne indeksy serii.',invalid_structure:'Struktura obciążeń nie odpowiada strategii.',engine_unavailable:'Silnik progresji jest niedostępny.'};
+      const reason=changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps+(d.tentative?' (ostrożna propozycja)':'')).join(' · '):
+        caution?advice.reason:suppressProgression?'Automatyczna progresja wymaga włączonego uzupełniania ciężaru i powtórzeń.':changedDraft?'Zmienił się kontekst bieżących serii. Bez dodatkowej progresji.':reasons[block]??(review?'Sprawdź wynik poza zakresem docelowym.':'Zachowuję parametry serii; brak podstaw do bezpiecznej zmiany.');
+      advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
+        reason,...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
+      // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
+    }
     // Only remove a trailing working-set suffix; never shift original plan indices.
     if(adaptiveRecovery === true && isRecovery && !recentFlag && !safety.flagNeedsReview(activeFlag) && !bodyweight && !hasTimedTarget && equipmentType!=='unknown' && standardRows.length && rows.every(r=>r.weight!==null)){
       const working=rows.filter(r=>r.setType==='W').length;
       let remove=working-Math.ceil(working*0.75);
       while(remove>0&&rows.at(-1)?.setType==='W'){rows.pop();remove--;}
     }
-    return { rows, advice, safetyReason:restriction, action: advice.action, reason: assisted || recentFlag || safety.flagNeedsReview(activeFlag) ? 'review' : isRecovery ? 'recovery' : restriction==='readiness' || restriction==='broad_decline' ? 'readiness' : restriction ? 'context_review' : mayIncrease || advice.action === 'consider_decrease' ? 'progression' : reference ? 'history' : 'plan' };
+    return { rows, advice, safetyReason:restriction, action: advice.action, reason: assisted || recentFlag || safety.flagNeedsReview(activeFlag) ? 'review' : isRecovery ? 'recovery' : restriction==='readiness' || restriction==='broad_decline' ? 'readiness' : restriction ? 'context_review' : applied || mayIncrease || advice.action === 'consider_decrease' ? 'progression' : reference ? 'history' : 'plan' };
   }
   return Object.freeze({ prepare, repRange, readinessCaution, isTimedExercise:exercise=>timedCore?.measurementType(exercise)==='duration' });
 });
