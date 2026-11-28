@@ -1,0 +1,22 @@
+name: 4.5.0 isolated Intelligent Plan Optimizer core
+on:
+  push:
+    branches: [feature/plan-optimizer-4.5.0]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/verify-plan-optimizer-450.cjs
+      - run: node --test tests/plan-optimizer-450.test.cjs
+      - run: node --test tests/adaptive-volume-440.test.cjs tests/adaptive-volume-ui-440.test.cjs tests/ims-core.test.cjs tests/ims-ui.test.cjs tests/trainer-preparation.test.cjs tests/trainer-drafts.test.cjs tests/trainer-regression.test.mjs tests/plan-extras.test.mjs tests/cardio-plans.test.js tests/calisthenics-programs.test.cjs

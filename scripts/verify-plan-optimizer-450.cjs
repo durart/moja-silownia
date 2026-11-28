@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const {treeEntries,surfaceTree,changedPaths}=require('./verify-staging-release.cjs');
+const base='f432250b88a72b7e1083fe5ca65cf46bbd383b4f',cwd=process.cwd(),head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+assert.equal(head,process.env.GITHUB_SHA||head);
+const before=treeEntries(cwd,base),after=treeEntries(cwd,head);
+assert.deepEqual(surfaceTree(after,'production'),surfaceTree(before,'production'));assert.equal(surfaceTree(before,'production').length,675);
+assert.deepEqual(surfaceTree(after,'preview').filter(([p])=>p!=='preview/modules/plan-optimizer-core.js'),surfaceTree(before,'preview'));assert.equal(surfaceTree(before,'preview').length,382);assert.equal(surfaceTree(after,'preview').length,383);
+const allowed=new Set(['preview/modules/plan-optimizer-core.js','tests/plan-optimizer-450.test.cjs','scripts/verify-plan-optimizer-450.cjs','.github/workflows/plan-optimizer-450.yml','docs/personal-training-coach/4.5.0/design.md']);
+for(const p of changedPaths(cwd,base,head))assert.ok(allowed.has(p),'Unapproved change '+p);
+console.log('PASS: 675 production and 382 existing preview runtime files unchanged; only new isolated IPO core.');
