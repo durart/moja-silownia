@@ -83,7 +83,13 @@
   if(decision.status==='ready'&&['declining','observe'].includes(trend?.status)){
    decision={...decision,recommendations:decision.recommendations.map((r,i)=>r.action.startsWith('increase_')?{...r,action:'hold',reason:'declining_trend',weight:Number(evidence.samples[0][i].weight),reps:Number(evidence.samples[0][i].reps),tentative:false}:r)};
   }
-  return {...decision,trend:trend?.status,boundary:evidence.boundary};
+  // Explain only the exact validated observations used by the policy.
+  const recommendations=decision.recommendations.map((r,i)=>{
+   const previous=evidence.samples[0][i],target=input.targets[i];
+   return {...r,previous:{weight:Number(previous.weight),reps:Number(previous.reps),rir:observation.rir(previous.rir).value},
+     goal:{min:target.min,max:target.max,rir:target.rir}};
+  });
+  return {...decision,recommendations,trend:trend?.status,boundary:evidence.boundary};
  }
  return Object.freeze({collect,evaluate});
 });

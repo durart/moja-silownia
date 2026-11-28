@@ -24,10 +24,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           git fetch --no-tags --depth=1 origin 3ae304d9d4cd1a4b26ed6043bad3793fae98129a
           git diff --exit-code 3ae304d9d4cd1a4b26ed6043bad3793fae98129a HEAD -- . ':!preview' ':!docs' ':!tests' ':!.github/workflows/intelligent-progression-414.yml'
-          git diff --exit-code 3ae304d9d4cd1a4b26ed6043bad3793fae98129a HEAD -- preview ':!preview/assistant/intelligent-progression.js' ':!preview/assistant/intelligent-progression-history.js' ':!preview/assistant/trainer-preparation.js' ':!preview/assistant/trainer-drafts.js' ':!preview/assistant/trainer-workout-ui.js' ':!preview/assistant/assistant-progression-ui.js' ':!preview/index.html' ':!preview/sw.js'
+          git diff --exit-code 3ae304d9d4cd1a4b26ed6043bad3793fae98129a HEAD -- preview ':!preview/assistant/intelligent-progression.js' ':!preview/assistant/intelligent-progression-history.js' ':!preview/assistant/trainer-preparation.js' ':!preview/assistant/trainer-drafts.js' ':!preview/assistant/trainer-workout-ui.js' ':!preview/assistant/assistant-progression-ui.js' ':!preview/assistant/assistant-progression.css' ':!preview/assistant/adaptive-explanation.js' ':!preview/index.html' ':!preview/sw.js'
       - name: Run isolated policy and existing safety tests
         run: |
-          node --test tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs tests/intelligent-progression-integration-414.test.cjs tests/data-quality-safety.test.cjs
+          node --test tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs tests/intelligent-progression-integration-414.test.cjs tests/intelligent-progression-explanation-414.test.cjs tests/data-quality-safety.test.cjs
           SAFETY_SURFACE=production node --test tests/data-quality-safety.test.cjs
       - name: Existing domain regression on both surfaces
         run: |

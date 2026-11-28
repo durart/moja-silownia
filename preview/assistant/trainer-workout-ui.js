@@ -72,7 +72,7 @@
       const hint=document.getElementById(prefix+'_w')?.closest('.hevy-set')?.querySelector('.adaptive-explanation');
       if(hint){const message=explanationText(value);if(message)hint.textContent=message;else hint.remove();}
     });
-    window.MojaAdvisorProgressionUI?.refreshAdvice(card,record.advice);
+    window.MojaAdvisorProgressionUI?.refreshAdvice(card,record.advice,record.rows);
   }
   function onInput(event) {
     if(!drafts.active(state)||event.target.closest('.hevy-done'))return;
