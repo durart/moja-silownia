@@ -48,3 +48,5 @@ for(const prefix of ['', 'preview/'])test(prefix+' completed timed draft is idem
   assert.equal(JSON.stringify(actual),before);assert.deepEqual(state.sessions,[]);
  }
 });
+
+test('final production and preview IPE modules have identical bytes and versioned cache pins',()=>{for(const [name,v] of Object.entries(release.assetVersions.production)){assert.ok(read('index.html').includes(name+'?v='+v),name);assert.ok(read('sw.js').includes(name+'?v='+v),name);}for(const name of ['adaptive-explanation.js','assistant-progression-ui.js','assistant-progression.css','intelligent-progression-history.js','intelligent-progression.js','trainer-drafts.js','trainer-preparation.js','trainer-workout-ui.js'])assert.equal(read('assistant/'+name),read('preview/assistant/'+name),name);});

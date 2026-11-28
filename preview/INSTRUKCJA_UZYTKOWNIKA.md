@@ -140,3 +140,7 @@ W katalogu wybierz przycisk Technika przy ćwiczeniu. Instrukcje 103 ćwiczeń p
 
 ## 21. Programy treningowe — 4.0.0
 Plany → Programy treningowe → Kalistenika — 56 dni. Wybierz główną misję, bloki bonusowe (15/30/45 min orientacyjnie), opcjonalną rozgrzewkę i schładzanie. Zatwierdzaj rzeczywiste powtórzenia; dla ćwiczeń czasowych naciśnij START. Przerwa uruchamia się po rundzie/bloku. Możesz wstrzymać i wznowić odliczanie. Dni odpoczynku nie tworzą sesji roboczych. Ukończone dni są w Historii i szczegółach programu. Asystent sugeruje trudność; nie zastępuje planu ani oceny samopoczucia. Rozgrzewka i schładzanie nie wchodzą do serii roboczych. Pozycja nr 6 schładzania nie jest dostępna w źródle. Dane testowe nie są automatycznie kopiowane do produkcji.
+
+
+## Intelligent Progression Engine — 4.1.4
+Asystent ocenia odpowiadające sobie serie robocze, w tym piramidy, indywidualnie. W planie podaj zakres powtórzeń i docelowy RIR, a po serii zapisz rzeczywisty wynik i RIR. Przy wiarygodnej historii może zaproponować dodatkowe powtórzenie lub niewielki wzrost ciężaru. Rekomendacja nie jest gwarancją kolejnej progresji. Zmiana ręczna ma pierwszeństwo i może wycofać pozostałe automatyczne zwiększenia. Brak danych, zmiana sprzętu, ból lub problem techniczny ograniczają progresję. Starsze zapisy pozostają dostępne; nie są automatycznie uznawane za porównywalną historię nowego silnika.
