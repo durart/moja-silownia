@@ -22,3 +22,6 @@ Initial commit 1fb9691e74609a1eb8cb917c0b71cb1e4d3d08c9, workflow 46192851480: 3
 
 ## Cycle extension
 Preserve 7-day default, add explicit 14-day schedule, separate explicit planned W counts and nominal planned counts, weekly averages. P25–P28 added. Index selections are scoped to one current input snapshot and must invalidate on edits/reordering in future UI. Actual history/ATV integration still deferred. No runtime shell integration.
+
+## Package 6 candidate
+Dashboard read-only controls for 7/14-day cycle, explicit plan selection, goal, priority, separate IMS comparison and ATV evaluation. No persisted schedule, no plan mutation; stale plan snapshot invalidates schedule. No numeric ATV advice when projected plan is incomplete. Candidate still requires exact release pin, CI, browser and staging authorization.
