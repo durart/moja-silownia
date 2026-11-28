@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const surface=require('./release-surfaces.cjs').surfaces[process.env.IPE_SURFACE==='production'?'production':'preview'];
 (async()=>{
  const browser=await chromium.launch({headless:true});
  try {
@@ -10,7 +11,7 @@ const {chromium}=require('playwright');
     await context.addInitScript(production=>{window.__ipeProduction=production;},process.env.IPE_SURFACE==='production');
     const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
     const url='http://127.0.0.1:8765/'+(process.env.IPE_SURFACE==='production'?'':'preview/');
-    const response=await page.goto(url);assert.equal(response.status(),200);assert.match(await page.title(),/v4\.1\.4(?:\s|$)/);
+    const response=await page.goto(url);assert.equal(response.status(),200);assert.ok((await page.title()).includes('v'+surface.version+' '));
     await page.waitForFunction(()=>!!window.MojaAdvisorProgressionUI&&!!window.MojaTrainerWorkoutUI);
     await page.evaluate(()=>{
      const id='ipe-dom-bench',planId='ipe-dom-plan';
@@ -82,10 +83,10 @@ const {chromium}=require('playwright');
     if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     const snapshot=await page.evaluate(()=>JSON.stringify({plans:state.plans,sessions:state.sessions,active:state.active,activePlan:state.activePlan,startedAt:state.startedAt}));
-    assert.ok(await page.evaluate(async()=>{const registration=await navigator.serviceWorker.getRegistration();return (window.__ipeProduction?new URL(registration.scope).pathname==='/':registration.scope.endsWith('/preview/'))&&(await caches.keys()).includes(window.__ipeProduction?'moja-silownia-shell-v74-4.1.4':'moja-silownia-preview-shell-v74-4.1.4');}));
+    assert.ok(await page.evaluate(async cache=>{const registration=await navigator.serviceWorker.getRegistration();return (window.__ipeProduction?new URL(registration.scope).pathname==='/':registration.scope.endsWith('/preview/'))&&(await caches.keys()).includes(cache);},surface.cache));
     await page.evaluate(async()=>{await caches.open((window.__ipeProduction?'moja-silownia-preview-shell-v73-4.1.4-alpha.2':'moja-silownia-shell-v71-4.1.3'));});
     await page.reload({waitUntil:'load'});
-    assert.match(await page.title(),/v4\.1\.4(?:\s|$)/);
+    assert.ok((await page.title()).includes('v'+surface.version+' '));
     assert.equal(await page.evaluate(()=>JSON.stringify({plans:state.plans,sessions:state.sessions,active:state.active,activePlan:state.activePlan,startedAt:state.startedAt})),snapshot);
     console.log('ACCEPTANCE 1 PASS live version, stored plans and history after reload, width '+width);
     await context.setOffline(true);
