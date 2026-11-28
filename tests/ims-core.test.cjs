@@ -177,3 +177,33 @@ test('Unit mismatch precedes weight validation without crediting invalid records
  assert.deepEqual(r.current.reasonCounts,{measurement_mismatch:3});
  assert.equal(r.current.totals.excludedRows,3);assert.equal(r.current.totals.dynamicRows,0);assert.equal(r.current.totals.timedRows,0);
 });
+
+test('M12 exact unresolved outcomes; conditional flags and exclusions',async()=>{
+ const a=await make(),ids=['seed-12','seed-23','seed-36','seed-100','cali-21'];
+ const r=analyze(a,[session(ids.map(id=>set(id)))]);
+ assert.deepEqual(r.current.reasonCounts,{needs_review:4,non_resistance:1});
+ assert.equal(r.current.totals.excludedRows,5);assert.equal(r.status,'no_mapped_data');
+ for(const id of ids)assert.equal(a.getPolicy(id).reviewStatus,'needs_review');
+ const c=analyze(a,[session([set('seed-1'),timeSet('seed-99',30)])]);
+ assert.equal(c.current.totals.conditionalRows,2);assert.equal(group(c,'chest').conditional,1);assert.equal(group(c,'forearms').conditional,1);
+});
+test('M07/M08 precedence and stabilizers never produce extra numeric credit',async()=>{
+ const a=await make(),r=analyze(a,[session([set('seed-32'),set('seed-6'),set('seed-84')])]);
+ assert.equal(group(r,'back').direct,1);assert.equal(group(r,'back').indirect,0);
+ assert.equal(group(r,'elbow_flexors').direct,1);assert.equal(group(r,'elbow_flexors').indirect,1);
+ assert.equal(group(r,'calves').direct,1);assert.equal(group(r,'core').equivalents,0);assert.equal(group(r,'forearms').equivalents,0);
+});
+test('A02/A03 comparison uses distinct windows and handles zero prior group',async()=>{
+ const a=await make(),r=analyze(a,[session([set('seed-0'),set('seed-0'),set('seed-43')]),session([set('seed-0')],{date:new Date(now-8*86400000).toISOString()})]);
+ const c=id=>r.comparison.find(x=>x.groupId===id);
+ assert.equal(c('chest').equivalentDelta,1);assert.equal(c('chest').equivalentPercent,100);
+ assert.equal(c('deltoid_lateral').equivalentDelta,1);assert.equal(c('deltoid_lateral').equivalentPercent,null);
+});
+
+test('M06 chest region and parent use a single reporting bucket',async()=>{
+ const a=await make(),r=analyze(a,[session([set('seed-45'),set('seed-0')])]);
+ assert.equal(groups.NODE_GROUPS.pec_clavicular,'chest');assert.equal(groups.NODE_GROUPS.pec_major,'chest');
+ assert.equal(group(r,'chest').direct,1);assert.equal(group(r,'chest').indirect,1);assert.equal(group(r,'chest').equivalents,1.5);
+ const dto={exerciseId:'seed-0',canonicalId:'seed-0',knowledgeVersion:1,measurement:{type:'reps'},profile:{...knowledge.profiles.find(p=>p.exerciseId==='seed-0'),primaryMuscleIds:['pec_major','pec_clavicular']}};
+ assert.deepEqual(groups.project(dto).direct,['chest']);
+});

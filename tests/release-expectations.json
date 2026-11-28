@@ -48,7 +48,11 @@
       "tests/ims-core.test.cjs",
       "tests/ims-ui-browser-430.cjs",
       "tests/ims-ui.test.cjs",
-      "tests/release-expectations.json"
+      "tests/release-expectations.json",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/exercise-knowledge-coverage-browser-420.cjs",
+      ".github/workflows/progression-v184.yml",
+      "docs/personal-training-coach/4.3.0/release-gate.md"
     ]
   },
   "previousPreview": {

@@ -5,6 +5,7 @@ const {chromium}=require('playwright');
 const origin='http://127.0.0.1:8765';
 const baselineOrigin=process.env.KB_BASELINE_ORIGIN||origin;
 const production=process.env.KB_SURFACE==='production';
+const ims=process.env.IMS_PARITY==='1';
 const fixture={
  exercises:[{id:'seed-12',name:'Wspięcia na palce',group:'Nogi',equipment:'Maszyna'},{id:'cali-02',name:'Pompki',group:'Kalistenika',equipment:'Masa ciała'},{id:'seed-13',name:'Pompki',group:'Klatka piersiowa',equipment:'Masa ciała'},{id:'kb-custom',name:'Własne ćwiczenie testowe',group:'Plecy',equipment:'Maszyna'}],
  active:[],
@@ -67,6 +68,15 @@ async function categoryProjection(page){
     const page=pages[1];
     const snapshot=()=>page.evaluate(()=>({state:JSON.stringify(state),storage:localStorage.getItem(window.__kbStorageKey)}));
     const before=await snapshot();
+    if(ims){
+     await page.evaluate(()=>tab('dashboard'));
+     await page.locator('#imsReport .ims-panel>summary').click();
+     await page.locator('#imsReport [data-ims-group="chest"]').waitFor();
+     assert.equal(await page.locator('#imsReport .ims-group').count(),15);
+     assert.match(await page.locator('#imsReport [data-ims-group="chest"] .ims-value').innerText(),/^2 serii$/);
+     assert.deepEqual(await snapshot(),before);assert.deepEqual(await read(page),baseline);
+     console.log('I01 I02 I03 I05 I07 PASS actual backup import, IMS projection and baseline parity '+width);
+    }
     await page.evaluate(()=>openTechnique('seed-12'));
     await page.locator('.knowledge-detail summary').first().click();
     assert.match(await page.locator('.knowledge-detail').innerText(),/kąt kolana nieznany/);
@@ -100,6 +110,16 @@ async function categoryProjection(page){
     await page.reload();await page.waitForFunction(()=>window.MojaSilowniaModules&&state.active.some(x=>x.exerciseId==='kb-custom'));
     assert.deepEqual(await page.evaluate(()=>state.active.find(x=>x.exerciseId==='kb-custom')),logged);
     console.log('UI-04 UI-08 PASS unknown profile, actual picker, logged set, reload '+width);
+    if(ims){
+     // Use actual import to replace the synthetic history; verify no stale IMS result.
+     await page.evaluate(async data=>{await importData({target:{files:[new File([JSON.stringify(data)],'ims-empty.json',{type:'application/json'})],value:''}});},{...fixture,sessions:[]});
+     await page.waitForFunction(()=>state.sessions.length===0);
+     await page.evaluate(()=>tab('dashboard'));
+     const disclosure=page.locator('#imsReport .ims-panel');if(!await disclosure.evaluate(e=>e.open))await disclosure.locator('summary').first().click();
+     await page.waitForFunction(()=>document.querySelector('#imsReport .ims-status')?.textContent.includes('Brak zapisanych treningów'));
+     assert.equal(await page.locator('#imsReport .ims-group').count(),15);
+     console.log('I07 PASS actual replacement import clears prior IMS projection '+width);
+    }
    }finally{await Promise.all(contexts.map(c=>c.close()));}
   }
  }finally{await browser.close();}
