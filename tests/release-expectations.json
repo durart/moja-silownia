@@ -6,22 +6,54 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.2.0",
-      "cache": "moja-silownia-preview-shell-v76-4.2.0",
+      "version": "4.3.0-alpha.1",
+      "cache": "moja-silownia-preview-shell-v77-4.3.0-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "index.html": {
+      "production": "6d9a15cc21226156319266ed31ea8fd43853c98e",
+      "preview": "02a51d889749f2ee06e573368dd23a63f7459413"
+    },
+    "sw.js": {
+      "production": "ec34a1f0b096d5c066bf6d9062c5d1d19050a614",
+      "preview": "be7f256ae16ebb7481b8378433d533bcd79e4fa9"
+    },
+    "INSTRUKCJA_UZYTKOWNIKA.md": {
+      "production": "be41d6981ae5972ee469100ca0993e7de6654601",
+      "preview": "4d019d212dd9067f9abe22d3facfc1152f2f7650"
+    }
+  },
   "integrity": {
-    "productionRef": "62d5398acb2a8140d1225abc9e1a725232ea9fad",
-    "previewRef": "62d5398acb2a8140d1225abc9e1a725232ea9fad",
-    "stagingBaseRef": "098565718176e10dcb18cc40dca8754a090cbd5e",
-    "previousReleaseRef": "098565718176e10dcb18cc40dca8754a090cbd5e",
-    "stagingAllowedPaths": []
+    "productionRef": "ed30cb10476eb5f4552ae03e1928a590a6d1c02d",
+    "previewRef": "8621bb0074b9696ec716b9ce3b8decd06e1b9b25",
+    "stagingBaseRef": "ed30cb10476eb5f4552ae03e1928a590a6d1c02d",
+    "previousReleaseRef": "ed30cb10476eb5f4552ae03e1928a590a6d1c02d",
+    "stagingAllowedPaths": [
+      ".github/workflows/ims-core-430.yml",
+      "docs/personal-training-coach/4.3.0/core-implementation.md",
+      "docs/personal-training-coach/4.3.0/design.md",
+      "docs/personal-training-coach/4.3.0/mapping-audit.md",
+      "docs/personal-training-coach/4.3.0/reference-cases.md",
+      "docs/personal-training-coach/4.3.0/ui-integration.md",
+      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "preview/index.html",
+      "preview/modules/muscle-stimulus-core.js",
+      "preview/modules/muscle-stimulus-groups.js",
+      "preview/modules/muscle-stimulus-ui.js",
+      "preview/styles/muscle-stimulus.css",
+      "preview/sw.js",
+      "scripts/verify-ims-core-430.cjs",
+      "tests/ims-core.test.cjs",
+      "tests/ims-ui-browser-430.cjs",
+      "tests/ims-ui.test.cjs",
+      "tests/release-expectations.json"
+    ]
   },
   "previousPreview": {
-    "version": "4.2.0-alpha.1",
-    "cache": "moja-silownia-preview-shell-v75-4.2.0-alpha.1"
+    "version": "4.2.0",
+    "cache": "moja-silownia-preview-shell-v76-4.2.0"
   },
   "assetVersions": {
     "production": {
@@ -64,7 +96,11 @@
       "modules/exercise-knowledge-core.js": 1,
       "modules/exercise-knowledge-ui.js": 1,
       "styles/exercise-knowledge.css": 1,
-      "ui-enhancements.js": 164
+      "ui-enhancements.js": 164,
+      "modules/muscle-stimulus-groups.js": 1,
+      "modules/muscle-stimulus-core.js": 1,
+      "modules/muscle-stimulus-ui.js": 1,
+      "styles/muscle-stimulus.css": 1
     }
   }
 }
