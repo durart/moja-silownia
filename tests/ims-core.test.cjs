@@ -163,3 +163,17 @@ test('V13 10,000 rows full aggregation and benchmark',async()=>{
  assert.equal(group(r,'chest').direct,2000);assert.ok(Number.isFinite(group(r,'chest').equivalents));
  assert.ok(elapsed<250,'IMS core benchmark exceeded 250 ms');
 });
+
+test('Security: null input and throwing or malformed day key fail closed',async()=>{
+ assert.equal(core.createAnalyzer(null).ready,false);
+ const a=await make();assert.equal(a.analyze(null).status,'invalid_input');
+ for(const dayKey of [()=>{throw Error('invalid timezone')},()=>'<script>',()=>null]){
+  const bad=await make({dayKey});
+  const r=analyze(bad,[session([set('seed-0')])]);assert.equal(r.status,'invalid_day_key');assert.equal(r.current,null);
+ }
+});
+test('Unit mismatch precedes weight validation without crediting invalid records',async()=>{
+ const a=await make(),r=analyze(a,[session([timeSet('seed-0',30),timeSet('seed-0',30,{weight:-1}),set('seed-14',{weight:-1})])]);
+ assert.deepEqual(r.current.reasonCounts,{measurement_mismatch:3});
+ assert.equal(r.current.totals.excludedRows,3);assert.equal(r.current.totals.dynamicRows,0);assert.equal(r.current.totals.timedRows,0);
+});

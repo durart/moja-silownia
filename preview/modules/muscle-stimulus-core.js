@@ -115,16 +115,16 @@
   if(!observation.isReliable(row))return 'unreliable';
   if(!policy)return 'unknown_exercise';
   if(policy.reason)return policy.reason;
+  // Unit mismatch takes precedence: a wrong unit must not be interpreted as load.
+  if(policy.lane==='timed'){
+   if(row.measurementType!=='duration')return 'measurement_mismatch';
+  }else if(row.measurementType!=null&&row.measurementType!==''&&row.measurementType!=='reps')return 'measurement_mismatch';
   const kg=observation.number(row.weight);
   if(kg===null||kg<0)return 'invalid_weight';
   if(policy.resistanceKind==='external_load'&&kg===0)return 'ambiguous_zero_load';
   if(policy.lane==='timed'){
-   if(row.measurementType!=='duration')return 'measurement_mismatch';
    if(!timed.isTimedSet(row)||typeof row.weight!=='number')return 'invalid_duration';
-  }else{
-   if(row.measurementType!=null&&row.measurementType!==''&&row.measurementType!=='reps')return 'measurement_mismatch';
-   if(!observation.validRepetitions(row))return 'invalid_repetitions';
-  }
+  }else if(!observation.validRepetitions(row))return 'invalid_repetitions';
   return null;
  }
  function signature(row){
@@ -134,7 +134,8 @@
    .map(v=>typeof v==='string'||typeof v==='number'||v===null?v:null));
  }
  function validDayKey(value){return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value);}
- function createAnalyzer({catalog,taxonomy,resolver,observation,timed,dayKey}={}){
+ function createAnalyzer(options){
+  const {catalog,taxonomy,resolver,observation,timed,dayKey}=object(options)?options:{};
   const policies=new Map();
   let ready=false;
   try{
@@ -152,7 +153,8 @@
    ready=true;
   }catch{policies.clear();}
   const unavailable=status=>freeze({modelVersion:MODEL_VERSION,knowledgeVersion:1,status,current:null,previous:null,comparison:null});
-  function analyze({sessions,exercises,nowMs,periodDays=7}={}){
+  function analyze(input){
+   const {sessions,exercises,nowMs,periodDays=7}=object(input)?input:{};
    if(!ready)return unavailable('unavailable');
    if(!Array.isArray(sessions)||!Array.isArray(exercises)||![7,28].includes(periodDays)||
     typeof nowMs!=='number'||!Number.isFinite(nowMs)||Math.abs(nowMs)>8.64e15-56*DAY)return unavailable('invalid_input');
@@ -167,7 +169,8 @@
     if(time<previousStart){diagnostics.outsideSessions++;continue;}
     const w=time>=start?current:previous;
     if(!object(session)||!Array.isArray(session.sets)){w.invalidSessions++;continue;}
-    const day=dayKey(time);
+    let day;
+    try{day=dayKey(time);}catch{return unavailable('invalid_day_key');}
     if(!validDayKey(day))return unavailable('invalid_day_key');
     const recovery=session.sessionMode==='recovery';
     const modeValid=session.sessionMode==null||session.sessionMode==='standard'||recovery;
