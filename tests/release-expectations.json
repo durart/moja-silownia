@@ -24,6 +24,7 @@
     "previousReleaseRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
     "stagingAllowedPaths": [
       ".github/workflows/exercise-knowledge-420.yml",
+      "docs/personal-training-coach/4.2.0/acceptance-coverage.md",
       "docs/personal-training-coach/4.2.0/adr.md",
       "docs/personal-training-coach/4.2.0/architecture-review.md",
       "docs/personal-training-coach/4.2.0/catalog-audit.md",

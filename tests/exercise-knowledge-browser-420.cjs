@@ -64,6 +64,7 @@ const base='http://127.0.0.1:8765';
       await page.evaluate(()=>closeTechnique());
     }
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;localStorage.setItem('moja-silownia-v01','kb-production-sentinel');});
+    if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload({waitUntil:'load'});
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null,{},{timeout:60000});
     assert.ok(await page.evaluate(async cache=>(await caches.keys()).includes(cache),release.preview.cache));
     await context.setOffline(true);

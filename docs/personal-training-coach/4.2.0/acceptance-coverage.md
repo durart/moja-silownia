@@ -1,0 +1,20 @@
+# 4.2.0-alpha.1 — acceptance traceability and security review
+Reference runtime: f468ce38b0143cafcbcaf9ad0687e8c812b1b092; baseline 9f4389c07182c194ae2a4361abb089f3a348b7e3. Workflow 46174479496: policy 624/624, full regression 989 pass / 0 fail / 1 fixture skip (both real document tests passed separately), compatibility and importer PASS, browser FAILED on first-install SW controller wait after passing atlas UI at 390px. Correction: existing worker deliberately does not claim clients; reload online after ready before asserting controller, then actual offline reload. No runtime changes. Exact SHA verification required again.
+Coverage review of all 80 specified IDs: D = direct automated assertions (execution success still required for final SHA), I = indirect or incomplete coverage, P = pending public deployment evidence. Grouping preserves all IDs; not a claim of 80 independent successful executions.
+| IDs | Coverage | Evidence and limitations |
+|---|---|---|
+| AN-01 through AN-24 | D | 173 parametrized matrix equality tests for exact roles/pattern/contraction/status/caveats; validates implementation against accepted qualitative matrix, not independent anatomy. UI caveats separately. |
+| CA-01, CA-03, CA-05 through CA-08, CA-10, CA-11 | D | Catalog counts, actual alias map, distinct records, unknown/custom and dependency, malformed/cycle tests. |
+| CA-02, CA-04, CA-09, CA-12 | I | Original profile counts recorded in audit; alias-only and deleted-history complete integration fixtures and full picker/category comparison not isolated in KB suite. Atlas navigation verified for chest; existing regression applies. |
+| DV-01 through DV-10 | D | Invalid enums/roles/source/version, aggregate suppression, assisted load labels, all 173 unit comparisons including effective duration and mode. |
+| HC-02, HC-05 through HC-07, HC-09 | D | Existing preview upgrade/rollback, data recovery, IPE browser draft reload and legacy/actual timed cases; exact final browser run required. |
+| HC-01, HC-03, HC-04, HC-08, HC-10 | I | Existing regression and unchanged legacy runtime; knowledge read state equality; not a dedicated same-fixture baseline-vs-candidate comparison for every numeric output or alias plan slot. |
+| IP-01, IP-02, IP-04 through IP-06, IP-08 | D | Existing IPE policy/safety, actual pyramid/edits/recovery/flags/browser assertions; exact final browser run required. |
+| IP-03, IP-07 | I | Existing domain/policy regression and unchanged implementation; exact flat/assisted fixture comparison not independently established in this audit. |
+| UI-01, UI-02, UI-03, UI-05, UI-06, UI-07 | D | Browser at 390/1100, 173 Polish profiles, generic caveats, semantic native summary, geometry and score; actual screen reader testing not performed, no physical device. |
+| UI-04, UI-08 | I | Unknown/custom renderer and existing logging/browser smoke, no dedicated new manual log from unknown profile path. |
+| SR-01, SR-02, SR-04, SR-05, SR-06, SR-07 | D | Runtime and archive hashes, real upgrade/rollback and offline, sentinel isolation, validator and XSS tests. Logical same-origin isolation only. |
+| SR-03 | I | Existing worker install failure test and missing data fallback, no dedicated failure of new KB precache in live browser. |
+| SR-08 | P | Local root guard, archive and importer passed; public deployed-asset comparison only after authorization. |
+Total: D 65 / I 14 / P 1 (coverage classification not pass counts). No claim that all 80 are fully executed; D status subject to exact-head results. No public staging/production publication, no user data. Remaining: final branch/PR results, fill gaps or explicitly accept limitations, public acceptance after staging authorization.
+Security: no new runtime packages or external calls, static HTTPS source whitelist, textContent and safe DOM, unchanged schema/storage keys; dedicated importer 0 npm vulnerabilities at observed run, both PDF/DOCX fixtures and browser security passed. This is not a penetration test. Five generic profiles remain per accepted ADR.
