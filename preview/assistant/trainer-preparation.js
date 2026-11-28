@@ -68,7 +68,7 @@
       .sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
   }
   const readinessCaution=safety.readinessCaution;
-  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false} = {}) {
+  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false, legacyActive = false} = {}) {
     if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
     if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
     const history = historyFor(sessions, exercise.id, {planId, slotIndex});
@@ -116,7 +116,8 @@
     const hasTimedTarget = /\b(?:s|sek\.?|sekund|min\.?|maks\.?)\s*$/i.test(String(target?.reps ?? ''));
     // Explicit indexed history never falls back to legacy escalation when the strict adapter rejects it.
     const indexedHistory=(Array.isArray(sessions)?sessions:[]).some(s=>Array.isArray(s?.sets)&&s.sets.some(r=>r&&((String(r.exerciseId)===String(exercise.id)&&safety.rowContext(r)!=='legacy')||(scoped&&r.planId===planId))));
-    const managed=!assisted&&!bodyweight&&!hasTimedTarget&&!isRecovery&&indexedHistory;
+    // Only the explicitly restored pre-draft workout UI may use the established 4.1.3 confirmation path.
+    const managed=legacyActive!==true&&!assisted&&!bodyweight&&!hasTimedTarget&&!isRecovery&&indexedHistory;
     const exactReference=managed&&prior.length&&prior.every(r=>scoped?r.planId===planId&&r.planSlotIndex===slotIndex&&Number.isInteger(r.planSetIndex):safety.rowContext(r)==='manual');
     const previousAt=i=>exactReference?prior.find(r=>r[scoped?'planSetIndex':'manualSetIndex']===i):prior[i];
     const mayIncrease = !managed && !isRecovery && !caution && !hasTimedTarget && advice.action === 'consider_increase' && Number.isFinite(advice.suggestedWeight) && (overall !== null || target?.reps == null || target?.reps === '');

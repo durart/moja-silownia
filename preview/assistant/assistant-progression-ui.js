@@ -44,7 +44,7 @@ function livePreparation(exerciseId,options){
  if(!exercise||state.activePlan!==options.planId||Number.isInteger(slot)&&(!plan||String(state.workoutSwaps?.[slot]??plan.exerciseIds?.[slot])!==String(exerciseId)))return null;
  let target=Number.isInteger(slot)?plan?.targets?.[slot]:null;
  if(target&&state.workoutSwaps?.[slot])target={sets:target.sets};
- return window.MojaTrainerPreparation.prepare({sessions:state.sessions,exercise,target,planId:state.activePlan,slotIndex:slot,plan,sessionMode:state.activeSessionMode,preWorkout:state.preWorkout,activeFlag:state.activeExerciseNotes?.[exerciseId]?.flag});
+ return window.MojaTrainerPreparation.prepare({sessions:state.sessions,exercise,target,planId:state.activePlan,slotIndex:slot,plan,sessionMode:state.activeSessionMode,preWorkout:state.preWorkout,activeFlag:state.activeExerciseNotes?.[exerciseId]?.flag,legacyActive:!!state.startedAt&&!window.MojaTrainerDrafts?.active(state)});
 }
 function rowSignature(input){
  return JSON.stringify([...(input.closest('.hevy-set')?.querySelectorAll('input,select')||[])].map(field=>[field.id,field.value]));
