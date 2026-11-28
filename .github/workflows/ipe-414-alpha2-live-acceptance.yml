@@ -1,0 +1,39 @@
+name: Live staging acceptance 4.1.4-alpha.2
+on:
+  push:
+    branches: [test/ipe-414-alpha2-live-acceptance]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm test-only changes and public exact assets
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin fd68f30ba64e4fb771d23938a90c65bb2608e5b1
+          git diff --exit-code fd68f30ba64e4fb771d23938a90c65bb2608e5b1 HEAD -- . ':!.github/workflows/ipe-414-alpha2-live-acceptance.yml' ':!tests/ipe-414-alpha2-live-acceptance.cjs'
+          # Wait for the approved Pages deployment to serve the exact candidate before testing.
+          ready=0
+          for i in $(seq 1 36); do
+            if curl -fsSL --max-time 10 "https://durart.github.io/moja-silownia/preview/index.html?verify=fd68f30ba64e4fb771d23938a90c65bb2608e5b1" -o "$RUNNER_TEMP/live-asset" && cmp -s preview/index.html "$RUNNER_TEMP/live-asset"; then ready=1; break; fi
+            sleep 5
+          done
+          test "$ready" = 1
+          for path in index.html sw.js preview/index.html preview/sw.js preview/assistant/intelligent-progression.js preview/assistant/intelligent-progression-history.js preview/assistant/trainer-preparation.js preview/assistant/trainer-drafts.js preview/assistant/adaptive-explanation.js preview/assistant/assistant-progression-ui.js preview/assistant/assistant-progression.css preview/assistant/trainer-workout-ui.js; do
+            curl -fsSL --retry 2 --max-time 25 "https://durart.github.io/moja-silownia/$path?verify=fd68f30ba64e4fb771d23938a90c65bb2608e5b1" -o "$RUNNER_TEMP/live-asset"
+            cmp "$path" "$RUNNER_TEMP/live-asset"
+            echo "LIVE asset identical: $path"
+          done
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Six live acceptance tests on 390 and 1100 px
+        run: node tests/ipe-414-alpha2-live-acceptance.cjs
