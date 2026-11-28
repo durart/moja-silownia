@@ -6,22 +6,39 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.3.0",
-      "cache": "moja-silownia-preview-shell-v78-4.3.0",
+      "version": "4.4.0-alpha.1",
+      "cache": "moja-silownia-preview-shell-v79-4.4.0-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "881e9b069f5cee831f4a484e9a5fbbde62155bec",
-    "previewRef": "881e9b069f5cee831f4a484e9a5fbbde62155bec",
-    "stagingBaseRef": "fceac2ddb8fda5cb292ceb9cf77bfe40cf165ebf",
-    "previousReleaseRef": "fceac2ddb8fda5cb292ceb9cf77bfe40cf165ebf",
-    "stagingAllowedPaths": []
+    "productionRef": "443cd5dc45cb863aa43580fd7634953df5d118a6",
+    "previewRef": "69bc0b339c59f07326ce1b501a92d07d0bd31551",
+    "stagingBaseRef": "443cd5dc45cb863aa43580fd7634953df5d118a6",
+    "previousReleaseRef": "443cd5dc45cb863aa43580fd7634953df5d118a6",
+    "stagingAllowedPaths": [
+      ".github/workflows/adaptive-volume-440.yml",
+      ".github/workflows/progression-v184.yml",
+      "docs/personal-training-coach/4.4.0/design.md",
+      "docs/personal-training-coach/4.4.0/ui-release-gate.md",
+      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "preview/index.html",
+      "preview/modules/adaptive-volume-core.js",
+      "preview/modules/adaptive-volume-ui.js",
+      "preview/styles/adaptive-volume.css",
+      "preview/sw.js",
+      "scripts/verify-adaptive-volume-440.cjs",
+      "tests/adaptive-volume-440.test.cjs",
+      "tests/adaptive-volume-browser-440.cjs",
+      "tests/adaptive-volume-ui-440.test.cjs",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/release-expectations.json"
+    ]
   },
   "previousPreview": {
-    "version": "4.3.0-alpha.1",
-    "cache": "moja-silownia-preview-shell-v77-4.3.0-alpha.1"
+    "version": "4.3.0",
+    "cache": "moja-silownia-preview-shell-v78-4.3.0"
   },
   "assetVersions": {
     "production": {
@@ -72,7 +89,10 @@
       "modules/muscle-stimulus-groups.js": 1,
       "modules/muscle-stimulus-core.js": 1,
       "modules/muscle-stimulus-ui.js": 1,
-      "styles/muscle-stimulus.css": 1
+      "styles/muscle-stimulus.css": 1,
+      "modules/adaptive-volume-core.js": 1,
+      "modules/adaptive-volume-ui.js": 1,
+      "styles/adaptive-volume.css": 1
     }
   }
 }
