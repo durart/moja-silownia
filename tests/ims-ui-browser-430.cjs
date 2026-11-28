@@ -1,8 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const url='http://127.0.0.1:8765/preview/';
-const own='moja-silownia-preview-v01',other='moja-silownia-v01',cache='moja-silownia-preview-shell-v77-4.3.0-alpha.1';
+const release=require('./release-surfaces.cjs');
+const production=process.env.IMS_SURFACE==='production',surface=production?'production':'preview';
+const url='http://127.0.0.1:8765/'+(production?'':'preview/');
+const {storageKey:own,cache,version}=release.surfaces[surface],other=release.surfaces[production?'preview':'production'].storageKey;
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -11,7 +13,8 @@ const own='moja-silownia-preview-v01',other='moja-silownia-v01',cache='moja-silo
    try{
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url);await page.waitForFunction(()=>window.MojaSilowniaModules&&window.MojaMuscleStimulusUI&&window.MojaMuscleStimulus);
-    await page.evaluate(()=>{
+    assert.ok((await page.title()).includes('v'+version+' '));
+    await page.evaluate(other=>{
      const now=Date.now(),row=(exerciseId,extra={})=>({exerciseId,weight:30,reps:10,rir:2,setType:'W',...extra});
      state.sessions=[
       {id:'ims-now',date:new Date(now-3600000).toISOString(),durationSeconds:600,sets:[row('seed-0'),row('seed-0',{rir:null}),row('seed-1'),row('seed-43'),row('seed-14',{weight:0,measurementType:'duration',durationSeconds:45,reps:undefined,rir:undefined}),row('seed-0',{setType:'R'}),row('custom-<img src=x onerror=alert(1)>')]},
@@ -20,8 +23,8 @@ const own='moja-silownia-preview-v01',other='moja-silownia-v01',cache='moja-silo
      state.active=[row('seed-0',{at:new Date(now).toISOString()})];
      state.startedAt=new Date(now).toISOString();state.manualStarted=true;state.manualExerciseIds=['seed-0'];
      if(!save())throw Error('Synthetic save failed');
-     localStorage.setItem('moja-silownia-v01','ims-other-sentinel');tab('dashboard');
-    });
+     localStorage.setItem(other,'ims-other-sentinel');tab('dashboard');
+    },other);
     const panel=page.locator('#imsReport'),summary=panel.locator('.ims-panel>summary');
     const capture=()=>page.evaluate(key=>({state:JSON.stringify(state),raw:localStorage.getItem(key),fatigue:document.getElementById('dashboardFatigue').innerHTML}),own);
     const before=await capture();
@@ -58,7 +61,7 @@ const own='moja-silownia-preview-v01',other='moja-silownia-v01',cache='moja-silo
     assert.equal(await page.evaluate(()=>JSON.stringify(state.sessions)),edited);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),other),'ims-other-sentinel');
     assert.deepEqual(errors,[]);
-    console.log('IMS dashboard 15 groups, 7/28, details, RIR, duration, edit, no mutation, XSS, offline/isolation PASS '+width);
+    console.log('IMS dashboard 15 groups, 7/28, details, RIR, duration, edit, no mutation, XSS, offline/isolation PASS '+surface+' '+width);
    }finally{await context.close();}
   }
   const context=await browser.newContext({serviceWorkers:'block'});
