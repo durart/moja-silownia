@@ -6,10 +6,11 @@ const release=require('./release-surfaces.cjs');
 const previous=process.env.PREVIOUS_PREVIEW_VERSION?{version:process.env.PREVIOUS_PREVIEW_VERSION}:require('./release-expectations.json').previousPreview||{version:'4.1.0'};
 const target=release.surfaces.preview;
 const legacy=path.resolve(process.env.LEGACY_APP),candidate=path.resolve(__dirname,'..');
-let root=legacy,rollback=false,failKnowledge=false,failedRequests=0;
+let root=legacy,rollback=false,failKnowledge=false,failedRequests=0,networkUnavailable=false,blockedNavigations=0;
 const rollbackCache='moja-silownia-preview-shell-rollback-test';
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ if(networkUnavailable){if(pathname==='/preview/'||pathname==='/preview/index.html')blockedNavigations++;req.socket.destroy();return;}
  if(failKnowledge&&pathname==='/preview/modules/exercise-knowledge-data.js'){failedRequests++;res.writeHead(503,{'Cache-Control':'no-store'});return res.end('Injected precache failure');}
  const file=path.resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
@@ -66,9 +67,12 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(async name=>!(await caches.keys()).includes(name),target.cache);
   assert.ok(await page.evaluate(async name=>(await caches.keys()).includes(name),oldCache));
   assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
-  await context.setOffline(true);await page.reload();assert.equal(await page.title(),oldTitle);assert.equal(await page.evaluate(()=>typeof window.MojaExerciseKnowledgeUI),'undefined');assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));assert.ok(await page.evaluate(async name=>!(await caches.keys()).includes(name),target.cache));
+  const cachedTitle=()=>page.evaluate(async name=>{const response=await (await caches.open(name)).match('./index.html');if(!response)throw Error('Missing previous cached shell');return new DOMParser().parseFromString(await response.text(),'text/html').title;},oldCache);
+  assert.equal(await cachedTitle(),oldTitle);
+  // Cut the server connection: browser context offline emulation may not cover worker-originated fetches.
+  networkUnavailable=true;await page.reload();assert.ok(blockedNavigations>0,'Expected a failed network navigation');assert.equal(await page.title(),oldTitle);assert.equal(await cachedTitle(),oldTitle);assert.equal(await page.evaluate(()=>typeof window.MojaExerciseKnowledgeUI),'undefined');assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));assert.ok(await page.evaluate(async name=>!(await caches.keys()).includes(name),target.cache));
   assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}))),before);
-  await context.setOffline(false);failKnowledge=false;
+  networkUnavailable=false;failKnowledge=false;
   console.log('SR-03 PASS actual failed knowledge precache, old worker/cache and offline state retained');
  }
  root=candidate;
