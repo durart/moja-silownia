@@ -94,7 +94,7 @@ const server=http.createServer((req,res)=>{
  page.on('dialog',d=>d.accept());
  await page.evaluate(async text=>{await importData({target:{files:[new File([text],'legacy.json',{type:'application/json'})],value:''}});},fs.readFileSync(backupPath,'utf8'));
  assert.deepEqual(await snapshot(),before);await assertEdited();
- if(target.version==='4.3.0-alpha.1'){
+ if(require('./release-expectations.json').assetVersions.preview['modules/muscle-stimulus-core.js']){
   await page.evaluate(()=>tab('dashboard'));
   await page.locator('#imsReport .ims-panel>summary').click();
   await page.locator('#imsReport [data-ims-group="calves"]').waitFor();
@@ -121,7 +121,8 @@ const server=http.createServer((req,res)=>{
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),updated);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'upgrade-sentinel');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
- if(target.version==='4.3.0-alpha.1'){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
+ if(previous.version==='4.3.0-alpha.1'){assert.equal(await page.locator('#imsReport').count(),1);await page.waitForFunction(()=>!!window.MojaMuscleStimulus);}
+ else if(require('./release-expectations.json').assetVersions.preview['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
  console.log('Preview rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

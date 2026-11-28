@@ -62,6 +62,13 @@ const server=http.createServer((req,res)=>{
  page.on('dialog',d=>d.accept());
  await page.evaluate(async text=>{await importData({target:{files:[new File([text],'legacy.json',{type:'application/json'})],value:''}});},fs.readFileSync(backupPath,'utf8'));
  assert.deepEqual(await snapshot(),before);await assertEdited();
+ if(require('./release-expectations.json').assetVersions.production['modules/muscle-stimulus-core.js']){
+  await page.evaluate(()=>tab('dashboard'));
+  await page.locator('#imsReport .ims-panel>summary').click();
+  await page.locator('#imsReport [data-ims-group="calves"]').waitFor();
+  assert.match(await page.locator('#imsReport .ims-status').innerText(),/Brak serii możliwych/);
+  assert.deepEqual(await snapshot(),before);
+ }
  console.log('Production '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
@@ -82,6 +89,7 @@ const server=http.createServer((req,res)=>{
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),updated);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-preview-v01')),'upgrade-sentinel');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-preview-shell-v70-4.1.3-alpha.6')));
+ if(previous.version==='4.2.0'&&require('./release-expectations.json').assetVersions.production['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
  console.log('Production rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

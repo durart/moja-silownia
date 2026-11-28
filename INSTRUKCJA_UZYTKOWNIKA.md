@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 1.9 | Aplikacja: 4.1.3 | Aktualizacja: 28.11.2026
+Wersja dokumentacji: 2.0 | Aplikacja: 4.3.0 | Aktualizacja: 28.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -12,6 +12,9 @@ Otwórz aplikację w przeglądarce, uzupełnij Profil i wybierz plan lub trening
 
 ## 3. Start
 Panel umożliwia rozpoczęcie treningu oraz przegląd obciążenia mięśni. Pokaż wszystkie rozwija zestawienie. Obciążenie jest szacunkiem, nie pomiarem regeneracji.
+
+### Rozwój muskulatury — 4.3.0
+Na ekranie Start rozwiń raport. Wybierz 7 lub 28 dni. Raport pokazuje 15 grup mięśniowych na podstawie zapisanych, zakończonych treningów. Seria bezpośrednia ma wagę 1, pośrednia 0,5; stabilizacja nie jest automatycznie liczona. Rozgrzewki, niepewne zapisy i aktywności nieoporowe nie zwiększają wyniku. Rozwiń grupę, aby zobaczyć ćwiczenia, daty, częstotliwość, RIR i oddzielny czas pracy izometrycznej/czasowej. Brak danych nie oznacza braku bodźca. To szacunek dawki, nie pomiar wzrostu mięśnia, regeneracji ani optymalnej objętości. Raport nie zmienia planu, ciężarów ani historii. Porównanie dotyczy zapisanych danych z poprzedniego okresu.
 
 ## 4. Plany
 W Plany → Moje plany wpisz nazwę, wybierz ćwiczenia według partii i zapisz plan. Możesz edytować zapisane plany i uruchamiać je. Plany trenera zawierają 10 gotowych propozycji, które można dodać bez usuwania własnych planów.

@@ -1,0 +1,202 @@
+name: 4.3.0 isolated final IMS release gate
+on:
+  push:
+    branches: [release/4.3.0]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: IMS reference, unit, security, performance and UI contracts
+        run: |
+          node --test tests/ims-core.test.cjs tests/ims-ui.test.cjs
+          IMS_SURFACE=production node --test tests/ims-core.test.cjs tests/ims-ui.test.cjs
+      - name: Existing knowledge, observation and progression regression
+        run: node --test tests/exercise-knowledge-420.test.cjs tests/data-quality-safety.test.cjs tests/unified-fatigue-e1rm-warmup.test.cjs tests/adaptive-integration.test.cjs tests/staging-release.test.cjs tests/intelligent-progression-release-414.test.cjs tests/dashboard-single-fatigue.test.cjs tests/progress-v2.test.cjs
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact production runtime guard and reviewed preview changes
+        run: node scripts/verify-ims-final-430.cjs
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Local only IMS and existing browser regression
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/ims-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/preview/ >/dev/null && break; sleep 1; done
+          node tests/ims-ui-browser-430.cjs
+          IMS_SURFACE=production node tests/ims-ui-browser-430.cjs
+          node tests/exercise-knowledge-browser-420.cjs
+          KB_SURFACE=production node tests/exercise-knowledge-browser-420.cjs
+          node tests/ipe-414-final-browser.cjs
+          node -e "require('./tests/trainer-browser-smoke.cjs')('preview').catch(e=>{console.error(e);process.exitCode=1})"
+
+          git fetch --no-tags --depth=1 origin ed30cb10476eb5f4552ae03e1928a590a6d1c02d
+          mkdir "$RUNNER_TEMP/ims-baseline"
+          git archive ed30cb10476eb5f4552ae03e1928a590a6d1c02d | tar -x -C "$RUNNER_TEMP/ims-baseline"
+          python3 -m http.server 8766 --directory "$RUNNER_TEMP/ims-baseline" --bind 127.0.0.1 >/tmp/ims-baseline.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8766/ >/dev/null && break; sleep 1; done
+          IMS_PARITY=1 KB_BASELINE_ORIGIN=http://127.0.0.1:8766 node tests/exercise-knowledge-coverage-browser-420.cjs
+          IMS_PARITY=1 KB_SURFACE=production KB_BASELINE_ORIGIN=http://127.0.0.1:8766 node tests/exercise-knowledge-coverage-browser-420.cjs
+          IPE_SURFACE=production node tests/ipe-414-final-browser.cjs
+          node tests/data-quality-safety-browser.cjs
+          SAFETY_SURFACE=production node tests/data-quality-safety-browser.cjs
+          node tests/storage-recovery-browser.cjs
+          node -e "require('./tests/trainer-browser-smoke.cjs')('production').catch(e=>{console.error(e);process.exitCode=1})"
+  full-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run full existing and IMS regression
+        run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.js tests/*.test.cjs
+      - name: Verify exact candidate archive and immutable runtime trees
+        run: |
+          set -euo pipefail
+          node scripts/verify-ims-final-430.cjs
+          mkdir "$RUNNER_TEMP/exact-candidate"
+          git archive --format=tar HEAD > "$RUNNER_TEMP/exact-candidate.tar"
+          tar -xf "$RUNNER_TEMP/exact-candidate.tar" -C "$RUNNER_TEMP/exact-candidate"
+          node -e 'const {verifyArchive}=require("./scripts/verify-staging-release.cjs");console.log("Verified archive entries:",verifyArchive(process.cwd(),process.env.GITHUB_SHA,process.env.RUNNER_TEMP+"/exact-candidate"))'
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Upgrade from actual 4.2.0, injected failed IMS precache, rollback and isolation
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin ed30cb10476eb5f4552ae03e1928a590a6d1c02d
+          mkdir "$RUNNER_TEMP/legacy-420"
+          git archive ed30cb10476eb5f4552ae03e1928a590a6d1c02d | tar -x -C "$RUNNER_TEMP/legacy-420"
+          IMS_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/legacy-420" PREVIOUS_PREVIEW_VERSION=4.2.0 node tests/preview-upgrade-browser.cjs
+          LEGACY_APP="$RUNNER_TEMP/legacy-420" LEGACY_VERSION=4.2.0 node tests/upgrade-browser.cjs
+          git fetch --no-tags --depth=1 origin fceac2ddb8fda5cb292ceb9cf77bfe40cf165ebf
+          mkdir "$RUNNER_TEMP/accepted-430"
+          git archive fceac2ddb8fda5cb292ceb9cf77bfe40cf165ebf | tar -x -C "$RUNNER_TEMP/accepted-430"
+          LEGACY_APP="$RUNNER_TEMP/accepted-430" PREVIOUS_PREVIEW_VERSION=4.3.0-alpha.1 node tests/preview-upgrade-browser.cjs
+  importer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify committed vendor integrity
+        run: |
+          cat > /tmp/expected-vendor.sha256 <<'EOF'
+          6663bbd049205d38a496ccacb412a151980b444627d38de218b3b809aef330f1  ./mammoth/LICENSE
+          92914a3708cfdf1e62cb553d1856a7fedab21da83d8ee82845de2f897b368cab  ./mammoth/mammoth.browser.min.js
+          3c25f22ba8c536cb6683ef00a680db0b4f57deffdb61d38952e94b2eb58a3c73  ./package-lock.json
+          0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594  ./pdfjs/LICENSE
+          522ad2c83bc8a0010e7f0cc60d0892b77c8d2bf2c9702dc12288311d94270f42  ./pdfjs/pdf.min.mjs
+          b4c8353ded0d88d2e2009574a29eb4e0c3ff7e942ecdf51ef5f71566a9667f31  ./pdfjs/pdf.worker.min.mjs
+          EOF
+          (cd vendor && sha256sum -c /tmp/expected-vendor.sha256 && sha256sum -c SHA256SUMS)
+          (cd preview/vendor && sha256sum -c /tmp/expected-vendor.sha256 && sha256sum -c SHA256SUMS)
+          diff -qr vendor preview/vendor
+      - name: Resolve pinned libraries and audit
+        run: |
+          set -euo pipefail
+          mkdir dependency-check
+          cp vendor/package-lock.json dependency-check/
+          cd dependency-check
+          node -e 'const fs=require("fs");const root=require("./package-lock.json").packages[""];fs.writeFileSync("package.json",JSON.stringify({name:root.name,version:root.version,dependencies:root.dependencies}))'
+          npm ci --ignore-scripts
+          npm audit --omit=dev --audit-level=moderate
+          cmp node_modules/mammoth/mammoth.browser.min.js ../vendor/mammoth/mammoth.browser.min.js
+          cmp node_modules/mammoth/LICENSE ../vendor/mammoth/LICENSE
+          cmp package-lock.json ../vendor/package-lock.json
+      - name: Verify installed preview package and exact committed lock
+        run: |
+          set -euo pipefail
+          mkdir preview-dependency-check
+          cp preview/vendor/package-lock.json preview-dependency-check/
+          cd preview-dependency-check
+          node -e 'const fs=require("fs");const root=require("./package-lock.json").packages[""];fs.writeFileSync("package.json",JSON.stringify({name:root.name,version:root.version,dependencies:root.dependencies}))'
+          npm ci --ignore-scripts
+          npm audit --omit=dev --audit-level=moderate
+          cmp node_modules/mammoth/mammoth.browser.min.js ../preview/vendor/mammoth/mammoth.browser.min.js
+          cmp node_modules/mammoth/LICENSE ../preview/vendor/mammoth/LICENSE
+          cmp package-lock.json ../preview/vendor/package-lock.json
+      - name: Generate real document fixtures and test dependencies
+        run: |
+          mkdir -p dependency-check/fixtures
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path('dependency-check/fixtures')
+          stream = b'BT /F1 12 Tf 50 750 Td (TRENING 1) Tj ET'
+          objects = [b'<< /Type /Catalog /Pages 2 0 R >>', b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>', b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', b'<< /Length '+str(len(stream)).encode()+b' >>\nstream\n'+stream+b'\nendstream']
+          pdf = bytearray(b'%PDF-1.4\n')
+          offsets = [0]
+          for i, obj in enumerate(objects, 1):
+              offsets.append(len(pdf))
+              pdf.extend(str(i).encode()+b' 0 obj\n'+obj+b'\nendobj\n')
+          xref = len(pdf)
+          pdf.extend(b'xref\n0 6\n0000000000 65535 f \n')
+          for offset in offsets[1:]:
+              pdf.extend(f'{offset:010d} 00000 n \n'.encode())
+          pdf.extend(f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode())
+          (root/'plan.pdf').write_bytes(pdf)
+          with ZipFile(root/'plan.docx','w') as z:
+              z.writestr('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+              z.writestr('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')
+              z.writestr('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>TRENING 1</w:t></w:r></w:p><w:p><w:r><w:t>Bench press</w:t></w:r></w:p></w:body></w:document>')
+          PY
+          SECURITY_VENDOR_ROOT="$PWD/dependency-check" node --test tests/security-real-documents.test.mjs
+          python3 tests/generate-docx-compatibility.py dependency-check/fixtures/complex.docx
+          cp -a dependency-check/fixtures preview-dependency-check/
+          SECURITY_VENDOR_ROOT="$PWD/preview-dependency-check" node --test tests/security-real-documents.test.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/security-browser.cjs
