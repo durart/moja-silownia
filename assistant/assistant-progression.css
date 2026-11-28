@@ -8,3 +8,11 @@
 #workout .advisor-progression.advisor-caution{border-left-color:#e6af63}
 #workout .advisor-progression.advisor-neutral{border-left-color:#708da0}
 #workout .advisor-progression.advisor-progress{border-left-color:#3be0b3}
+
+/* Individual IPE guidance: compact, readable and reflowable at mobile widths. */
+#workout .ipe-details{display:grid;gap:8px;min-width:0}
+#workout .ipe-set-goal{display:grid;gap:3px;min-width:0;padding:8px 0;border-top:1px solid #31576b;overflow-wrap:anywhere}
+#workout .ipe-set-title{font-size:12px;font-weight:700;color:#e9f6fa}
+#workout .ipe-set-goal .ipe-today{font-size:12px;font-weight:700;color:#a9f4e8}
+#workout .ipe-set-goal .ipe-next{color:#d2e8ef}
+#workout .ipe-notice{overflow-wrap:anywhere}
