@@ -37,5 +37,53 @@
   if(!Number.isFinite(load?.suggestedWeight))return result('hold',load?.blockedByStep?'step_too_large':'equipment_review');
   return result('increase_weight',fast?'high_reserve':'confirmed_target',{weight:load.suggestedWeight,reps:target.min, tentative:fast&&!confirmed});
  }
- return Object.freeze({decide,VERSION});
+ // Preserve the sign of every adjacent difference, including equal-load groups.
+ const sameShape=(before,after)=>before.slice(1).every((w,i)=>Math.sign(w-before[i])===Math.sign(after[i+1]-after[i]));
+ function classify(weights,strategy){
+  if(!Array.isArray(weights)||!weights.length||weights.some(w=>!Number.isFinite(w)||w<=0))return 'unknown';
+  if(strategy==='top_backoff')return weights.length>1&&weights.slice(1).every(w=>w<weights[0])?'top_backoff':'unknown';
+  if(weights.length===1)return 'single';
+  if(weights.every(w=>w===weights[0]))return 'flat';
+  if(weights.slice(1).every((w,i)=>w>=weights[i]))return 'ascending';
+  if(weights.slice(1).every((w,i)=>w<=weights[i]))return 'descending';
+  return 'mixed';
+ }
+ function prescribeExercise({samples,targets,equipmentType,equipmentStepKg,strategy,comparable=false,safetyCleared=false}={}){
+  const blocked=reason=>({version:VERSION,status:'blocked',reason,recommendations:[]});
+  if(safetyCleared!==true)return blocked('safety_block');
+  if(comparable!==true)return blocked('reference_only');
+  if(!Array.isArray(targets)||targets.length<1||targets.length>30||!targets.every((t,i)=>validTarget(t)&&Number.isSafeInteger(t.index)&&t.index>=0&&t.index<30&&(i===0||t.index>targets[i-1].index)))return blocked('invalid_target');
+  const validSample=s=>Array.isArray(s)&&s.length===targets.length&&s.every(validRow);
+  if(!Array.isArray(samples)||!validSample(samples[0]))return blocked('invalid_observation');
+  const latest=samples[0],weights=latest.map(r=>Number(r.weight));
+  const structure=classify(weights,strategy);
+  if(structure==='unknown')return blocked('invalid_structure');
+  const uniform=targets.every(t=>t.min===targets[0].min&&t.max===targets[0].max&&t.rir===targets[0].rir);
+  // Keep the existing uniform double-progression path separate until its integration review.
+  if(structure==='flat'&&uniform)return {version:VERSION,status:'uniform_route',structure,recommendations:[]};
+  const contiguous=[];
+  for(const sample of samples.slice(0,6)){
+   if(!validSample(sample)||sample.some((r,i)=>Number(r.weight)!==weights[i]))break;
+   contiguous.push(sample);
+  }
+  const decisions=targets.map((target,i)=>({...decide({samples:contiguous.map(s=>s[i]),target,equipmentType,equipmentStepKg,comparable:true,safetyCleared:true}),index:target.index}));
+  const hold=(d,i,reason)=>({...d,action:'hold',reason,weight:weights[i],reps:Number(latest[i].reps),tentative:false});
+  // A missed/overshot goal in any working slot calls for exercise-level review, not escalation.
+  if(decisions.some(d=>d.action==='review'))return {version:VERSION,status:'ready',structure,observations:contiguous.length,recommendations:decisions.map((d,i)=>d.action.startsWith('increase_')?hold(d,i,'exercise_review'):d)};
+  let selected=-1;
+  for(let i=decisions.length-1;i>=0;i--){
+   if(decisions[i].action!=='increase_weight')continue;
+   const candidate=weights.map((w,j)=>j===i?decisions[i].weight:w);
+   if(sameShape(weights,candidate)){selected=i;break;}
+  }
+  const recommendations=decisions.map((d,i)=>{
+   if(d.action==='increase_weight'&&i!==selected)return hold(d,i,selected<0?'structure_guard':'one_load_change');
+   if(d.action==='increase_reps'&&selected>=0&&i!==selected)return hold(d,i,i>selected?'downstream_fatigue':'one_progression_change');
+   // If earlier repetitions increase, later increases also lose their comparable fatigue context.
+   if(d.action==='increase_reps'&&decisions.slice(0,i).some(p=>p.action==='increase_reps'))return hold(d,i,'downstream_fatigue');
+   return d;
+  });
+  return {version:VERSION,status:'ready',structure,observations:contiguous.length,recommendations};
+ }
+ return Object.freeze({decide,prescribeExercise,classify,VERSION});
 });
