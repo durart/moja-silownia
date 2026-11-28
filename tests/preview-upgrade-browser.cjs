@@ -129,7 +129,8 @@ const server=http.createServer((req,res)=>{
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
  if(/^4\.3\.|^4\.4\./.test(previous.version)){assert.equal(await page.locator('#imsReport').count(),1);await page.waitForFunction(()=>!!window.MojaMuscleStimulus);}
  else if(require('./release-expectations.json').assetVersions.preview['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
- if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.preview['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
+ if(previous.version==='4.4.0-alpha.1'){assert.equal(await page.locator('#atvReport').count(),1);await page.waitForFunction(()=>!!window.MojaAdaptiveVolume);}
+ else if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.preview['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
  console.log('Preview rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -2,7 +2,9 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const release=require('./release-surfaces.cjs');
-const url='http://127.0.0.1:8765/preview/',own=release.surfaces.preview.storageKey,other=release.surfaces.production.storageKey;
+const production=process.env.ATV_SURFACE==='production',surface=production?'production':'preview';
+const url='http://127.0.0.1:8765/'+(production?'':'preview/');
+const {storageKey:own,version,cache}=release.surfaces[surface],other=release.surfaces[production?'preview':'production'].storageKey;
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -11,7 +13,7 @@ const url='http://127.0.0.1:8765/preview/',own=release.surfaces.preview.storageK
    try{
     const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(url);await page.waitForFunction(()=>window.MojaAdaptiveVolumeUI&&window.MojaSilowniaModules&&window.MojaAdaptiveVolume);
-    assert.ok((await page.title()).includes('TEST v'+release.surfaces.preview.version+' '));
+    assert.ok((await page.title()).includes((production?'v':'TEST v')+version+' '));
     await page.evaluate(other=>{
      const now=Date.now(),day=86400000,row=(n,reps=10)=>({exerciseId:'seed-0',weight:50,reps,rir:2,setType:'W',manualSetIndex:n});
      state.sessions=[1,4,8,11,15,18,22,25].map(d=>({date:new Date(now-d*day).toISOString(),id:'atv-'+d,sets:[row(0),row(1),row(2)]}));
@@ -49,7 +51,7 @@ const url='http://127.0.0.1:8765/preview/',own=release.surfaces.preview.storageK
     const editedProtected=await protectedState();
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null&&window.MojaAdaptiveVolumeUI);
-    assert.ok(await page.evaluate(async name=>(await caches.keys()).includes(name),release.surfaces.preview.cache));
+    assert.ok(await page.evaluate(async name=>(await caches.keys()).includes(name),cache));
     await context.setOffline(true);await page.reload();await page.waitForFunction(()=>window.MojaAdaptiveVolumeUI&&window.MojaSilowniaModules);await page.evaluate(()=>tab('dashboard'));
     assert.deepEqual(await protectedState(),editedProtected,'Offline boot must preserve history, plans, active workout and settings');
     const offlineBefore=await capture();
@@ -57,7 +59,7 @@ const url='http://127.0.0.1:8765/preview/',own=release.surfaces.preview.storageK
     assert.deepEqual(await capture(),offlineBefore,'Offline analysis must not change any state, stored bytes, or fatigue report');
     assert.deepEqual(await protectedState(),editedProtected);
     assert.equal(await page.evaluate(key=>localStorage.getItem(key),other),'atv-other-sentinel');assert.deepEqual(errors,[]);
-    console.log('ATV all 15 groups, increase/reduce, pain, reset, no mutation, keyboard, offline and isolation PASS '+width);
+    console.log('ATV all 15 groups, increase/reduce, pain, reset, no mutation, keyboard, offline and isolation PASS '+surface+' '+width);
    }finally{await context.close();}
   }
   const context=await browser.newContext({serviceWorkers:'block'});try{

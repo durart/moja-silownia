@@ -69,6 +69,12 @@ const server=http.createServer((req,res)=>{
   assert.match(await page.locator('#imsReport .ims-status').innerText(),/Brak serii możliwych/);
   assert.deepEqual(await snapshot(),before);
  }
+ if(require('./release-expectations.json').assetVersions.production['modules/adaptive-volume-core.js']){
+  await page.waitForFunction(()=>window.MojaAdaptiveVolumeUI&&window.MojaAdaptiveVolume);
+  await page.evaluate(()=>tab('dashboard'));await page.locator('#atvReport summary').click();
+  await page.locator('#atv-group').selectOption('calves');await page.locator('#atv-readiness').selectOption('clear');await page.locator('#atv-analyze').click();
+  assert.equal(await page.locator('.atv-output').getAttribute('data-atv-reason'),'no_direct_exposure');assert.deepEqual(await snapshot(),before);
+ }
  console.log('Production '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
@@ -90,6 +96,7 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-preview-v01')),'upgrade-sentinel');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-preview-shell-v70-4.1.3-alpha.6')));
  if(previous.version==='4.2.0'&&require('./release-expectations.json').assetVersions.production['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
+ if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.production['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
  console.log('Production rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

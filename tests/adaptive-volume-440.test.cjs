@@ -1,17 +1,17 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.join(__dirname,'..'),preview=path.join(root,'preview');
-const knowledge=require('../preview/modules/exercise-knowledge-data.js'),knowledgeCore=require('../preview/modules/exercise-knowledge-core.js');
-const groups=require('../preview/modules/muscle-stimulus-groups.js'),ims=require('../preview/modules/muscle-stimulus-core.js');
-const observation=require('../preview/modules/set-observation.js'),timed=require('../preview/modules/timed-exercise-core.js'),cardio=require('../preview/modules/cardio-catalog.js');
-const evidence=require('../preview/assistant/adaptive-evidence.js'),trends=require('../preview/assistant/adaptive-trends.js');
-const atv=require('../preview/modules/adaptive-volume-core.js'),DAY=86400000,now=Date.parse('2026-11-28T12:00:00Z');
+const root=path.join(__dirname,'..'),preview=process.env.ATV_SURFACE==='production'?root:path.join(root,'preview');
+const knowledge=require(path.join(preview,'modules/exercise-knowledge-data.js')),knowledgeCore=require(path.join(preview,'modules/exercise-knowledge-core.js'));
+const groups=require(path.join(preview,'modules/muscle-stimulus-groups.js')),ims=require(path.join(preview,'modules/muscle-stimulus-core.js'));
+const observation=require(path.join(preview,'modules/set-observation.js')),timed=require(path.join(preview,'modules/timed-exercise-core.js')),cardio=require(path.join(preview,'modules/cardio-catalog.js'));
+const evidence=require(path.join(preview,'assistant/adaptive-evidence.js')),trends=require(path.join(preview,'assistant/adaptive-trends.js'));
+const atv=require(path.join(preview,'modules/adaptive-volume-core.js')),DAY=86400000,now=Date.parse('2026-11-28T12:00:00Z');
 const dayKey=ms=>new Date(ms).toISOString().slice(0,10);
 const html=fs.readFileSync(path.join(preview,'index.html'),'utf8'),start=html.indexOf('const seeds=['),end=html.indexOf('].map((v,i)=>',start);
 const seeds=[...html.slice(start,end+1).matchAll(/\[\s*(['"])(.*?)\1\s*,\s*(['"])(.*?)\3\s*,\s*(['"])(.*?)\5\s*\]/g)].map((m,i)=>({id:'seed-'+i,name:m[2],group:m[4],equipment:m[6]}));
 const cal=fs.readFileSync(path.join(preview,'calisthenics-library.js'),'utf8'),catalog=[...seeds,...JSON.parse(cal.slice(cal.indexOf('['),cal.lastIndexOf(']')+1)),...cardio.exercises];
 const init=(async()=>{
- const {canonicalExerciseId}=await import('../preview/modules/exercise-identity.mjs');
+ const {canonicalExerciseId}=await import(require('node:url').pathToFileURL(path.join(preview,'modules/exercise-identity.mjs')).href);
  const resolver=knowledgeCore.createResolver({bundle:knowledge,catalog,canonicalExerciseId,measurementType:timed.measurementType,isCardio:cardio.isCardio});
  const imsAnalyzer=ims.createAnalyzer({catalog,taxonomy:knowledge.taxonomy,resolver,observation,timed,dayKey});
  assert.equal(imsAnalyzer.ready,true);
