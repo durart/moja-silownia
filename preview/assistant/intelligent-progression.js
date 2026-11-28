@@ -85,5 +85,21 @@
   });
   return {version:VERSION,status:'ready',structure,observations:contiguous.length,recommendations};
  }
- return Object.freeze({decide,prescribeExercise,classify,VERSION});
+ // Uniform double progression remains a group decision: never split a flat load.
+ function prescribeUniform({samples,targets,equipmentType,equipmentStepKg}){
+  const first=samples[0],goal=targets[0],weight=Number(first[0].weight);
+  const allReady=first.every(r=>Number(r.reps)===goal.max&&observation.rir(r.rir).value>=Math.max(2,goal.rir));
+  const load=allReady?progression.calculateNextWeight(weight,equipmentType,equipmentStepKg):null;
+  const increase=Number.isFinite(load?.suggestedWeight);
+  const recommendations=targets.map((target,i)=>{
+   const row=first[i],decision=decide({samples:samples.map(s=>s[i]),target,equipmentType,equipmentStepKg,comparable:true,safetyCleared:true});
+   const base={...decision,index:target.index,weight:Number(row.weight),reps:Number(row.reps),tentative:false};
+   if(increase)return {...base,action:'increase_weight',reason:'uniform_double_progression',weight:load.suggestedWeight,reps:target.min};
+   if(decision.action==='increase_weight')return {...base,action:'hold',reason:load?.blockedByStep?'step_too_large':allReady?'equipment_review':'uniform_wait'};
+   return base.action==='increase_reps'?{...base,reps:decision.reps}:base;
+  });
+  const review=recommendations.some(r=>r.action==='review');
+  return {version:VERSION,status:'ready',structure:'flat',observations:samples.length,recommendations:recommendations.map((r,i)=>review&&r.action.startsWith('increase_')?{...r,action:'hold',reason:'exercise_review',weight:Number(first[i].weight),reps:Number(first[i].reps)}:r)};
+ }
+ return Object.freeze({decide,prescribeExercise,prescribeUniform,classify,VERSION});
 });

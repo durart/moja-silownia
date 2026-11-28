@@ -16,6 +16,7 @@ function currentSession(exerciseId){
 function guidance(result){
  switch(result.action){
   case 'consider_increase':return {label:'Możliwa progresja ciężaru',tone:'progress'};
+  case 'increase_reps':return {label:'Możliwa progresja powtórzeń',tone:'progress'};
   case 'consider_decrease':return {label:'Rozważ mniejszy ciężar',tone:'caution'};
   case 'maintain':return {label:'Utrzymaj obecny ciężar',tone:'steady'};
   case 'review':return {label:'Sprawdź wykonanie serii',tone:'caution'};
@@ -57,11 +58,11 @@ function makeCard(exerciseId,options={}){
  const block=safety.currentBlock({exercise,sessionMode:state.activeSessionMode,preWorkout:state.preWorkout,activeFlag:state.activeExerciseNotes?.[exerciseId]?.flag});
  const cautionToday=block!==null;
  const reasons={recovery:'Trening regeneracyjny: nie zwiększam obciążenia. Gdy nie ma porównywalnej sesji regeneracyjnej, wybierz lekki ciężar samodzielnie.',review:'Ból, technika, asysta lub zmiana sprzętu wymagają ręcznej weryfikacji obciążenia.',context_review:'Historia nie potwierdza bezpiecznej zmiany obciążenia.',readiness:'Dzisiejsze samopoczucie lub sen ograniczają progresję.',plan:'Brak porównywalnej historii. Uzupełniam tylko znane parametry planu.',history:'Wykorzystuję porównywalne, zakończone serie. Zachowuję układ ciężarów.'};
- const meta=prepared&&reasons[prepared.reason]?{label:prepared.reason==='recovery'?'Trening regeneracyjny':prepared.reason==='review'?'Sprawdź obciążenie':'Przygotowanie serii',tone:prepared.reason==='review'||prepared.reason==='readiness'?'caution':'steady'}:guidance(result),box=document.createElement('section');
+ const meta=result.ipeVersion?guidance(result):prepared&&reasons[prepared.reason]?{label:prepared.reason==='recovery'?'Trening regeneracyjny':prepared.reason==='review'?'Sprawdź obciążenie':'Przygotowanie serii',tone:prepared.reason==='review'||prepared.reason==='readiness'?'caution':'steady'}:guidance(result),box=document.createElement('section');
  box.className='advisor-progression advisor-'+meta.tone;box.setAttribute('aria-label','Wskazówka progresji treningowej');
  const eyebrow=document.createElement('span');eyebrow.className='advisor-progression-overline';eyebrow.textContent='ASYSTENT · PROGRESJA';
  const title=document.createElement('strong');title.textContent=meta.label;
- const reason=document.createElement('p');reason.textContent=prepared&&reasons[prepared.reason]?reasons[prepared.reason]+' '+result.reason:result.reason;
+ const reason=document.createElement('p');reason.textContent=!result.ipeVersion&&prepared&&reasons[prepared.reason]?reasons[prepared.reason]+' '+result.reason:result.reason;
  box.append(eyebrow,title,reason);
  if(result.action==='consider_increase'&&Number.isFinite(result.increment)&&(!prepared||prepared.reason==='progression')){
   const detail=document.createElement('small');
@@ -73,7 +74,7 @@ function makeCard(exerciseId,options={}){
  if(result.action==='consider_increase'&&cautionToday){const info=document.createElement('small');info.className='advisor-readiness-caution';info.textContent='Wyniki serii pozwalają rozważyć progresję, ale dzisiejszy sen lub samopoczucie sugerują ostrożność. Możesz utrzymać obecny ciężar albo zmniejszyć objętość. To nie jest medyczna ocena regeneracji.';box.append(info);}
  if(result.action==='consider_increase'&&!cautionToday&&prepared?.reason==='progression'){
   const caution=document.createElement('small');caution.textContent='Nie zwiększaj ciężaru przy bólu, pogorszeniu techniki lub dużym zmęczeniu. Ostateczna decyzja należy do Ciebie.';box.append(caution);
-  if(Number.isFinite(result.suggestedWeight)&&!window.MojaTrainerDrafts?.active(state)){
+  if(!result.ipeVersion&&Number.isFinite(result.suggestedWeight)&&!window.MojaTrainerDrafts?.active(state)){
    const apply=document.createElement('button');apply.type='button';apply.className='secondary';apply.textContent='Ustaw '+result.suggestedWeight+' kg w tym treningu';
    const workout=state.startedAt;
    const equipmentAtRender=safety.equipmentContext(exercise);

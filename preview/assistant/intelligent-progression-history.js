@@ -3,9 +3,10 @@
  const common=typeof module==='object'&&module.exports;
  const api=factory(common?require('../modules/set-observation.js'):root.MojaSetObservation,
   common?require('./recommendation-safety.js'):root.MojaRecommendationSafety,
-  common?require('./intelligent-progression.js'):root.MojaIntelligentProgression);
+  common?require('./intelligent-progression.js'):root.MojaIntelligentProgression,
+  common?require('./adaptive-trends.js'):root.MojaAdaptiveTrends);
  if(common)module.exports=api;else root.MojaIntelligentProgressionHistory=api;
-})(globalThis,function(observation,safety,policy){
+})(globalThis,function(observation,safety,policy,trends){
  'use strict';
  const WINDOW=42*86400000;
  const matches=(r,id)=>r&&String(r.exerciseId)===String(id);
@@ -74,9 +75,15 @@
   const evidence=collect(input);
   if(evidence.status!=='comparable')return {version:policy.VERSION,status:'blocked',reason:evidence.reason,recommendations:[]};
   const exercise=input.exercise;
-  const decision=policy.prescribeExercise({samples:evidence.samples,targets:input.targets,strategy:input.strategy,
-   equipmentType:exercise.equipmentType??exercise.equipment,equipmentStepKg:exercise.equipmentStepKg,comparable:true,safetyCleared:true});
-  return {...decision,boundary:evidence.boundary};
+  const args={samples:evidence.samples,targets:input.targets,strategy:input.strategy,
+   equipmentType:exercise.equipmentType??exercise.equipment,equipmentStepKg:exercise.equipmentStepKg,comparable:true,safetyCleared:true};
+  let decision=policy.prescribeExercise(args);
+  if(input.resolveUniform===true&&decision.status==='uniform_route')decision=policy.prescribeUniform(args);
+  const trend=trends?.classify(evidence.samples.map(rows=>({reps:rows.reduce((n,r)=>n+Number(r.reps),0),reserve:rows.reduce((n,r)=>n+observation.rir(r.rir).value,0)})));
+  if(decision.status==='ready'&&['declining','observe'].includes(trend?.status)){
+   decision={...decision,recommendations:decision.recommendations.map((r,i)=>r.action.startsWith('increase_')?{...r,action:'hold',reason:'declining_trend',weight:Number(evidence.samples[0][i].weight),reps:Number(evidence.samples[0][i].reps),tentative:false}:r)};
+  }
+  return {...decision,trend:trend?.status,boundary:evidence.boundary};
  }
  return Object.freeze({collect,evaluate});
 });
