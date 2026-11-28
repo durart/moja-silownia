@@ -58,3 +58,19 @@ test('weight increase suppresses earlier rep change too',()=>{const r=evaluate([
 test('below-range elsewhere blocks escalation',()=>{const r=evaluate([session(rows([40,45,50],[0,2,3],[8,14,15]))]);assert.deepEqual(actions(r),['review','hold','hold']);});
 test('no target range blocks',()=>blocked([session(rows([40,45,50]))],'invalid_target',{targets:targets().map(t=>({...t,max:null}))}));
 test('no clearance direct policy cannot escalate',()=>assert.equal(policy.prescribeExercise({samples:[rows([40,45,50])],targets:targets(),comparable:true}).status,'blocked'));
+
+test('explicit top set remains strictly heavier even with mixed back-offs',()=>{const r=evaluate([session(rows([60,40,59],[2,2,3]))],{strategy:'top_backoff'});assert.deepEqual(weights(r),[60,40,59]);assert.equal(r.recommendations[2].reason,'structure_guard');});
+test('malformed date cannot silently bypass a relevant attempt',()=>blocked([{date:'bad',sets:rows([40,45,50])},session(rows([40,45,50]))],'invalid_date'));
+test('conflicting planned class cannot authorize progression',()=>blocked([session(rows([40,45,50]))],'invalid_target',{target:{sets:3,setDetails:[{setType:'W',type:'R'},{},{}]}}));
+test('arbitration invariants for 64 synthetic load vectors',()=>{
+ for(const a of [30,40,50,60])for(const b of [30,40,50,60])for(const c of [30,40,50,60]){
+  const original=[a,b,c];
+  const r=evaluate([session(rows(original))]);
+  if(r.status==='uniform_route')continue;
+  const result=weights(r);
+  assert.equal(result.length,3);
+  assert.ok(result.filter((w,i)=>w!==original[i]).length<=1);
+  for(let i=1;i<3;i++)assert.equal(Math.sign(result[i]-result[i-1]),Math.sign(original[i]-original[i-1]));
+  for(let i=0;i<3;i++)assert.ok(result[i]>=original[i]&&(result[i]-original[i])/original[i]<=0.1);
+ }
+});

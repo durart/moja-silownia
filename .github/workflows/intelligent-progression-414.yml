@@ -29,3 +29,12 @@ jobs:
         run: |
           node --test tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs tests/data-quality-safety.test.cjs
           SAFETY_SURFACE=production node --test tests/data-quality-safety.test.cjs
+      - name: Existing domain regression on both surfaces
+        run: |
+          set -euo pipefail
+          node --test tests/trainer-preparation.test.cjs tests/trainer-drafts.test.cjs tests/adaptive-adapter.test.cjs tests/adaptive-evidence.test.cjs tests/adaptive-prescription.test.cjs tests/adaptive-trends.test.cjs tests/adaptive-recovery.test.cjs tests/adaptive-explanation.test.cjs tests/progress-v2.test.cjs
+          mkdir "$RUNNER_TEMP/preview-domain"
+          cp -a preview/. "$RUNNER_TEMP/preview-domain/"
+          cp -a tests "$RUNNER_TEMP/preview-domain/tests"
+          cd "$RUNNER_TEMP/preview-domain"
+          node --test tests/trainer-preparation.test.cjs tests/trainer-drafts.test.cjs tests/adaptive-adapter.test.cjs tests/adaptive-evidence.test.cjs tests/adaptive-prescription.test.cjs tests/adaptive-trends.test.cjs tests/adaptive-recovery.test.cjs tests/adaptive-explanation.test.cjs tests/progress-v2.test.cjs

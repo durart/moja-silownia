@@ -74,7 +74,7 @@
   for(let i=decisions.length-1;i>=0;i--){
    if(decisions[i].action!=='increase_weight')continue;
    const candidate=weights.map((w,j)=>j===i?decisions[i].weight:w);
-   if(sameShape(weights,candidate)){selected=i;break;}
+   if(sameShape(weights,candidate)&&classify(candidate,strategy)===structure){selected=i;break;}
   }
   const recommendations=decisions.map((d,i)=>{
    if(d.action==='increase_weight'&&i!==selected)return hold(d,i,selected<0?'structure_guard':'one_load_change');

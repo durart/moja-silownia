@@ -27,22 +27,24 @@
   if(current)return blocked(current);
   if(broadDecline!==false)return blocked('broad_decline');
   const scoped=planId!=null;
-  if(scoped?(!validIndex(slotIndex)&&!(Number.isSafeInteger(slotIndex)&&slotIndex>=0)):slotIndex!=null)return blocked('invalid_context');
+  if(scoped?!(Number.isSafeInteger(slotIndex)&&slotIndex>=0):slotIndex!=null)return blocked('invalid_context');
   if(!Array.isArray(targets)||!targets.length||targets.length>30||!targets.every((t,i)=>validIndex(t?.index)&&(i===0||t.index>targets[i-1].index)&&Number.isSafeInteger(t.min)&&t.min>=1&&Number.isSafeInteger(t.max)&&t.max>=t.min&&t.max<=10000&&Number.isInteger(t.rir)&&t.rir>=0&&t.rir<=5))return blocked('invalid_target');
   const indices=targets.map(t=>t.index);
   if(scoped){
    const count=observation.number(target?.sets);
    if(!Number.isSafeInteger(count)||count<1||count>30)return blocked('invalid_target');
+   if(Array.from({length:count},(_,i)=>target?.setDetails?.[i]).some(d=>d&&['unknown','conflict'].includes(observation.setClass(d))))return blocked('invalid_target');
    const expected=Array.from({length:count},(_,i)=>i).filter(i=>!observation.isWarmup(target?.setDetails?.[i]));
    if(expected.length!==indices.length||expected.some((v,i)=>v!==indices[i]))return blocked('invalid_target');
   }
+  const relevant=s=>Array.isArray(s?.sets)&&(scoped?s.sets.some(r=>r?.planId===planId):s.sets.some(r=>matches(r,exercise.id)));
+  if(sessions.some(s=>relevant(s)&&s.sessionMode!=='recovery'&&!Number.isFinite(dateOf(s))))return blocked('invalid_date');
   const dated=sessions.filter(s=>Array.isArray(s?.sets)&&Number.isFinite(dateOf(s))&&dateOf(s)<=now).slice().sort((a,b)=>dateOf(b)-dateOf(a));
   const recent=dated.filter(s=>s.exerciseNotes?.[exercise.id]||s.sets.some(r=>matches(r,exercise.id))).slice(0,5);
   if(recent.some(s=>safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag)))return blocked('flag');
   const restriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true,now});
   if(restriction)return blocked(restriction);
   // Exact plan context is independent of other plans; manual context stops at a switch.
-  const relevant=s=>scoped?s.sets.some(r=>r?.planId===planId):s.sets.some(r=>matches(r,exercise.id));
   const attempts=dated.filter(relevant).filter(s=>s.sessionMode!=='recovery');
   if(!attempts.length)return blocked('reference_only');
   if(now-dateOf(attempts[0])>WINDOW)return blocked('stale_history');
