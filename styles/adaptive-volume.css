@@ -1,0 +1,10 @@
+/* Adaptive volume: independent responsive read-only dashboard. */
+.atv-report .atv-panel>summary{cursor:pointer;font-weight:600;padding:.5rem 0}
+.atv-report .atv-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;padding:.75rem 0}
+.atv-report .atv-controls select,.atv-report .atv-controls button{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.atv-report .atv-check{display:flex;align-items:center;gap:.5rem}
+.atv-report .atv-check input{width:auto;flex:none}
+.atv-report .atv-output{overflow-wrap:anywhere;min-width:0}
+.atv-report .atv-output h3{margin:.5rem 0}
+.atv-report .atv-delta{font-weight:700}
+.atv-report :focus-visible{outline:2px solid #67e8f9;outline-offset:3px}

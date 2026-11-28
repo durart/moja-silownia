@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.1 | Aplikacja: 4.4.0-alpha.1 | Aktualizacja: 28.11.2026
+Wersja dokumentacji: 2.1 | Aplikacja: 4.4.0 | Aktualizacja: 28.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
