@@ -3,6 +3,8 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const origin='http://127.0.0.1:8765';
+const baselineOrigin=process.env.KB_BASELINE_ORIGIN||origin;
+const production=process.env.KB_SURFACE==='production';
 const fixture={
  exercises:[{id:'seed-12',name:'Wspięcia na palce',group:'Nogi',equipment:'Maszyna'},{id:'cali-02',name:'Pompki',group:'Kalistenika',equipment:'Masa ciała'},{id:'seed-13',name:'Pompki',group:'Klatka piersiowa',equipment:'Masa ciała'},{id:'kb-custom',name:'Własne ćwiczenie testowe',group:'Plecy',equipment:'Maszyna'}],
  active:[],
@@ -49,7 +51,8 @@ async function categoryProjection(page){
     const pages=await Promise.all(contexts.map(c=>c.newPage()));
     for(let i=0;i<2;i++){
      const page=pages[i];page.on('dialog',d=>d.accept());await page.clock.setFixedTime(new Date('2026-11-28T12:00:00Z'));
-     await page.goto(origin+(i?'/preview/':'/'));
+     await page.addInitScript(key=>{window.__kbStorageKey=key;},i&&!production?'moja-silownia-preview-v01':'moja-silownia-v01');
+     await page.goto(i?origin+(production?'/':'/preview/'):baselineOrigin+'/');
      await page.waitForFunction(()=>window.MojaSilowniaModules&&window.ProgressReportDashboard&&window.MojaTrainerDrafts);
      await page.evaluate(async fixture=>{await importData({target:{files:[new File([JSON.stringify(fixture)],'kb.json',{type:'application/json'})],value:''}});},fixture);
      await page.waitForFunction(()=>state.sessions.some(x=>x.id==='kb-history'));
@@ -62,7 +65,7 @@ async function categoryProjection(page){
     assert.equal(candidate.plans[0].exerciseIds.length,2);
     assert.match(candidate.reports,/Serie robocze tygodniowo/);
     const page=pages[1];
-    const snapshot=()=>page.evaluate(()=>({state:JSON.stringify(state),storage:localStorage.getItem('moja-silownia-preview-v01')}));
+    const snapshot=()=>page.evaluate(()=>({state:JSON.stringify(state),storage:localStorage.getItem(window.__kbStorageKey)}));
     const before=await snapshot();
     await page.evaluate(()=>openTechnique('seed-12'));
     await page.locator('.knowledge-detail summary').first().click();
