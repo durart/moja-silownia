@@ -73,7 +73,7 @@ function renderCatalog(){
    <span class="catalog-thumb" aria-hidden="true">${r6ExerciseArt(e)||window.CALISTHENICS_ICON_SVGS?.[e.id]||uiExerciseThumb(e)}</span>
    <span class="catalog-exercise-label">${safe(e.name)}<small>${safe(e.equipment||e.group)} · dotknij, aby dodać do planu</small></span>
   </button>
-  <button class="catalog-technique" type="button" data-id="${safe(e.id)}" onclick="openTechnique(this.dataset.id)" title="Zobacz technikę" aria-label="Zobacz technikę: ${safe(e.name)}">⋮</button>
+  <button class="catalog-technique" type="button" data-id="${safe(e.id)}" onclick="openTechnique(this.dataset.id)" title="Zobacz technikę i anatomię" aria-label="Zobacz technikę i anatomię: ${safe(e.name)}">⋮</button>
   </div>`).join(''):'<p class="catalog-empty">Brak ćwiczeń w wybranej kategorii.</p>');
 }
 function uiCatalogAdd(id){

@@ -148,3 +148,7 @@ Plany → Programy treningowe → Kalistenika — 56 dni. Wybierz główną misj
 
 ## Intelligent Progression Engine — 4.1.4
 Asystent ocenia odpowiadające sobie serie robocze, w tym piramidy, indywidualnie. W planie podaj zakres powtórzeń i docelowy RIR, a po serii zapisz rzeczywisty wynik i RIR. Przy wiarygodnej historii może zaproponować dodatkowe powtórzenie lub niewielki wzrost ciężaru. Rekomendacja nie jest gwarancją kolejnej progresji. Zmiana ręczna ma pierwszeństwo i może wycofać pozostałe automatyczne zwiększenia. Brak danych, zmiana sprzętu, ból lub problem techniczny ograniczają progresję. Starsze zapisy pozostają dostępne; nie są automatycznie uznawane za porównywalną historię nowego silnika.
+
+## Baza wiedzy o ćwiczeniach — 4.2.0
+
+W katalogu ćwiczeń lub atlasie mięśni otwórz opis techniki i rozwiń sekcję wiedzy anatomicznej. Zawiera ona główne i pomocnicze mięśnie, charakter pracy, wzorzec ruchu oraz zastrzeżenia i źródła. Informacje są jakościowe, nie stanowią pomiaru aktywacji i nie zmieniają obliczeń zmęczenia, progresji ani historii. Dla ćwiczeń własnych lub nierozpoznanych aplikacja nie przypisuje fikcyjnych ról; pięć ogólnych profili ma jawne zastrzeżenia. Po poprawnej aktualizacji cache informacje są dostępne offline. Dane produkcji i preview pozostają oddzielone.
