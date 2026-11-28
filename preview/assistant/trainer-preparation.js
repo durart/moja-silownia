@@ -195,7 +195,7 @@
       const reason=changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps+(d.tentative?' (ostrożna propozycja)':'')).join(' · '):
         caution?advice.reason:changedDraft?'Zmienił się kontekst bieżących serii. Bez dodatkowej progresji.':reasons[block]??(review?'Sprawdź wynik poza zakresem docelowym.':'Zachowuję parametry serii; brak podstaw do bezpiecznej zmiany.');
       advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
-        reason,weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,ipeBlock:block||null};
+        reason,...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
     // Only remove a trailing working-set suffix; never shift original plan indices.

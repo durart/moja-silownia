@@ -66,13 +66,15 @@
   function reconcileAdvice(entry){
     const advice=entry.advice;
     if(!advice?.ipeVersion)return entry;
-    const decisions=advice.decisions.filter(d=>{
+    const original=Array.isArray(advice.decisions)?advice.decisions:[];
+    const decisions=original.filter(d=>{
+      if(!d||!Number.isSafeInteger(d.index)||typeof d.action!=='string')return false;
       const row=entry.rows[d.index];
       return row&&!row.edited&&row.weight===d.weight&&row.reps===d.reps;
     });
     const changes=decisions.filter(d=>d.action.startsWith('increase_'));
-    if(decisions.length!==advice.decisions.length){
-      entry.advice={...advice,decisions,action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':'maintain',
+    if(!Array.isArray(advice.decisions)||decisions.length!==original.length){
+      entry.advice={...advice,decisions,...(!changes.length?{suggestedWeight:null}:{}),action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':'maintain',
         reason:changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps).join(' · '):'Sugestie zmienione ręcznie, wykonane lub wyłączone w ustawieniach.'};
       if(!changes.length&&entry.reason==='progression')entry.reason='history';
     }
@@ -164,7 +166,7 @@
   function removeRow(state,id,slot,index) {
     const entry=get(state,id,slot);
     if (!entry||!row(state,id,slot,index)) return false;
-    entry.rows.splice(index,1);entry.manualSetCount=true;if(entry.advice?.ipeVersion){entry.advice={...entry.advice,action:'maintain',decisions:[],reason:'Zmieniono układ serii. Sprawdź obciążenia ręcznie.'};entry.reason='history';}return true;
+    entry.rows.splice(index,1);entry.manualSetCount=true;if(entry.advice?.ipeVersion){entry.advice={...entry.advice,action:'maintain',suggestedWeight:null,decisions:[],reason:'Zmieniono układ serii. Sprawdź obciążenia ręcznie.'};entry.reason='history';}return true;
   }
   function refreshMode(state,id,slot,target,completed=[]) {
     const entry=get(state,id,slot);

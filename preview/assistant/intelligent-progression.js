@@ -86,8 +86,12 @@
   return {version:VERSION,status:'ready',structure,observations:contiguous.length,recommendations};
  }
  // Uniform double progression remains a group decision: never split a flat load.
- function prescribeUniform({samples,targets,equipmentType,equipmentStepKg}){
-  const first=samples[0],goal=targets[0],weight=Number(first[0].weight);
+ function prescribeUniform({samples,targets,equipmentType,equipmentStepKg,comparable=false,safetyCleared=false}={}){
+  if(safetyCleared!==true||comparable!==true)return {version:VERSION,status:'blocked',reason:'safety_block',recommendations:[]};
+  const first=samples?.[0],goal=targets?.[0];
+  if(!Array.isArray(first)||!Array.isArray(targets)||!targets.length||first.length!==targets.length||!targets.every(validTarget)||!first.every(validRow))return {version:VERSION,status:'blocked',reason:'invalid_observation',recommendations:[]};
+  const weight=Number(first[0].weight);
+  if(!first.every(r=>Number(r.weight)===weight)||!targets.every(t=>t.min===goal.min&&t.max===goal.max&&t.rir===goal.rir))return {version:VERSION,status:'blocked',reason:'invalid_structure',recommendations:[]};
   const allReady=first.every(r=>Number(r.reps)===goal.max&&observation.rir(r.rir).value>=Math.max(2,goal.rir));
   const load=allReady?progression.calculateNextWeight(weight,equipmentType,equipmentStepKg):null;
   const increase=Number.isFinite(load?.suggestedWeight);
