@@ -33,6 +33,10 @@
       ...(!row?.edited&&explanation?.normalize(row?.explanation)?{explanation:explanation.normalize(row.explanation)}:{})
     };
   }
+  // Completed historical rows retain their measurement context; legacy reps never become seconds.
+  function completedRow(actual, prior) {
+    return {...normalizeRow(prior?.measurementType==='duration'?{...actual,measurementType:'duration'}:actual),edited:true};
+  }
   function active(state) {
     const draft=state?.trainerWorkout;
     return !!state?.startedAt && draft?.version === VERSION && draft.startedAt === state.startedAt &&
@@ -117,7 +121,7 @@
     if(compatible){
       // Re-evaluate untouched suggestions; no history, completed set, or manual edit is rewritten.
       const rows=existing.rows.map((prior,i)=>{
-        if(completed[i])return {...normalizeRow(completed[i]),edited:true};
+        if(completed[i])return completedRow(completed[i],prior);
         if(prior?.edited)return prior;
         const next=existing.manualSetCount&&prepared.advice?.ipeVersion?blankRow():normalizeRow(prepared.rows[i]);
         if(!prefs.weights){next.weight=null;delete next.explanation;}
@@ -137,7 +141,7 @@
       const row=normalizeRow(prepared.rows[i]??(prepared.rows[0]?.measurementType==='duration'?prepared.rows.at(-1):undefined));
       if (!prefs.weights) {row.weight=null;delete row.explanation;}
       if (!prefs.reps) {delete row.explanation;if(row.measurementType==='duration')row.durationSeconds=null;else row.reps=null;}
-      if (completed[i]) return {...normalizeRow(row.measurementType==='duration'?{...completed[i],measurementType:'duration'}:completed[i]),edited:true};
+      if (completed[i]) return completedRow(completed[i],row);
       if (existing?.rows[i]?.edited && row.measurementType==='duration') {
         const prior=existing.rows[i];return {...row,weight:validNumber(prior.weight,0,10000)?prior.weight:row.weight,
           ...(validNumber(prior.durationSeconds,1,86400,true)?{durationSeconds:prior.durationSeconds}:{}),edited:true};
@@ -211,7 +215,7 @@
     entry.rows=Array.from({length:count},(_,i)=>{
       const value=entry.rows[i];
       const prior=normalizeRow(value);
-      if(completed[i])return {...normalizeRow(completed[i]),edited:true};
+      if(completed[i])return completedRow(completed[i],prior);
       if(prior.edited)return prior;
       if(!prepared.rows[i]&&value){return {...blankRow(),setType:prior.setType};}
       const next=normalizeRow(prepared.rows[i]??(prepared.rows[0]?.measurementType==='duration'?prepared.rows.at(-1):undefined));
