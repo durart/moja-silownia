@@ -43,7 +43,9 @@
       "preview/ui-enhancements.js",
       "tests/exercise-knowledge-420.test.cjs",
       "tests/exercise-knowledge-browser-420.cjs",
+      "tests/exercise-knowledge-coverage-browser-420.cjs",
       "tests/ipe-414-final-browser.cjs",
+      "tests/preview-upgrade-browser.cjs",
       "tests/release-expectations.json"
     ]
   },

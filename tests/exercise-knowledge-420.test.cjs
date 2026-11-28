@@ -84,3 +84,33 @@ test('review statuses and five safe generic profiles',async()=>{const r=await ma
 test('browser UMD loads with no DOM, network or storage access',()=>{const context=vm.createContext({URL});for(const name of ['exercise-knowledge-data.js','exercise-knowledge-core.js'])vm.runInContext(fs.readFileSync(path.join(preview,'modules',name),'utf8'),context);assert.equal(context.MojaExerciseKnowledgeData.profiles.length,167);assert.equal(typeof context.MojaExerciseKnowledge.createResolver,'function');});
 test('unknown or unavailable view does not invent roles',()=>{assert.deepEqual(core.buildKnowledgeView(null,data).roles,[]);assert.deepEqual(core.buildKnowledgeView({reviewStatus:'unknown_custom'},data).sources,[]);});
 test('resolver snapshots caller-supplied bundle and does not mutate exercise',async()=>{const d=clone(),r=core.createResolver({...await deps(),bundle:d}),e={id:'seed-0',name:'custom display',weight:60};d.profiles[0].primaryMuscleIds[0]='invalid';const before=JSON.stringify(e),dto=r.resolveKnowledge(e);assert.equal(dto.profile.primaryMuscleIds[0],'pec_major');assert.equal(JSON.stringify(e),before);assert.throws(()=>dto.profile.primaryMuscleIds.push('triceps'),TypeError);});
+
+test('CA-02 actual baseline explicit and fallback profile counts',()=>{
+ const baseline=require('../muscle-fatigue-core.js'),candidate=require('../preview/muscle-fatigue-core.js');
+ const own=(mod,e)=>Object.hasOwn(mod.SPECIFIC,e.id);
+ for(const mod of [baseline,candidate])assert.deepEqual([seeds.filter(e=>own(mod,e)).length,cali.filter(e=>own(mod,e)).length,seeds.filter(e=>!own(mod,e)).length,cardio.exercises.length],[40,64,63,6]);
+ assert.deepEqual(candidate.SPECIFIC,baseline.SPECIFIC);
+});
+test('CA-04 alias-only catalog and history projection preserves source identity',async()=>{
+ const api=await identity,r=await make(),alias=byId.get('cali-02'),catalog=[structuredClone(alias)],sets=[{exerciseId:alias.id,weight:0,reps:12}];
+ const before=structuredClone({catalog,sets});
+ const projected=api.projectCatalog(catalog);
+ assert.equal(projected.length,1);assert.equal(projected[0].id,alias.id);
+ const historical=api.projectHistorySets(sets,'seed-13');assert.equal(historical[0].originalExerciseId,alias.id);
+ assert.equal(r.resolveKnowledge(projected[0]).canonicalId,'seed-13');
+ assert.equal(r.resolveKnowledge(projected[0]).profile.exerciseId,'seed-13');
+ assert.deepEqual({catalog,sets},before);
+});
+test('IP-03 exact baseline flat uniform progression, decisions and reasons',()=>{
+ const baseline=require('../assistant/trainer-preparation.js'),candidate=require('../preview/assistant/trainer-preparation.js');
+ const input={exercise:{id:'bench',equipment:'Wyciąg',equipmentStepKg:2.5},target:{sets:3,reps:'12–15',rir:2},planId:'A',slotIndex:0,sessions:[{date:new Date(Date.now()-86400000).toISOString(),sets:[0,1,2].map(planSetIndex=>({exerciseId:'bench',planId:'A',planSlotIndex:0,planSetIndex,setType:'W',weight:50,reps:15,rir:2}))}]};
+ const before=structuredClone(input),expected=baseline.prepare(structuredClone(input)),actual=candidate.prepare(input);
+ assert.deepEqual(actual,expected);assert.deepEqual(actual.rows.map(r=>r.weight),[52.5,52.5,52.5]);assert.ok(actual.advice.decisions.every(d=>d.reason==='uniform_double_progression'));assert.deepEqual(input,before);
+});
+test('IP-07 exact baseline assisted and unknown equipment safety decisions',()=>{
+ const baseline=require('../assistant/intelligent-progression.js'),candidate=require('../preview/assistant/intelligent-progression.js');
+ for(const [exerciseId,equipmentType] of [['seed-28','machine_stack'],['seed-0','unknown']]){
+  const input={samples:[{exerciseId,setType:'W',weight:50,reps:15,rir:3}],target:{min:12,max:15,rir:2},equipmentType,equipmentStepKg:2.5,comparable:true,safetyCleared:true};
+  const before=structuredClone(input),actual=candidate.decide(input);assert.deepEqual(actual,baseline.decide(structuredClone(input)));assert.ok(['review','hold'].includes(actual.action));assert.ok(actual.weight==null||actual.weight<=50);assert.deepEqual(input,before);
+ }
+});

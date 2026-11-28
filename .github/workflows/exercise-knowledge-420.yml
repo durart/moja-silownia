@@ -56,6 +56,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/ipe-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/preview/ >/dev/null && break; sleep 1; done
           node tests/exercise-knowledge-browser-420.cjs
+          node tests/exercise-knowledge-coverage-browser-420.cjs
           node tests/ipe-414-final-browser.cjs
           IPE_SURFACE=production node tests/ipe-414-final-browser.cjs
           node tests/intelligent-progression-browser-414.cjs
@@ -117,7 +118,7 @@ jobs:
           git fetch --no-tags --depth=1 origin 9f4389c07182c194ae2a4361abb089f3a348b7e3
           mkdir "$RUNNER_TEMP/legacy-414"
           git archive 9f4389c07182c194ae2a4361abb089f3a348b7e3 | tar -x -C "$RUNNER_TEMP/legacy-414"
-          LEGACY_APP="$RUNNER_TEMP/legacy-414" PREVIOUS_PREVIEW_VERSION=4.1.4 node tests/preview-upgrade-browser.cjs
+          KB_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/legacy-414" PREVIOUS_PREVIEW_VERSION=4.1.4 node tests/preview-upgrade-browser.cjs
       - name: Existing safety, production trainer and storage recovery
         run: |
           set -euo pipefail
