@@ -11,7 +11,7 @@ const {chromium}=require('playwright');
  const before=await capture();await summary.focus();await page.keyboard.press('Enter');assert.equal(await panel.locator('#ipo-cycle').inputValue(),'7');
  await run.click();assert.equal(await panel.locator('[data-ipo-group]').count(),0);
  await panel.locator('#ipo-day-0').selectOption('0');await panel.locator('#ipo-group').selectOption('chest');await run.click();
- assert.equal(await panel.locator('[data-ipo-group]').count(),15);assert.equal(await panel.locator('img,script').count(),0);assert.match(await panel.locator('[data-ipo-group=chest]').innerText(),/IMS 7 dni/);
+ assert.equal(await panel.locator('[data-ipo-group]').count(),15);assert.equal(await panel.locator('img,script').count(),0);await panel.locator('[data-ipo-group=chest] summary').click();assert.match(await panel.locator('[data-ipo-group=chest]').innerText(),/IMS 7 dni/);
  await panel.locator('#ipo-readiness').selectOption('pain');await panel.locator('#ipo-atv').click();assert.match(await panel.locator('.ipo-advice').innerText(),/bolesne/);
  assert.deepEqual(await capture(),before);
  await panel.locator('#ipo-cycle').selectOption('14');assert.equal(await panel.locator('select[id^=ipo-day-]').count(),14);assert.equal(await panel.locator('[data-ipo-group]').count(),0);
