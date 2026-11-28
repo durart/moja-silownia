@@ -1,0 +1,11 @@
+'use strict';
+const assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const {treeEntries,surfaceTree,changedPaths}=require('./verify-staging-release.cjs');
+const base='443cd5dc45cb863aa43580fd7634953df5d118a6',cwd=process.cwd(),head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+assert.equal(head,process.env.GITHUB_SHA||head);
+const before=treeEntries(cwd,base),after=treeEntries(cwd,head);
+assert.deepEqual(surfaceTree(after,'production'),surfaceTree(before,'production'));assert.equal(surfaceTree(before,'production').length,672);
+assert.deepEqual(surfaceTree(after,'preview').filter(([p])=>p!=='preview/modules/adaptive-volume-core.js'),surfaceTree(before,'preview'));assert.equal(surfaceTree(before,'preview').length,379);
+const allowed=new Set(['preview/modules/adaptive-volume-core.js','tests/adaptive-volume-440.test.cjs','scripts/verify-adaptive-volume-440.cjs','.github/workflows/adaptive-volume-440.yml','docs/personal-training-coach/4.4.0/design.md']);
+for(const p of changedPaths(cwd,base,head))assert.ok(allowed.has(p),'Unapproved change '+p);
+console.log('PASS: 672 production and 379 existing preview runtime files unchanged; only new isolated ATV core.');

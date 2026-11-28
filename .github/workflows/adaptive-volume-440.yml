@@ -1,0 +1,22 @@
+name: 4.4.0 isolated Adaptive Training Volume core
+on:
+  push:
+    branches: [feature/adaptive-volume-4.4.0]
+permissions:
+  contents: read
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/verify-adaptive-volume-440.cjs
+      - run: node --test tests/adaptive-volume-440.test.cjs
+      - run: node --test tests/ims-core.test.cjs tests/ims-ui.test.cjs tests/adaptive-evidence.test.cjs tests/adaptive-trends.test.cjs tests/adaptive-adapter.test.cjs tests/data-quality-safety.test.cjs tests/intelligent-progression-414.test.cjs tests/intelligent-progression-pyramids-414.test.cjs
