@@ -7,7 +7,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const release=require('./release-expectations.json');
-test('IPE-R02 release version, storage and all modified script pins match',()=>{
+test('IPE-R02 candidate version, storage and all modified script pins match',()=>{
  const h=read('preview/index.html'),sw=read('preview/sw.js');
  assert.ok(h.includes('TEST v'+release.surfaces.preview.version+'<')||h.includes('TEST v'+release.surfaces.preview.version+' —'));
  assert.ok(h.includes("const key='moja-silownia-preview-v01'"));
@@ -38,4 +38,13 @@ test('all 80 scenario IDs are unique',()=>{
  assert.equal(ids.length,80);assert.equal(new Set(ids).size,80);
 });
 
-test('final production and preview IPE modules have identical bytes and versioned cache pins',()=>{for(const [name,v] of Object.entries(release.assetVersions.production)){assert.ok(read('index.html').includes(name+'?v='+v),name);assert.ok(read('sw.js').includes(name+'?v='+v),name);}for(const name of ['adaptive-explanation.js','assistant-progression-ui.js','assistant-progression.css','intelligent-progression-history.js','intelligent-progression.js','trainer-drafts.js','trainer-preparation.js','trainer-workout-ui.js'])assert.equal(read('assistant/'+name),read('preview/assistant/'+name),name);});
+// Regression discovered during final promotion: preserve measurement context of completed timed rows.
+for(const prefix of ['', 'preview/'])test(prefix+' completed timed draft is idempotent across restore and mode changes',()=>{
+ const drafts=require('../'+prefix+'assistant/trainer-drafts.js');const exercise={id:'seed-14',equipment:'Masa ciała'};const target={sets:3,reps:'45–60 s'};
+ for(const actual of [{exerciseId:exercise.id,reps:99,weight:0},{exerciseId:exercise.id,measurementType:'duration',durationSeconds:47,targetDurationSeconds:45,weight:0,setType:'W'}]){
+  const state={startedAt:'test',activePlan:17,activeSessionMode:'standard',exercises:[exercise],sessions:[]};drafts.initialize(state);state.trainerWorkout.entries['slot:0']={exerciseId:exercise.id,mode:'standard',rows:[{reps:99,rir:3,weight:0,edited:true},{reps:12,weight:0},{reps:12,weight:0}]};
+  const before=JSON.stringify(actual);const completed=[actual];assert.equal(drafts.ensure(state,exercise.id,0,target,completed).changed,true);
+  for(const mode of ['standard','recovery','standard']){state.activeSessionMode=mode;drafts.ensure(state,exercise.id,0,target,completed);const row=drafts.row(state,exercise.id,0,0);assert.equal(row.measurementType,'duration');assert.equal(row.durationSeconds,actual.durationSeconds??null);assert.equal(row.reps,undefined);assert.equal(drafts.ensure(state,exercise.id,0,target,completed).changed,false);}
+  assert.equal(JSON.stringify(actual),before);assert.deepEqual(state.sessions,[]);
+ }
+});

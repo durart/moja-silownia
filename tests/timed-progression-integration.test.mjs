@@ -104,11 +104,3 @@ test('legacy active drafts are safely upgraded without converting reps or changi
   assert.equal(drafts.ensure(s,exercise.id,0,target,completed).changed,false);
   assert.equal(completed[0].reps,99);
 });
-
-test('completed timed and legacy timed rows stay normalized across repeated ensure and mode changes',()=>{
- for(const actual of [{exerciseId:exercise.id,reps:99,weight:0},{...set(47,0)}]){
-  const s=state();drafts.initialize(s);drafts.ensure(s,exercise.id,0,target,[actual]);const snapshot=JSON.stringify(actual);const expected=actual.durationSeconds??null;
-  for(const mode of ['standard','recovery','standard']){s.activeSessionMode=mode;drafts.ensure(s,exercise.id,0,target,[actual]);const r=drafts.row(s,exercise.id,0,0);assert.equal(r.measurementType,'duration');assert.equal(r.durationSeconds,expected);assert.equal(r.reps,undefined);assert.equal(drafts.ensure(s,exercise.id,0,target,[actual]).changed,false);}
-  assert.equal(JSON.stringify(actual),snapshot);
- }
-});

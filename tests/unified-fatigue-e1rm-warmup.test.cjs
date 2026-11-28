@@ -1,4 +1,3 @@
-const release=require('./release-surfaces.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const core=require('../muscle-fatigue-core.js');const advisor=require('../assistant/assistant-core.js');const progression=require('../assistant/assistant-progression.js');const progress=require('../progress-core-v2.js');
@@ -16,4 +15,4 @@ test('legacy profile fallback',()=>assert.equal(core.profile({id:'unknown',group
 const html=read('index.html'),sw=read('sw.js');
 test('canonical module is loaded synchronously before inline workout code',()=>{const url=html.match(/muscle-fatigue-core\.js\?v=\d+/)?.[0];assert.ok(url);assert.ok(html.indexOf(url)<html.indexOf('function muscleFactors('));assert.ok(sw.includes(url));});
 test('plan and manual rows both support set type',()=>{assert.ok(html.includes('setTypePicker(rowId'));assert.ok(html.includes('setTypePicker(key'));assert.ok(html.includes('setType=readSetType(row)'));assert.ok(html.includes('setType=readSetType(prefix)'))});
-test('PWA precache has all updated modules',()=>[html.match(/muscle-fatigue-core\.js\?v=\d+/)?.[0],'progress-core-v2.js?v=314','assistant/assistant-core.js?v=200','assistant/assistant-progression.js?v=203',release.assetUrl('production','assistant/assistant-progression-ui.js',315)].forEach(p=>{assert.ok(html.includes(p),p+' missing from HTML');assert.ok(sw.includes(p),p+' missing from cache')}));
+test('PWA precache has all updated modules',()=>[html.match(/muscle-fatigue-core\.js\?v=\d+/)?.[0],'progress-core-v2.js?v=314','assistant/assistant-core.js?v=200','assistant/assistant-progression.js?v=203','assistant/assistant-progression-ui.js?v=315'].forEach(p=>{assert.ok(html.includes(p),p+' missing from HTML');assert.ok(sw.includes(p),p+' missing from cache')}));
