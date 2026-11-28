@@ -37,7 +37,7 @@ ADR-02: direct + half indirect, separate effort and timed exposure instead of cu
 ADR-03: versioned report mapping, max role per group, no taxonomy expansion, alias read-only. Tradeoff: coarse groups and explicit unavailable for ambiguous records.
 ADR-04: no automatic plan changes / targets and no use of Garmin in 4.3.0; later calibration requires explicit validation.
 ADR-05: existing dashboard section, stable preview, no new storage/services; fail closed if missing knowledge dependency, logging must continue. Documentation only now.
-## 6. Proposed acceptance matrix — 48 named cases (not executed)
+## 6. Proposed acceptance matrix — 50 named cases (not executed)
 Eligibility E01 W valid; E02 R excluded; E03 legacy no type; E04 conflicting type; E05 unreliable; E06 invalid/negative/nonfinite load; E07 invalid reps; E08 bodyweight zero; E09 assisted; E10 cardio/conditioning/mobility/breathing/skill; E11 explicit duration valid; E12 invalid or legacy ambiguous duration; E13 invalid/future date; E14 recovery included and marked.
 Mapping M01 173 definitions/167 canonical/50 crosswalk; M02 bench exact direct and secondary; M03 fly no triceps; M04 elbow flexor overlap; M05 calf overlap; M06 chest region overlap; M07 max role; M08 stabilizer only; M09 alias equivalence; M10 real alias rows both count; M11 unknown/custom/deleted with trusted fallback; M12 five needs_review visible/withheld.
 Aggregation A01 7-day boundary; A02 previous exclusive endpoint; A03 28-day average; A04 DST/local day frequency; A05 RIR 0 valid; A06 missing/invalid RIR; A07 global excluded reconciliation; A08 timed separate; A09 no data vs no logged exposure; A10 determinism/no mutation; A11 duplicate identity ambiguity.
