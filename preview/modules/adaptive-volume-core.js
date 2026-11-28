@@ -7,7 +7,6 @@
  'use strict';
  const VERSION=1,DAY=86400000;
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
- const own=(o,k)=>object(o)&&Object.hasOwn(o,k);
  const finite=v=>typeof v==='number'&&Number.isFinite(v);
  const count=v=>Number.isSafeInteger(v)&&v>=0;
  const timestamp=s=>typeof s?.date==='string'&&s.date.length<=64?Date.parse(s.date):NaN;
@@ -92,7 +91,9 @@
        return out('insufficient_data','anchor_history');
      const trend=trends.classify(samples);
      if(!['declining','improving','stagnation','stable','observe'].includes(trend?.status)||trend.confidence!=='high')return out('insufficient_data','anchor_history');
-     signals.push({exerciseId:id,observations:samples.length,trend:trend.status});
+     const recentRows=samples.slice(0,2).flatMap(s=>s.rows);
+     const recentZeroRir=recentRows.filter(r=>r.rir===0).length;
+     signals.push({exerciseId:id,observations:samples.length,trend:trend.status,recentZeroRir,recentRows:recentRows.length});
     }
     const decline=signals.some(s=>s.trend==='declining'),unclear=signals.some(s=>s.trend==='observe');
     if(readiness==='fatigued'){
@@ -102,6 +103,7 @@
     if(decline||unclear)return out('review','performance_caution',null,signals);
     if(!signals.every(s=>s.trend==='stagnation'))return out('maintain','progress_or_stable',0,signals);
     if(!priority)return out('maintain','not_priority',0,signals);
+    if(signals.some(s=>s.recentRows>0&&s.recentZeroRir*2>=s.recentRows))return out('review','frequent_zero_rir',null,signals);
     if(a.direct<2||a.equivalents<5||a.equivalents+1>18)return out('review','dose_guard',null,signals);
     return out('consider_increase','stable_plateau',1,signals);
    }catch{return no('calculation_unavailable',groupId);}

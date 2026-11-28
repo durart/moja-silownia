@@ -85,3 +85,13 @@ test('10k rows, bounded performance, deterministic no mutation',async()=>{
  console.log('ATV benchmark: '+elapsed.toFixed(2)+' ms; 10000 rows; Node '+process.version+'; '+process.platform+'/'+process.arch);
  assert.ok(elapsed<500,'500ms budget');assert.equal(r.deltaSets,null);assert.equal(JSON.stringify(i),before);
 });
+
+test('A33 assisted load is not an anchor',()=>check(history().map(s=>({...s,sets:[row('seed-28',0),row('seed-28',1),row('seed-28',2)]})),{groupId:'back'},'insufficient_data','no_comparable_anchor'));
+test('A25 equal weekly dose but changed working-set count is not comparable',()=>check(change(h=>{h[0].sets.pop();h[1].sets.push(row('seed-0',3));}),{},'review','anchor_context'));
+test('A41 frequent RIR zero never increases dose despite stable performance',()=>check(change(h=>h.forEach(s=>s.sets.forEach(r=>{r.rir=0;r.reps=12;}))),{},'review','frequent_zero_rir'));
+test('A41 one RIR zero is valid, not missing, and does not by itself block advice',()=>check(change(h=>{h[0].sets[0].rir=0;h[0].sets[0].reps=12;}),{},'consider_increase','stable_plateau',1));
+test('A28 same-day samples blocked even with adequate monthly and weekly volume',()=>{
+ const h=[1,2,4,8,9,11,15,16,18,22,23,25].map(d=>session(d,[row('seed-0',0),row('seed-0',1)]));
+ h[4].date=new Date(now-8*DAY-3600000).toISOString();
+ return check(h,{},'insufficient_data','anchor_history');
+});
