@@ -94,3 +94,20 @@ test('P20 bounded maximum 420 slots/12600 sets; no mutation and performance',asy
  console.log('IPO benchmark: '+elapsed.toFixed(2)+' ms; 420 slots, 12600 planned sets; Node '+process.version+'; '+process.platform+'/'+process.arch);
  assert.equal(r.totals.dynamicSets,12600);assert.ok(elapsed<250);assert.equal(JSON.stringify(i),raw);
 });
+
+test('P22 compact time targets and per-side time are never counted as dynamic repetitions',async()=>{
+ for(const reps of ['40s','30sek.','45 sekund/strona','2min','1 minuta']){const r=await result([plan(['seed-0'],[target(3,{reps})])]);assert.equal(r.status,'partial');assert.ok(has(r,'measurement_mismatch'),reps);}
+ const valid=await result([plan(['seed-0'],[target(3,{reps:'10/strona'})])]);assert.equal(valid.status,'available');
+});
+test('P23 repeated canonical priority blocks ordering advice; absent and unconfirmed priority explicit',async()=>{
+ const p=[plan(['seed-0','seed-13','cali-02'],[target(),target(),target()])],s=[{day:0,planIndex:0}];
+ const a=await result(p,s,{priorityExerciseId:'seed-13'});assert.ok(has(a,'priority_order_ambiguous'));assert.ok(!has(a,'priority_order_review'));
+ assert.ok(has(await result([plan()],s,{priorityExerciseId:'seed-3'}),'priority_not_scheduled'));
+ assert.ok(has(await result([{exerciseIds:['seed-0']}],s,{priorityExerciseId:'seed-0'}),'priority_target_unconfirmed'));
+ assert.equal((await result([plan()],s,{priorityExerciseId:'seed-14'})).reason,'invalid_priority_exercise');
+});
+test('P24 failing dependency on priority lookup cannot throw or emit advice',async()=>{
+ const a=await make({imsAnalyzer:{ready:true,getPolicy(){throw Error('failure');}}});
+ assert.equal(a.analyze(input(undefined,undefined,{priorityExerciseId:'seed-0'})).reason,'calculation_unavailable');
+ assert.equal(a.analyze(input()).reason,'calculation_unavailable');
+});
