@@ -45,6 +45,7 @@ const server=http.createServer((req,res)=>{
  const download=page.waitForEvent('download');await page.evaluate(()=>exportData());const backup=await download;const backupPath=await backup.path();assert.ok(fs.statSync(backupPath).size>0);
  await page.evaluate(async()=>{await caches.open('moja-silownia-shell-v64-4.1.1');});
  if(process.env.KB_FAILED_PRECACHE==='1'){
+  const oldTitle=await page.title();assert.ok(oldTitle.includes('TEST v4.1.4'));
   root=candidate;failKnowledge=true;
   const oldCache='moja-silownia-preview-shell-v74-4.1.4';
   await page.evaluate(async()=>{
@@ -65,7 +66,7 @@ const server=http.createServer((req,res)=>{
   await page.waitForFunction(async name=>!(await caches.keys()).includes(name),target.cache);
   assert.ok(await page.evaluate(async name=>(await caches.keys()).includes(name),oldCache));
   assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
-  await context.setOffline(true);await page.reload();assert.ok((await page.title()).includes('TEST v4.1.4 '));
+  await context.setOffline(true);await page.reload();assert.equal(await page.title(),oldTitle);assert.equal(await page.evaluate(()=>typeof window.MojaExerciseKnowledgeUI),'undefined');assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));assert.ok(await page.evaluate(async name=>!(await caches.keys()).includes(name),target.cache));
   assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}))),before);
   await context.setOffline(false);failKnowledge=false;
   console.log('SR-03 PASS actual failed knowledge precache, old worker/cache and offline state retained');

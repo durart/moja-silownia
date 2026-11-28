@@ -7,16 +7,16 @@ const fixture={
  exercises:[{id:'seed-12',name:'Wspięcia na palce',group:'Nogi',equipment:'Maszyna'},{id:'cali-02',name:'Pompki',group:'Kalistenika',equipment:'Masa ciała'},{id:'seed-13',name:'Pompki',group:'Klatka piersiowa',equipment:'Masa ciała'},{id:'kb-custom',name:'Własne ćwiczenie testowe',group:'Plecy',equipment:'Maszyna'}],
  active:[],
  plans:[{id:'kb-alias-plan',name:'Plan aliasów',exerciseIds:['cali-02','seed-13'],targets:[{sets:2,reps:'8-12',rir:2},{sets:3,reps:'10-15',rir:3}]}],
- sessions:[{id:'kb-history',date:'2026-11-25T10:00:00.000Z',fatigueModel:2,fatigueImpulse:{Nogi:10},muscles:{Nogi:1},sets:[{exerciseId:'seed-12',name:'Wspięcia na palce',weight:30,reps:12,rir:2,setType:'W'},{exerciseId:'seed-0',name:'Wyciskanie',weight:70,reps:8,rir:2,setType:'W'},{exerciseId:'cali-02',name:'Pompki',weight:0,reps:10,rir:2,setType:'W'},{exerciseId:'deleted-kb-id',name:'Usunięte ćwiczenie',weight:20,reps:10,rir:2,setType:'W'}]}]
+ sessions:[{id:'kb-history',date:'2026-11-25T10:00:00.000Z',fatigueModel:2,fatigueImpulse:{Nogi:10},muscles:{Nogi:1},sets:[{exerciseId:'seed-12',name:'Wspięcia na palce',weight:30,reps:12,rir:2,setType:'W'},{exerciseId:'seed-0',name:'Wyciskanie',weight:70,reps:8,rir:2,setType:'W'},{exerciseId:'cali-02',name:'Pompki',weight:0,reps:10,rir:2,setType:'W'}]},{id:'kb-deleted-history',date:'2026-11-24T10:00:00.000Z',fatigueModel:2,fatigueImpulse:{Nogi:10},muscles:{Nogi:1},sets:[{exerciseId:'deleted-kb-id',name:'Usunięte ćwiczenie',weight:20,reps:10,rir:2,setType:'W'}]}]
 };
 async function read(page){
  return page.evaluate(()=>{
   const s=state.sessions.find(x=>x.id==='kb-history'),p=state.plans.find(x=>x.id==='kb-alias-plan');
   const ex=state.exercises.find(e=>e.id==='seed-0'),calf=state.exercises.find(e=>e.id==='seed-12');
-  const deleted=s.sets.find(x=>x.exerciseId==='deleted-kb-id');
+  const legacy=state.sessions.find(x=>x.id==='kb-deleted-history'),deleted=legacy.sets.find(x=>x.exerciseId==='deleted-kb-id');
   return JSON.parse(JSON.stringify({
    sessions:state.sessions,plans:state.plans,active:state.active,exercises:state.exercises,
-   calfGroup:calf.group,roles:muscleRoles(s),impulse:sessionImpulse(s),deletedFactors:muscleFactors(deleted),
+   calfGroup:calf.group,roles:muscleRoles(s),impulse:sessionImpulse(s),deletedFactors:muscleFactors(deleted),deletedImpulse:sessionImpulse(legacy),
    planMuscles:MuscleFatigueCore.planMuscles(p,state.exercises),
    fatigue:MuscleFatigueCore.fatigue(state.sessions,state.exercises,Date.now()),
    similarity:similarity(ex,calf),pr:detectPR('seed-0',75,8),
@@ -57,7 +57,7 @@ async function categoryProjection(page){
     const [baseline,candidate]=await Promise.all(pages.map(read));
     assert.deepEqual(candidate,baseline);
     assert.equal(candidate.calfGroup,'Łydki');assert.ok(candidate.impulse['Łydki']>0);
-    assert.equal(candidate.sessions[0].sets.find(x=>x.exerciseId==='deleted-kb-id').reps,10);
+    assert.equal(candidate.sessions.find(s=>s.id==='kb-deleted-history').sets.find(x=>x.exerciseId==='deleted-kb-id').reps,10);assert.deepEqual(candidate.deletedImpulse,{Nogi:10});
     assert.deepEqual(candidate.plans[0].targets,fixture.plans[0].targets);
     assert.equal(candidate.plans[0].exerciseIds.length,2);
     assert.match(candidate.reports,/Serie robocze tygodniowo/);
@@ -73,7 +73,7 @@ async function categoryProjection(page){
     const deleted=await page.evaluate(()=>{
       const defs=[...seeds,...CALISTHENICS_LIBRARY,...MojaCardioCatalog.exercises];
       const resolver=MojaExerciseKnowledge.createResolver({bundle:MojaExerciseKnowledgeData,catalog:defs,canonicalExerciseId:MojaSilowniaModules.exerciseIdentity.canonicalExerciseId,measurementType:MojaTimedExercise.measurementType,isCardio:MojaCardioCatalog.isCardio});
-      const set=state.sessions.find(s=>s.id==='kb-history').sets.find(s=>s.exerciseId==='deleted-kb-id');
+      const set=state.sessions.find(s=>s.id==='kb-deleted-history').sets.find(s=>s.exerciseId==='deleted-kb-id');
       return resolver.resolveKnowledge({id:set.exerciseId,name:set.name}).reviewStatus;
     });
     assert.equal(deleted,'unknown_custom');assert.deepEqual(await snapshot(),before);
