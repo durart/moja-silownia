@@ -6,22 +6,69 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.1.3",
-      "cache": "moja-silownia-preview-shell-v71-4.1.3",
+      "version": "4.1.4-alpha.1",
+      "cache": "moja-silownia-preview-shell-v72-4.1.4-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "assistant/adaptive-explanation.js": {
+      "production": "653ba1f15de4a72141390a3736820a612b622bce",
+      "preview": "41093ddce6f85cf99152dd630074d2dc27451926"
+    },
+    "assistant/assistant-progression-ui.js": {
+      "production": "8b2e476c80ca786cee37f06e0e140e577fd7bad8",
+      "preview": "1af27edf59edb6f7d7cce1e9ac957845c08b69c4"
+    },
+    "assistant/assistant-progression.css": {
+      "production": "225b9ddf3bb4aab043a1bab0d339af6e15c74dc5",
+      "preview": "408b5085fef81e38d281d1ac477e9ddaced2aa90"
+    },
+    "assistant/trainer-drafts.js": {
+      "production": "c286e8d0940a1f727c030f73cfb5c88d4aebea89",
+      "preview": "43fa44471299af737f502376de3d16d6080be34e"
+    },
+    "assistant/trainer-preparation.js": {
+      "production": "38e21da0028d16be1ed576259fd0554039a4b8fc",
+      "preview": "f8b17605d544dfc8206843541c06fa8fd10f122e"
+    },
+    "assistant/trainer-workout-ui.js": {
+      "production": "d4b883135f0b6835962e3c9b6ced4ee996823d57",
+      "preview": "416c7c2355d15c7f67be5ce6427cc6abc3da62dd"
+    }
+  },
   "integrity": {
-    "productionRef": "fe22b8d3769a25fe86e10082ff7e78a41686e14d",
-    "previewRef": "fe22b8d3769a25fe86e10082ff7e78a41686e14d",
-    "stagingBaseRef": "dbfe832c4a897c6cd658c34f9d16410d58bd51a4",
-    "previousReleaseRef": "a7bf09b0c197b4266ddaa534f5b2ba6088f57abe",
-    "stagingAllowedPaths": []
+    "productionRef": "3ae304d9d4cd1a4b26ed6043bad3793fae98129a",
+    "previewRef": "fa05006b7f72a848f6e527b530997553f6ab4160",
+    "stagingBaseRef": "3ae304d9d4cd1a4b26ed6043bad3793fae98129a",
+    "previousReleaseRef": "3ae304d9d4cd1a4b26ed6043bad3793fae98129a",
+    "stagingAllowedPaths": [
+      ".github/workflows/intelligent-progression-414.yml",
+      "docs/personal-training-coach/4.1.4-hld-adr.md",
+      "docs/personal-training-coach/4.1.4-release-gate.md",
+      "docs/personal-training-coach/4.1.4-test-matrix.md",
+      "preview/assistant/adaptive-explanation.js",
+      "preview/assistant/assistant-progression-ui.js",
+      "preview/assistant/assistant-progression.css",
+      "preview/assistant/intelligent-progression-history.js",
+      "preview/assistant/intelligent-progression.js",
+      "preview/assistant/trainer-drafts.js",
+      "preview/assistant/trainer-preparation.js",
+      "preview/assistant/trainer-workout-ui.js",
+      "preview/index.html",
+      "preview/sw.js",
+      "tests/intelligent-progression-414.test.cjs",
+      "tests/intelligent-progression-browser-414.cjs",
+      "tests/intelligent-progression-explanation-414.test.cjs",
+      "tests/intelligent-progression-integration-414.test.cjs",
+      "tests/intelligent-progression-pyramids-414.test.cjs",
+      "tests/intelligent-progression-release-414.test.cjs",
+      "tests/release-expectations.json"
+    ]
   },
   "previousPreview": {
-    "version": "4.1.1",
-    "cache": "moja-silownia-preview-shell-v64-4.1.1"
+    "version": "4.1.3",
+    "cache": "moja-silownia-preview-shell-v71-4.1.3"
   },
   "assetVersions": {
     "production": {
@@ -37,12 +84,18 @@
     "preview": {
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
-      "assistant/assistant-progression-ui.js": 315,
+      "assistant/assistant-progression-ui.js": 316,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 316,
+      "assistant/trainer-preparation.js": 317,
       "progress-core-v2.js": 314,
-      "summary-core.js": 5
+      "summary-core.js": 5,
+      "assistant/adaptive-explanation.js": 2,
+      "assistant/intelligent-progression.js": 2,
+      "assistant/intelligent-progression-history.js": 2,
+      "assistant/trainer-drafts.js": 317,
+      "assistant/trainer-workout-ui.js": 317,
+      "assistant/assistant-progression.css": 2
     }
   }
 }

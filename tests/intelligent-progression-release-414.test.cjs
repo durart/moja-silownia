@@ -1,0 +1,39 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const path=require('node:path');
+const root=path.join(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const release=require('./release-expectations.json');
+test('IPE-R02 alpha.1 version, storage and all modified script pins match',()=>{
+ const h=read('preview/index.html'),sw=read('preview/sw.js');
+ assert.match(h,/TEST v4\.1\.4-alpha\.1/);
+ assert.ok(h.includes("const key='moja-silownia-preview-v01'"));
+ assert.ok(sw.includes("const CACHE='"+release.surfaces.preview.cache+"'"));
+ for(const [name,v] of Object.entries(release.assetVersions.preview)){
+  assert.ok(h.includes(name+'?v='+v),name+' HTML');
+  assert.ok(sw.includes(name+'?v='+v),name+' SW');
+ }
+});
+function setup(fail=false){
+ const handlers={},deleted=[],added=[];
+ const scope='https://example.test/moja-silownia/preview/';
+ const cache={add:async r=>{assert.equal(r.cache,'reload');added.push(r.url);if(fail&&r.url.includes('intelligent-progression.js'))throw Error('missing asset');}};
+ vm.runInNewContext(read('preview/sw.js'),{self:{location:{origin:'https://example.test'},registration:{scope},addEventListener:(n,f)=>handlers[n]=f},caches:{open:async()=>cache,keys:async()=>['moja-silownia-preview-shell-v71-4.1.3','moja-silownia-shell-v71-4.1.3','unrelated-cache'],delete:async k=>{deleted.push(k);return true;}},Request,URL,Response,Promise});
+ return {handlers,deleted,added};
+}
+const invoke=(handler)=>{let promise;handler({waitUntil:p=>{promise=p}});return promise;};
+test('IPE-R04 failed preview precache removes only incomplete generation',async()=>{
+ const x=setup(true);await assert.rejects(invoke(x.handlers.install),/missing asset/);
+ assert.deepEqual(x.deleted,[release.surfaces.preview.cache]);
+});
+test('IPE-R08 activation leaves production cache and unrelated cache intact',async()=>{
+ const x=setup();await invoke(x.handlers.install);assert.equal(x.added.length,new Set(x.added).size);
+ await invoke(x.handlers.activate);assert.deepEqual(x.deleted,['moja-silownia-preview-shell-v71-4.1.3']);
+});
+test('all 80 scenario IDs are unique',()=>{
+ const ids=[...read('docs/personal-training-coach/4.1.4-test-matrix.md').matchAll(/^\| (IPE-[A-Z]\d\d) \|/gm)].map(x=>x[1]);
+ assert.equal(ids.length,80);assert.equal(new Set(ids).size,80);
+});
