@@ -7,9 +7,9 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const release=require('./release-expectations.json');
-test('IPE-R02 alpha.1 version, storage and all modified script pins match',()=>{
+test('IPE-R02 candidate version, storage and all modified script pins match',()=>{
  const h=read('preview/index.html'),sw=read('preview/sw.js');
- assert.match(h,/TEST v4\.1\.4-alpha\.1/);
+ assert.ok(h.includes('TEST v'+release.surfaces.preview.version+'<')||h.includes('TEST v'+release.surfaces.preview.version+' —'));
  assert.ok(h.includes("const key='moja-silownia-preview-v01'"));
  assert.ok(sw.includes("const CACHE='"+release.surfaces.preview.cache+"'"));
  for(const [name,v] of Object.entries(release.assetVersions.preview)){
@@ -36,4 +36,15 @@ test('IPE-R08 activation leaves production cache and unrelated cache intact',asy
 test('all 80 scenario IDs are unique',()=>{
  const ids=[...read('docs/personal-training-coach/4.1.4-test-matrix.md').matchAll(/^\| (IPE-[A-Z]\d\d) \|/gm)].map(x=>x[1]);
  assert.equal(ids.length,80);assert.equal(new Set(ids).size,80);
+});
+
+// Regression discovered during final promotion: preserve measurement context of completed timed rows.
+for(const prefix of ['', 'preview/'])test(prefix+' completed timed draft is idempotent across restore and mode changes',()=>{
+ const drafts=require('../'+prefix+'assistant/trainer-drafts.js');const exercise={id:'seed-14',equipment:'Masa ciała'};const target={sets:3,reps:'45–60 s'};
+ for(const actual of [{exerciseId:exercise.id,reps:99,weight:0},{exerciseId:exercise.id,measurementType:'duration',durationSeconds:47,targetDurationSeconds:45,weight:0,setType:'W'}]){
+  const state={startedAt:'test',activePlan:17,activeSessionMode:'standard',exercises:[exercise],sessions:[]};drafts.initialize(state);state.trainerWorkout.entries['slot:0']={exerciseId:exercise.id,mode:'standard',rows:[{reps:99,rir:3,weight:0,edited:true},{reps:12,weight:0},{reps:12,weight:0}]};
+  const before=JSON.stringify(actual);const completed=[actual];assert.equal(drafts.ensure(state,exercise.id,0,target,completed).changed,true);
+  for(const mode of ['standard','recovery','standard']){state.activeSessionMode=mode;drafts.ensure(state,exercise.id,0,target,completed);const row=drafts.row(state,exercise.id,0,0);assert.equal(row.measurementType,'duration');assert.equal(row.durationSeconds,actual.durationSeconds??null);assert.equal(row.reps,undefined);assert.equal(drafts.ensure(state,exercise.id,0,target,completed).changed,false);}
+  assert.equal(JSON.stringify(actual),before);assert.deepEqual(state.sessions,[]);
+ }
 });
