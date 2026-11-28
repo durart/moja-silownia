@@ -66,6 +66,8 @@ const own='moja-silownia-preview-v01',other='moja-silownia-v01',cache='moja-silo
    const page=await context.newPage();await page.route('**/modules/muscle-stimulus-core.js*',r=>r.abort());await page.goto(url);
    await page.waitForFunction(()=>window.MojaMuscleStimulusUI&&window.MojaSilowniaModules);
    await page.evaluate(()=>tab('dashboard'));await page.locator('#imsReport .ims-panel>summary').click();
+   await page.waitForFunction(()=>document.querySelector('#imsReport .ims-status')?.textContent.includes('chwilowo niedostępny'));
+   assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');
    assert.match(await page.locator('#imsReport .ims-status').innerText(),/chwilowo niedostępny/);
    await page.evaluate(()=>tab('workout'));assert.ok(await page.locator('#workout').isVisible());
    console.log('IMS dependency unavailable, workout navigation PASS');
