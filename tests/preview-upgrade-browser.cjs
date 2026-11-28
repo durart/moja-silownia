@@ -11,7 +11,7 @@ const rollbackCache='moja-silownia-preview-shell-rollback-test';
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
  if(networkUnavailable){if(pathname==='/preview/'||pathname==='/preview/index.html')blockedNavigations++;req.socket.destroy();return;}
- if(failKnowledge&&pathname==='/preview/modules/exercise-knowledge-data.js'){failedRequests++;res.writeHead(503,{'Cache-Control':'no-store'});return res.end('Injected precache failure');}
+ if(failKnowledge&&pathname===(process.env.IMS_FAILED_PRECACHE==='1'?'/preview/modules/muscle-stimulus-core.js':'/preview/modules/exercise-knowledge-data.js')){failedRequests++;res.writeHead(503,{'Cache-Control':'no-store'});return res.end('Injected precache failure');}
  const file=path.resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
  res.setHeader('Cache-Control','no-store');
@@ -45,10 +45,10 @@ const server=http.createServer((req,res)=>{
  });
  const download=page.waitForEvent('download');await page.evaluate(()=>exportData());const backup=await download;const backupPath=await backup.path();assert.ok(fs.statSync(backupPath).size>0);
  await page.evaluate(async()=>{await caches.open('moja-silownia-shell-v64-4.1.1');});
- if(process.env.KB_FAILED_PRECACHE==='1'){
-  const oldTitle=await page.title();assert.ok(oldTitle.includes('TEST v4.1.4'));
+ if(process.env.KB_FAILED_PRECACHE==='1'||process.env.IMS_FAILED_PRECACHE==='1'){
+  const oldTitle=await page.title();assert.ok(oldTitle.includes('TEST v'+previous.version));
   root=candidate;failKnowledge=true;
-  const oldCache='moja-silownia-preview-shell-v74-4.1.4';
+  const oldCache=process.env.IMS_FAILED_PRECACHE==='1'?'moja-silownia-preview-shell-v76-4.2.0':'moja-silownia-preview-shell-v74-4.1.4';
   await page.evaluate(async()=>{
     const registration=await navigator.serviceWorker.ready;
     window.kbFailedInstall=new Promise(resolve=>{
@@ -70,10 +70,10 @@ const server=http.createServer((req,res)=>{
   const cachedTitle=()=>page.evaluate(async name=>{const response=await (await caches.open(name)).match('./index.html');if(!response)throw Error('Missing previous cached shell');return new DOMParser().parseFromString(await response.text(),'text/html').title;},oldCache);
   assert.equal(await cachedTitle(),oldTitle);
   // Cut the server connection: browser context offline emulation may not cover worker-originated fetches.
-  networkUnavailable=true;await page.reload();assert.ok(blockedNavigations>0,'Expected a failed network navigation');assert.equal(await page.title(),oldTitle);assert.equal(await cachedTitle(),oldTitle);assert.equal(await page.evaluate(()=>typeof window.MojaExerciseKnowledgeUI),'undefined');assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));assert.ok(await page.evaluate(async name=>!(await caches.keys()).includes(name),target.cache));
+  networkUnavailable=true;await page.reload();assert.ok(blockedNavigations>0,'Expected a failed network navigation');assert.equal(await page.title(),oldTitle);assert.equal(await cachedTitle(),oldTitle);assert.equal(await page.evaluate(ims=>typeof (ims?window.MojaMuscleStimulusUI:window.MojaExerciseKnowledgeUI),process.env.IMS_FAILED_PRECACHE==='1'),'undefined');assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));assert.ok(await page.evaluate(async name=>!(await caches.keys()).includes(name),target.cache));
   assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}))),before);
   networkUnavailable=false;failKnowledge=false;
-  console.log('SR-03 PASS actual failed knowledge precache, old worker/cache and offline state retained');
+  console.log('R05/SR-03 PASS actual failed '+(process.env.IMS_FAILED_PRECACHE==='1'?'IMS':'knowledge')+' precache, old worker/cache and offline state retained');
  }
  root=candidate;
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update();});
@@ -94,6 +94,13 @@ const server=http.createServer((req,res)=>{
  page.on('dialog',d=>d.accept());
  await page.evaluate(async text=>{await importData({target:{files:[new File([text],'legacy.json',{type:'application/json'})],value:''}});},fs.readFileSync(backupPath,'utf8'));
  assert.deepEqual(await snapshot(),before);await assertEdited();
+ if(target.version==='4.3.0-alpha.1'){
+  await page.evaluate(()=>tab('dashboard'));
+  await page.locator('#imsReport .ims-panel>summary').click();
+  await page.locator('#imsReport [data-ims-group="calves"]').waitFor();
+  assert.match(await page.locator('#imsReport .ims-status').innerText(),/Brak serii możliwych/);
+  assert.deepEqual(await snapshot(),before);
+ }
  console.log('Preview '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
@@ -114,6 +121,7 @@ const server=http.createServer((req,res)=>{
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),updated);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'upgrade-sentinel');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
+ if(target.version==='4.3.0-alpha.1'){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
  console.log('Preview rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

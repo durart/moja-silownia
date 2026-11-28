@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {compareSurface,surfaceTree,treeEntries,changedPaths,verifyRelease}=require('./verify-staging-release.cjs');
+const base='ed30cb10476eb5f4552ae03e1928a590a6d1c02d',coreRef='0500c9c348c555a198e08ea6b844ea8f2e5b36cb';
+const cwd=process.cwd(),head=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+assert.equal(head,process.env.GITHUB_SHA||head);
+assert.equal(compareSurface(cwd,head,base,'production'),668);
+const expected=['preview/modules/muscle-stimulus-core.js','preview/modules/muscle-stimulus-groups.js','preview/modules/muscle-stimulus-ui.js','preview/styles/muscle-stimulus.css'];
+const modified=['preview/index.html','preview/sw.js','preview/INSTRUKCJA_UZYTKOWNIKA.md'];
+const actual=surfaceTree(treeEntries(cwd,head),'preview');
+assert.equal(actual.length,379);
+assert.deepEqual(actual.filter(([p])=>!expected.includes(p)&&!modified.includes(p)),surfaceTree(treeEntries(cwd,base),'preview').filter(([p])=>!modified.includes(p)));
+const corePaths=expected.slice(0,2);
+assert.deepEqual(actual.filter(([p])=>corePaths.includes(p)),surfaceTree(treeEntries(cwd,coreRef),'preview').filter(([p])=>corePaths.includes(p)));
+const counts=verifyRelease(cwd,head);
+assert.deepEqual(counts,{production:668,preview:379});
+console.log('PASS: 668 production blobs/modes unchanged; 372 original preview blobs/modes unchanged; 3 reviewed modifications; 4 additions; verified IMS core unchanged.');
