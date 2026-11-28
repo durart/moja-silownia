@@ -6,10 +6,12 @@ const release=require('./release-surfaces.cjs');
 const previous=process.env.PREVIOUS_PREVIEW_VERSION?{version:process.env.PREVIOUS_PREVIEW_VERSION}:require('./release-expectations.json').previousPreview||{version:'4.1.0'};
 const target=release.surfaces.preview;
 const legacy=path.resolve(process.env.LEGACY_APP),candidate=path.resolve(__dirname,'..');
-let root=legacy,rollback=false;
+let root=legacy,rollback=false,failKnowledge=false,failedRequests=0,networkUnavailable=false,blockedNavigations=0;
 const rollbackCache='moja-silownia-preview-shell-rollback-test';
 const server=http.createServer((req,res)=>{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+ if(networkUnavailable){if(pathname==='/preview/'||pathname==='/preview/index.html')blockedNavigations++;req.socket.destroy();return;}
+ if(failKnowledge&&pathname==='/preview/modules/exercise-knowledge-data.js'){failedRequests++;res.writeHead(503,{'Cache-Control':'no-store'});return res.end('Injected precache failure');}
  const file=path.resolve(root,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));
  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);return res.end();}
  res.setHeader('Cache-Control','no-store');
@@ -43,6 +45,36 @@ const server=http.createServer((req,res)=>{
  });
  const download=page.waitForEvent('download');await page.evaluate(()=>exportData());const backup=await download;const backupPath=await backup.path();assert.ok(fs.statSync(backupPath).size>0);
  await page.evaluate(async()=>{await caches.open('moja-silownia-shell-v64-4.1.1');});
+ if(process.env.KB_FAILED_PRECACHE==='1'){
+  const oldTitle=await page.title();assert.ok(oldTitle.includes('TEST v4.1.4'));
+  root=candidate;failKnowledge=true;
+  const oldCache='moja-silownia-preview-shell-v74-4.1.4';
+  await page.evaluate(async()=>{
+    const registration=await navigator.serviceWorker.ready;
+    window.kbFailedInstall=new Promise(resolve=>{
+      registration.addEventListener('updatefound',()=>{
+        const worker=registration.installing;
+        if(!worker)return;
+        worker.addEventListener('statechange',()=>{if(worker.state==='redundant')resolve(true);});
+        if(worker.state==='redundant')resolve(true);
+      },{once:true});
+    });
+    await registration.update();
+  });
+  await page.waitForFunction(()=>window.kbFailedInstall instanceof Promise);
+  const failed=await page.evaluate(()=>Promise.race([window.kbFailedInstall,new Promise(resolve=>setTimeout(()=>resolve(false),15000))]));
+  assert.equal(failed,true);assert.ok(failedRequests>0);
+  await page.waitForFunction(async name=>!(await caches.keys()).includes(name),target.cache);
+  assert.ok(await page.evaluate(async name=>(await caches.keys()).includes(name),oldCache));
+  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
+  const cachedTitle=()=>page.evaluate(async name=>{const response=await (await caches.open(name)).match('./index.html');if(!response)throw Error('Missing previous cached shell');return new DOMParser().parseFromString(await response.text(),'text/html').title;},oldCache);
+  assert.equal(await cachedTitle(),oldTitle);
+  // Cut the server connection: browser context offline emulation may not cover worker-originated fetches.
+  networkUnavailable=true;await page.reload();assert.ok(blockedNavigations>0,'Expected a failed network navigation');assert.equal(await page.title(),oldTitle);assert.equal(await cachedTitle(),oldTitle);assert.equal(await page.evaluate(()=>typeof window.MojaExerciseKnowledgeUI),'undefined');assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));assert.ok(await page.evaluate(async name=>!(await caches.keys()).includes(name),target.cache));
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}))),before);
+  networkUnavailable=false;failKnowledge=false;
+  console.log('SR-03 PASS actual failed knowledge precache, old worker/cache and offline state retained');
+ }
  root=candidate;
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update();});
  await page.waitForFunction(async name=> (await caches.keys()).includes(name),target.cache,{timeout:60000});

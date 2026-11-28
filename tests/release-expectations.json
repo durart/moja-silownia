@@ -6,22 +6,52 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.1.4",
-      "cache": "moja-silownia-preview-shell-v74-4.1.4",
+      "version": "4.2.0-alpha.1",
+      "cache": "moja-silownia-preview-shell-v75-4.2.0-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "ui-enhancements.js": {
+      "production": "15f7e9a69825c2d66a1f31f3fb603170d4167797",
+      "preview": "86e7ef7156abc3855211a2f3c3943155d4993662"
+    }
+  },
   "integrity": {
-    "productionRef": "64946ac1c0d72736f8bfb947003124d855cdda83",
-    "previewRef": "64946ac1c0d72736f8bfb947003124d855cdda83",
-    "stagingBaseRef": "fd68f30ba64e4fb771d23938a90c65bb2608e5b1",
-    "previousReleaseRef": "fd68f30ba64e4fb771d23938a90c65bb2608e5b1",
-    "stagingAllowedPaths": []
+    "productionRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
+    "previewRef": "e5db8126c398c47eaf4ada2e0cdcfd920baa3737",
+    "stagingBaseRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
+    "previousReleaseRef": "9f4389c07182c194ae2a4361abb089f3a348b7e3",
+    "stagingAllowedPaths": [
+      ".github/workflows/exercise-knowledge-420.yml",
+      "docs/personal-training-coach/4.2.0/acceptance-coverage.md",
+      "docs/personal-training-coach/4.2.0/adr.md",
+      "docs/personal-training-coach/4.2.0/architecture-review.md",
+      "docs/personal-training-coach/4.2.0/catalog-audit.md",
+      "docs/personal-training-coach/4.2.0/core-implementation.md",
+      "docs/personal-training-coach/4.2.0/evidence-and-design.md",
+      "docs/personal-training-coach/4.2.0/hld.md",
+      "docs/personal-training-coach/4.2.0/lld.md",
+      "docs/personal-training-coach/4.2.0/test-matrix.md",
+      "docs/personal-training-coach/4.2.0/ui-integration.md",
+      "preview/index.html",
+      "preview/modules/exercise-knowledge-core.js",
+      "preview/modules/exercise-knowledge-data.js",
+      "preview/modules/exercise-knowledge-ui.js",
+      "preview/styles/exercise-knowledge.css",
+      "preview/sw.js",
+      "preview/ui-enhancements.js",
+      "tests/exercise-knowledge-420.test.cjs",
+      "tests/exercise-knowledge-browser-420.cjs",
+      "tests/exercise-knowledge-coverage-browser-420.cjs",
+      "tests/ipe-414-final-browser.cjs",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/release-expectations.json"
+    ]
   },
   "previousPreview": {
-    "version": "4.1.4-alpha.2",
-    "cache": "moja-silownia-preview-shell-v73-4.1.4-alpha.2"
+    "version": "4.1.4",
+    "cache": "moja-silownia-preview-shell-v74-4.1.4"
   },
   "assetVersions": {
     "production": {
@@ -54,7 +84,12 @@
       "assistant/intelligent-progression-history.js": 2,
       "assistant/trainer-drafts.js": 318,
       "assistant/trainer-workout-ui.js": 317,
-      "assistant/assistant-progression.css": 2
+      "assistant/assistant-progression.css": 2,
+      "modules/exercise-knowledge-data.js": 1,
+      "modules/exercise-knowledge-core.js": 1,
+      "modules/exercise-knowledge-ui.js": 1,
+      "styles/exercise-knowledge.css": 1,
+      "ui-enhancements.js": 164
     }
   }
 }
