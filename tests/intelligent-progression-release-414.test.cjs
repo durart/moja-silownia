@@ -7,9 +7,9 @@ const path=require('node:path');
 const root=path.join(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const release=require('./release-expectations.json');
-test('IPE-R02 alpha.1 version, storage and all modified script pins match',()=>{
+test('IPE-R02 release version, storage and all modified script pins match',()=>{
  const h=read('preview/index.html'),sw=read('preview/sw.js');
- assert.match(h,/TEST v4\.1\.4-alpha\.1/);
+ assert.ok(h.includes('TEST v'+release.surfaces.preview.version+'<')||h.includes('TEST v'+release.surfaces.preview.version+' —'));
  assert.ok(h.includes("const key='moja-silownia-preview-v01'"));
  assert.ok(sw.includes("const CACHE='"+release.surfaces.preview.cache+"'"));
  for(const [name,v] of Object.entries(release.assetVersions.preview)){
@@ -37,3 +37,5 @@ test('all 80 scenario IDs are unique',()=>{
  const ids=[...read('docs/personal-training-coach/4.1.4-test-matrix.md').matchAll(/^\| (IPE-[A-Z]\d\d) \|/gm)].map(x=>x[1]);
  assert.equal(ids.length,80);assert.equal(new Set(ids).size,80);
 });
+
+test('final production and preview IPE modules have identical bytes and versioned cache pins',()=>{for(const [name,v] of Object.entries(release.assetVersions.production)){assert.ok(read('index.html').includes(name+'?v='+v),name);assert.ok(read('sw.js').includes(name+'?v='+v),name);}for(const name of ['adaptive-explanation.js','assistant-progression-ui.js','assistant-progression.css','intelligent-progression-history.js','intelligent-progression.js','trainer-drafts.js','trainer-preparation.js','trainer-workout-ui.js'])assert.equal(read('assistant/'+name),read('preview/assistant/'+name),name);});
