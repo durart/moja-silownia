@@ -18,6 +18,17 @@ const url='http://127.0.0.1:8765/preview/',own=release.surfaces.preview.storageK
      state.active=[{...row(0),at:new Date(now).toISOString()}];state.startedAt=new Date(now).toISOString();state.manualStarted=true;state.manualExerciseIds=['seed-0'];
      if(!save())throw Error('Synthetic save failed');localStorage.setItem(other,'atv-other-sentinel');tab('dashboard');
     },other);
+    // The existing application initializes its catalog on every boot. Establish the
+    // canonical active-workout fixture before testing any ATV interaction.
+    const protectedState=()=>page.evaluate(()=>JSON.parse(JSON.stringify({
+     sessions:state.sessions,active:state.active,plans:state.plans,startedAt:state.startedAt,
+     manualExerciseIds:state.manualExerciseIds,manualStarted:state.manualStarted,activePlan:state.activePlan,
+     trainerSettings:state.trainerSettings,profile:state.profile,restSettings:state.restSettings,
+     activeSessionMode:state.activeSessionMode
+    })));
+    const seeded=await protectedState();
+    await page.reload();await page.waitForFunction(()=>window.MojaAdaptiveVolumeUI&&window.MojaSilowniaModules);await page.evaluate(()=>tab('dashboard'));
+    assert.deepEqual(await protectedState(),seeded,'Boot must preserve history, plans and active workout');
     const panel=page.locator('#atvReport'),summary=panel.locator('summary'),group=panel.locator('#atv-group'),ready=panel.locator('#atv-readiness'),priority=panel.locator('#atv-priority'),run=panel.locator('#atv-analyze'),result=panel.locator('.atv-output');
     const capture=()=>page.evaluate(({own,other})=>({state:JSON.stringify(state),raw:localStorage.getItem(own),other:localStorage.getItem(other),fatigue:document.getElementById('dashboardFatigue').innerHTML}),{own,other});
     const before=await capture();await summary.focus();await page.keyboard.press('Enter');
@@ -35,13 +46,17 @@ const url='http://127.0.0.1:8765/preview/',own=release.surfaces.preview.storageK
     assert.deepEqual(await capture(),before);assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+2));
     await page.evaluate(()=>{state.sessions[0].sets.forEach(r=>r.reps=7);state.sessions[1].sets.forEach(r=>r.reps=8);if(!save())throw Error('Edit save failed');renderDashboard();});
     assert.equal(await ready.inputValue(),'unknown');await group.selectOption('chest');await ready.selectOption('fatigued');await run.click();assert.equal(await result.getAttribute('data-atv-action'),'consider_reduce');
-    const edited=await capture();
+    const editedProtected=await protectedState();
     await page.evaluate(async()=>{await navigator.serviceWorker.ready;});if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null&&window.MojaAdaptiveVolumeUI);
     assert.ok(await page.evaluate(async name=>(await caches.keys()).includes(name),release.surfaces.preview.cache));
     await context.setOffline(true);await page.reload();await page.waitForFunction(()=>window.MojaAdaptiveVolumeUI&&window.MojaSilowniaModules);await page.evaluate(()=>tab('dashboard'));
+    assert.deepEqual(await protectedState(),editedProtected,'Offline boot must preserve history, plans, active workout and settings');
+    const offlineBefore=await capture();
     await summary.click();await group.selectOption('chest');assert.equal(await ready.inputValue(),'unknown');await ready.selectOption('fatigued');await run.click();assert.equal(await result.getAttribute('data-atv-action'),'consider_reduce');
-    assert.equal(await page.evaluate(key=>localStorage.getItem(key),own),edited.raw);assert.equal(await page.evaluate(key=>localStorage.getItem(key),other),'atv-other-sentinel');assert.deepEqual(errors,[]);
+    assert.deepEqual(await capture(),offlineBefore,'Offline analysis must not change any state, stored bytes, or fatigue report');
+    assert.deepEqual(await protectedState(),editedProtected);
+    assert.equal(await page.evaluate(key=>localStorage.getItem(key),other),'atv-other-sentinel');assert.deepEqual(errors,[]);
     console.log('ATV all 15 groups, increase/reduce, pain, reset, no mutation, keyboard, offline and isolation PASS '+width);
    }finally{await context.close();}
   }
