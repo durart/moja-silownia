@@ -1,7 +1,7 @@
-name: 4.6.0-alpha.3 isolated PCE staging release gate
+name: 4.6.0-alpha.4 isolated PCE staging release gate
 on:
   push:
-    branches: [feature/personal-coach-4.6.0-alpha.3]
+    branches: [feature/personal-coach-4.6.0-alpha.4]
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
           node-version: '22'
       - name: IMS reference, unit, security, performance and UI contracts
         run: |
-          node --test tests/personal-coach-460.test.cjs
+          node --test tests/personal-coach-460.test.cjs tests/intelligent-progression-integration-414.test.cjs tests/intelligent-progression-explanation-414.test.cjs
           node --test tests/plan-optimizer-450.test.cjs tests/adaptive-volume-440.test.cjs tests/adaptive-volume-ui-440.test.cjs tests/ims-core.test.cjs tests/ims-ui.test.cjs
           IMS_SURFACE=production node --test tests/ims-core.test.cjs tests/ims-ui.test.cjs
       - name: Existing knowledge, observation and progression regression
@@ -112,13 +112,13 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - name: Upgrade from actual 4.6.0-alpha.2, injected failed PCE precache, rollback and isolation
+      - name: Upgrade from actual 4.6.0-alpha.3, injected failed PCE precache, rollback and isolation
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin 70d4e9e8a25b3aff3352ed2e58c5c18aeee20005
-          mkdir "$RUNNER_TEMP/legacy-460-alpha2"
-          git archive 70d4e9e8a25b3aff3352ed2e58c5c18aeee20005 | tar -x -C "$RUNNER_TEMP/legacy-460-alpha2"
-          PCE3_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/legacy-460-alpha2" PREVIOUS_PREVIEW_VERSION=4.6.0-alpha.2 node tests/preview-upgrade-browser.cjs
+          git fetch --no-tags --depth=1 origin 275ecf9b22ebebe041faeeee02be3395540d6281
+          mkdir "$RUNNER_TEMP/legacy-460-alpha3"
+          git archive 275ecf9b22ebebe041faeeee02be3395540d6281 | tar -x -C "$RUNNER_TEMP/legacy-460-alpha3"
+          PCE4_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/legacy-460-alpha3" PREVIOUS_PREVIEW_VERSION=4.6.0-alpha.3 node tests/preview-upgrade-browser.cjs
   importer:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

@@ -65,11 +65,8 @@
     const recentAdverse=context.notes.length>0||context.ambiguous;
     evidence.warnings={ambiguous:context.ambiguous,notes:context.notes.map(({policy,...note})=>note)};
     if(recentAdverse)add(0,'historical_review','safety');
-    // Keep the existing conservative volume guard. This is not a load/rep approval.
-    const volumeClear=ready==='clear'&&!flags.length&&!recentAdverse&&im28?.current?.status==='available'&&(!schedule.length||projection?.status==='available');
-    if(volumeClear&&evidence.atv?.action==='consider_reduce'&&advice.deltaSets===-1)add(1,'volume_reduce','ATV',priority);
-    else if(volumeClear&&evidence.atv?.action==='consider_increase'&&advice.deltaSets===1)add(3,'volume_increase','ATV',priority);
-    if(input.mode==='today')add(3,'open_workout','coach');
+    // Volume advice stays in ATV; the dashboard must not combine separate numerical changes.
+    if(input.mode==='today'&&(ready==='clear'||ready==='unknown'))add(3,'open_workout','coach');
     if(input.mode==='progress')add(3,'compare_results','coach');
     if(input.mode==='week'&&schedule.length&&projection?.status==='available')add(3,'follow_schedule','IPO');
     if(input.mode==='week'&&schedule.length&&projection?.status!=='available')add(3,'complete_plan','IPO');

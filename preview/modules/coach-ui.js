@@ -72,7 +72,7 @@
    if(result.evidence.ims?.excludedTestSessions)add(d,'p','Sesje oznaczone jako testowe, pominięte w ocenie bodźca i objętości: '+result.evidence.ims.excludedTestSessions+'. Historia i zapisy bezpieczeństwa pozostają zachowane.');
    for(const a of result.actions)add(d,'p',a.source+': '+(labels[a.code]||'Sprawdź dane.'));
    const v=result.evidence.atv;if(v&&['review','insufficient_data'].includes(v.action))add(d,'p','ATV: '+(Object.hasOwn(atvReasons,v.reason)?atvReasons[v.reason]:'Sprawdź szczegółowy raport Adaptacja objętości.'));
-   if(v?.dose)add(d,'p','ATV: '+fmt(v.dose.current)+' serii w ostatnich 7 dniach; '+fmt(v.dose.previous)+' w poprzednich 7 dniach.');
+   if(v?.dose)add(d,'p','ATV: '+fmt(v.dose.current)+' serii w ostatnich 7 dniach; '+fmt(v.dose.previous)+' w poprzednich 7 dniach. Zmiany objętości sprawdzaj osobno w Adaptacji objętości; nie łącz zmian automatycznie.');
    const m=result.evidence.ims?.month?.totals;
    if(m){add(d,'p','Ostatnie 28 dni: '+m.sessionCount+' treningów z ocenianą pracą, '+m.dynamicRows+' serii dynamicznych.');if(m.rirCoverage)add(d,'p','RIR: '+m.rirCoverage.valid+'/'+m.rirCoverage.total+' ocenionych serii.');if(m.excludedRows>0)add(d,'p','Poza oceną: '+m.excludedRows+' zapisów.');}
    if(result.evidence.ipo)add(d,'p','Plan: '+(result.evidence.ipo.scheduledDays??0)+' dni treningowych w cyklu 14 dni. Projekcja nie jest wykonaną pracą.');
