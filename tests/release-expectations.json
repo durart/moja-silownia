@@ -6,38 +6,40 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.0-alpha.3",
-      "cache": "moja-silownia-preview-shell-v85-4.6.0-alpha.3",
+      "version": "4.6.0-alpha.4",
+      "cache": "moja-silownia-preview-shell-v86-4.6.0-alpha.4",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "70d4e9e8a25b3aff3352ed2e58c5c18aeee20005",
-    "previewRef": "121e8467485102309ceac5f522cedb72b3928f88",
-    "stagingBaseRef": "70d4e9e8a25b3aff3352ed2e58c5c18aeee20005",
-    "previousReleaseRef": "70d4e9e8a25b3aff3352ed2e58c5c18aeee20005",
+    "productionRef": "275ecf9b22ebebe041faeeee02be3395540d6281",
+    "previewRef": "2cee79408a9907953cee862f3603fff659180276",
+    "stagingBaseRef": "275ecf9b22ebebe041faeeee02be3395540d6281",
+    "previousReleaseRef": "275ecf9b22ebebe041faeeee02be3395540d6281",
     "stagingAllowedPaths": [
       "preview/index.html",
       "preview/sw.js",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/modules/coach-core.js",
       "preview/modules/coach-ui.js",
-      "preview/modules/coach-context-safety.js",
-      "preview/styles/coach.css",
+      "preview/assistant/trainer-preparation.js",
+      "preview/assistant/assistant-progression-ui.js",
       "tests/release-expectations.json",
       "tests/personal-coach-460.test.cjs",
       "tests/personal-coach-browser-460.cjs",
+      "tests/intelligent-progression-integration-414.test.cjs",
+      "tests/ipe-414-final-browser.cjs",
+      "tests/intelligent-progression-release-414.test.cjs",
       "tests/preview-upgrade-browser.cjs",
       "scripts/verify-personal-coach-460.cjs",
       ".github/workflows/personal-coach-460.yml",
-      ".github/workflows/progression-v184.yml",
-      "docs/personal-training-coach/4.6.0/alpha3.md"
+      "docs/personal-training-coach/4.6.0/alpha4.md"
     ]
   },
   "previousPreview": {
-    "version": "4.6.0-alpha.2",
-    "cache": "moja-silownia-preview-shell-v84-4.6.0-alpha.2"
+    "version": "4.6.0-alpha.3",
+    "cache": "moja-silownia-preview-shell-v85-4.6.0-alpha.3"
   },
   "assetVersions": {
     "production": {
@@ -74,10 +76,10 @@
     "preview": {
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
-      "assistant/assistant-progression-ui.js": 316,
+      "assistant/assistant-progression-ui.js": 317,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 317,
+      "assistant/trainer-preparation.js": 318,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 2,
@@ -101,8 +103,8 @@
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
       "styles/plan-optimizer.css": 1,
-      "modules/coach-core.js": 3,
-      "modules/coach-ui.js": 3,
+      "modules/coach-core.js": 4,
+      "modules/coach-ui.js": 4,
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
       "modules/coach-context-safety.js": 1
