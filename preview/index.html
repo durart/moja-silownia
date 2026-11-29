@@ -1131,7 +1131,7 @@ function renderActiveWorkoutBanner(){
 }
 function renderMuscleStimulus(){
  if(currentTab!=='dashboard')return;
- try{window.MojaCoachUI?.render(document.getElementById('coachReport'),{read:()=>({plans:state.plans,sessions:state.sessions,exercises:state.exercises}),catalog:[...seeds,...(window.CALISTHENICS_LIBRARY||[]),...window.MojaCardioCatalog.exercises],canonicalExerciseId:window.MojaSilowniaModules?.exerciseIdentity?.canonicalExerciseId});}catch{}
+ try{window.MojaCoachUI?.render(document.getElementById('coachReport'),{read:()=>({plans:state.plans,sessions:state.sessions,exercises:state.exercises,sessionMode:state.startedAt?state.activeSessionMode:'standard',activeFlags:state.startedAt?Object.values(state.activeExerciseNotes||{}).map(n=>n?.flag):[],suppressProgression:state.trainerSettings?.weights===false||state.trainerSettings?.reps===false}),catalog:[...seeds,...(window.CALISTHENICS_LIBRARY||[]),...window.MojaCardioCatalog.exercises],canonicalExerciseId:window.MojaSilowniaModules?.exerciseIdentity?.canonicalExerciseId});}catch{}
  try{
   window.MojaMuscleStimulusUI?.render(document.getElementById('imsReport'),{
    read:()=>({sessions:state.sessions,exercises:state.exercises}),

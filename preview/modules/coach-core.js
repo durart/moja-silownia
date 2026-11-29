@@ -33,7 +33,8 @@
     // Detached data prevents an adapter from modifying the caller's state.
     const {sessions,plans,exercises}=clone({sessions:input.sessions,plans:input.plans,exercises:input.exercises});
     const now=input.nowMs, priority=Object.hasOwn(groups||{},input.priorityGroup)?input.priorityGroup:null;
-    const ready=input.sessionMode==='recovery'&&input.readiness!=='pain'?'fatigued':readinessContext(input.readiness,input.garmin,now,safety);
+    const flags=list(input.activeFlags).filter(f=>['pain','equipment','technique'].includes(f));
+    const ready=input.readiness==='pain'||flags.includes('pain')?'pain':input.sessionMode==='recovery'?'fatigued':readinessContext(input.readiness,input.garmin,now,safety);
     const evidence={readiness:ready,garmin:garminStatus(input.garmin,now),ims:null,atv:null,ipo:null,ipe:null};
     const actions=[];const add=(rank,code,source,detail=null)=>{if(!actions.some(a=>a.code===code))actions.push({rank,code,source,detail});};
     const im7=call(ims?.analyze,{sessions,exercises,nowMs:now,periodDays:7});
@@ -43,6 +44,7 @@
     if(ready==='pain')add(0,'pain','safety');
     else if(ready==='fatigued')add(1,'fatigue','safety');
     else if(ready==='unknown')add(2,'readiness_unknown','safety');
+    if(flags.some(f=>f!=='pain'))add(0,'technical_review','safety');
     if(!im28?.current||im28.current.status==='empty'||im28.current.status==='no_mapped_data')add(2,'history_missing','IMS');
     else if(im28.current.status==='partial')add(2,'history_partial','IMS',im28.current.reasonCounts);
     if(im28?.current?.totals?.rirCoverage?.valid<im28?.current?.totals?.rirCoverage?.total)add(2,'record_rir','IMS');
@@ -56,7 +58,7 @@
     evidence.atv=advice&&allowedAction.has(advice.action)?{action:advice.action,reason:advice.reason,deltaSets:advice.deltaSets,groupId:priority,dose:advice.dose}:null;
     if(priority&&(!evidence.atv||['review','insufficient_data'].includes(evidence.atv.action)))add(2,'volume_blocked','ATV',advice?.reason||'unavailable');
     const plan=Number.isInteger(input.planIndex)&&input.planIndex>=0?plans[input.planIndex]:null;
-    let progression=false,review=false;
+    let progression=false,review=flags.length>0;
     if(plan&&Array.isArray(plan.exerciseIds)&&plan.exerciseIds.length<=60&&plan.id!=null){
      const rows=[];
      for(let slot=0;slot<plan.exerciseIds.length;slot++){
@@ -64,10 +66,10 @@
       const target=plan.targets?.[slot];
       if(!ex||!target||!Number.isInteger(Number(target.sets))||Number(target.sets)<1||Number(target.sets)>30)continue;
       if(ims?.getPolicy?.(ex.id)?.lane!=='dynamic')continue;
-      const r=call(prepare,{sessions,exercise:ex,target,plan,planId:plan.id,slotIndex:slot,sessionMode:input.sessionMode==='recovery'?'recovery':'standard',suppressProgression:ready!=='clear'||input.suppressProgression===true,activeFlag:ready==='pain'?'pain':undefined});
+      const r=call(prepare,{sessions,exercise:ex,target,plan,planId:plan.id,slotIndex:slot,sessionMode:input.sessionMode==='recovery'?'recovery':'standard',suppressProgression:ready!=='clear'||flags.length>0||input.suppressProgression===true,activeFlag:ready==='pain'?'pain':undefined});
       if(!r){review=true;continue;}
       if(r.safetyReason||r.action==='review'||r.advice?.ipeBlock){review=true;}
-      const strict=ready==='clear'&&input.suppressProgression!==true&&r.advice?.ipeVersion==='ipe-1'&&!r.safetyReason&&!r.advice.ipeBlock&&list(r.advice.decisions).some(d=>['increase_weight','increase_reps'].includes(d.action));
+      const strict=ready==='clear'&&!flags.length&&input.suppressProgression!==true&&r.advice?.ipeVersion==='ipe-1'&&!r.safetyReason&&!r.advice.ipeBlock&&list(r.advice.decisions).some(d=>['increase_weight','increase_reps'].includes(d.action));
       if(strict)progression=true;
       rows.push({slot,exerciseId:ex.id,status:strict?'progression':r.safetyReason||r.advice?.ipeBlock||r.action==='review'?'review':'observe'});
      }
@@ -88,7 +90,7 @@
  // Future provider-neutral contract. Deliberately excludes raw sessions, names, credentials and Garmin.
  function toAiContext(result){
   const sources=new Set(['safety','IMS','ATV','IPO','IPE','coach']);
-  const codes=new Set(['pain','fatigue','readiness_unknown','history_missing','history_partial','record_rir','schedule_missing','plan_partial','priority_review','volume_blocked','progression_review','choose_plan','volume_reduce','volume_increase','progression_available','observe']);
+  const codes=new Set(['pain','fatigue','technical_review','readiness_unknown','history_missing','history_partial','record_rir','schedule_missing','plan_partial','priority_review','volume_blocked','progression_review','choose_plan','volume_reduce','volume_increase','progression_available','observe']);
   return freeze({schemaVersion:1,actions:list(result?.actions).filter(a=>codes.has(a?.code)&&sources.has(a?.source)).slice(0,3).map(a=>({code:a.code,source:a.source})),status:result?.status==='available'?'available':'partial'});
  }
  return Object.freeze({VERSION,createCoach,toAiContext});

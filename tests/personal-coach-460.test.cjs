@@ -34,3 +34,6 @@ test('PCE24 invalid or future Garmin ignored',()=>{const x=input();const r=make(
 test('PCE25 disabled progression and recovery do not escalate IPE',()=>{assert.ok(!codes(make({progress:true}).analyze({...input(),suppressProgression:true})).includes('progression_available'));assert.equal(codes(make({progress:true}).analyze({...input(),sessionMode:'recovery'}))[0],'fatigue');});
 test('PCE26 AI contract rejects arbitrary strings',()=>assert.deepEqual(toAiContext({status:'available',actions:[{code:'private note',source:'coach'},{code:'observe',source:'private name'}]}).actions,[]));
 test('PCE27 missing preparation result blocks competing numeric advice',()=>assert.deepEqual(codes(make({action:'consider_increase',delta:1,prepare:()=>null}).analyze(input())),['progression_review']));
+
+test('PCE28 active pain overrides manual clear readiness',()=>{const r=make({action:'consider_increase',delta:1,progress:true}).analyze({...input(),activeFlags:['pain']});assert.equal(codes(r)[0],'pain');assert.ok(!codes(r).some(c=>/increase|available/.test(c)));});
+test('PCE29 active technique blocks increases',()=>{const r=make({action:'consider_increase',delta:1,progress:true}).analyze({...input(),activeFlags:['technique']});assert.equal(codes(r)[0],'technical_review');assert.ok(!codes(r).some(c=>/increase|available/.test(c)));});
