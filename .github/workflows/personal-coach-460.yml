@@ -1,7 +1,7 @@
-name: 4.6.0-alpha.2 isolated PCE staging release gate
+name: 4.6.0-alpha.3 isolated PCE staging release gate
 on:
   push:
-    branches: [feature/personal-coach-4.6.0-alpha.2]
+    branches: [feature/personal-coach-4.6.0-alpha.3]
 permissions:
   contents: read
 jobs:
@@ -112,13 +112,13 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - name: Upgrade from actual 4.6.0-alpha.1, injected failed PCE precache, rollback and isolation
+      - name: Upgrade from actual 4.6.0-alpha.2, injected failed PCE precache, rollback and isolation
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin dd3647ec7d94feafeefa9514783b86790e1c089a
-          mkdir "$RUNNER_TEMP/legacy-460-alpha1"
-          git archive dd3647ec7d94feafeefa9514783b86790e1c089a | tar -x -C "$RUNNER_TEMP/legacy-460-alpha1"
-          PCE2_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/legacy-460-alpha1" PREVIOUS_PREVIEW_VERSION=4.6.0-alpha.1 node tests/preview-upgrade-browser.cjs
+          git fetch --no-tags --depth=1 origin 70d4e9e8a25b3aff3352ed2e58c5c18aeee20005
+          mkdir "$RUNNER_TEMP/legacy-460-alpha2"
+          git archive 70d4e9e8a25b3aff3352ed2e58c5c18aeee20005 | tar -x -C "$RUNNER_TEMP/legacy-460-alpha2"
+          PCE3_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/legacy-460-alpha2" PREVIOUS_PREVIEW_VERSION=4.6.0-alpha.2 node tests/preview-upgrade-browser.cjs
   importer:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

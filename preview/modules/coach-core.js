@@ -107,7 +107,7 @@
     if(ready==='clear'&&!unsafe&&priority&&!prescribed&&evidence.ims.month?.groups.some(g=>g.id===priority&&g.status==='recorded'))add(4,'priority_history','IMS',priority);
     if(ready==='clear'&&!unsafe&&diagnostics.some(a=>a.code==='record_rir'))add(5,'log_rir','coach');
     if(!actions.length)add(5,'observe','coach');
-    if(evidence.ipe)for(const row of evidence.ipe.rows){row.next=ready!=='clear'||globalRestriction?'hold':row.context==='historical'||row.context==='uncertain'?'review':row.context==='acknowledged'?'return_cautiously':row.status==='review'?'review':prescribed&&actions.some(a=>a.code==='progression_available')&&row.status==='progression'?'check_progression':'maintain';}
+    if(evidence.ipe)for(const row of evidence.ipe.rows){row.next=ready!=='clear'||globalRestriction?'hold':row.context==='historical'||row.context==='uncertain'?'review':row.context==='acknowledged'&&(!row.reason||row.reason==='flag')?'return_cautiously':row.status==='review'?'review':prescribed&&actions.some(a=>a.code==='progression_available')&&row.status==='progression'?'check_progression':'maintain';}
     return freeze({version:VERSION,status:im28?.current?'available':'partial',actions:actions.sort((a,b)=>a.rank-b.rank).slice(0,3),diagnostics,evidence});
    }catch{return freeze({version:VERSION,status:'unavailable',actions:[],evidence:{}});}
   };
