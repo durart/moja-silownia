@@ -37,5 +37,19 @@
   storage.setItem(key,snapshot.backup);
   return true;
  }
- root.MojaStorageRecovery=Object.freeze({inspect,restore,validState,readState,serializeState});
+ // A replacement is permitted only after the previous valid primary has been verified as a backup.
+ function persistVerified(storage,key,next,parse=readState){
+  if(!parse(next))throw Error('Invalid serialized workout state');
+  const previous=storage.getItem(key),backupKey=key+'-previous-valid';
+  if(previous===null&&storage.getItem(backupKey)!==null)throw Error('Recovery required');
+  if(previous!==null&&!parse(previous))throw Error('Unsafe existing state');
+  if(previous!==null&&previous!==next){
+   if(storage.getItem(backupKey)!==previous)storage.setItem(backupKey,previous);
+   if(storage.getItem(backupKey)!==previous)throw Error('Previous-state backup verification failed');
+  }
+  if(previous!==next)storage.setItem(key,next);
+  if(storage.getItem(key)!==next)throw Error('Primary state verification failed');
+  return true;
+ }
+ root.MojaStorageRecovery=Object.freeze({inspect,restore,validState,readState,serializeState,persistVerified});
 })(globalThis);

@@ -118,7 +118,7 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await snapshot(),before);
  }
  if(require('./release-expectations.json').assetVersions.preview['modules/coach-core.js']){await page.evaluate(()=>tab('dashboard'));await page.locator('#coach-analyze').click();assert.ok(await page.locator('#coach-output li').count()>0);assert.deepEqual(await snapshot(),before);}
- if(target.version==='4.6.1-alpha.4')assert.equal(await page.evaluate(()=>typeof MojaStorageRecovery.persistVerified),'function','Verified policy must survive backup module import and offline reload');
+ if(['4.6.1-alpha.4','4.6.1'].includes(target.version))assert.equal(await page.evaluate(()=>typeof MojaStorageRecovery.persistVerified),'function','Verified policy must survive backup module import and offline reload');
  console.log('Preview '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});

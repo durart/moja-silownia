@@ -14,7 +14,7 @@ for prefix in '' 'preview/'; do
   mapfile -t assistant < <(git ls-tree -r --name-only "$ref" -- "${prefix}assistant/" | grep -E '\.(js|css)$')
   [[ "${#assistant[@]}" -ge 21 ]]
   for file in "${assistant[@]}"; do assets+=("${file#"$prefix"}"); done
-  for candidate in modules/muscle-stimulus-groups.js modules/muscle-stimulus-core.js modules/muscle-stimulus-ui.js styles/muscle-stimulus.css modules/adaptive-volume-core.js modules/adaptive-volume-ui.js styles/adaptive-volume.css modules/plan-optimizer-core.js modules/plan-optimizer-ui.js styles/plan-optimizer.css modules/coach-core.js modules/coach-ui.js styles/coach.css modules/analysis-sessions.js modules/coach-context-safety.js; do
+  for candidate in modules/muscle-stimulus-groups.js modules/muscle-stimulus-core.js modules/muscle-stimulus-ui.js styles/muscle-stimulus.css modules/adaptive-volume-core.js modules/adaptive-volume-ui.js styles/adaptive-volume.css modules/plan-optimizer-core.js modules/plan-optimizer-ui.js styles/plan-optimizer.css modules/coach-core.js modules/coach-ui.js styles/coach.css modules/analysis-sessions.js modules/coach-context-safety.js modules/storage-writer.js modules/storage-recovery.js modules/state-storage.js modules/bootstrap.js backup/backup-core.mjs backup/backup-local.mjs; do
     if git cat-file -e "$ref:$prefix$candidate" 2>/dev/null; then assets+=("$candidate"); fi
   done
   count=0
@@ -27,6 +27,11 @@ for prefix in '' 'preview/'; do
       sleep 6
     done
     if [[ "$matched" != true ]]; then echo "Public asset mismatch: $expected"; exit 1; fi
+    if [[ "$asset" == modules/storage-writer.js || "$asset" == modules/storage-recovery.js || "$asset" == modules/state-storage.js || "$asset" == modules/bootstrap.js || "$asset" == backup/backup-core.mjs || "$asset" == backup/backup-local.mjs ]] && git show "$ref:${prefix}sw.js" | grep -F "./$asset?v=2" >/dev/null; then
+      curl -fsSL --max-time 25 "$base$expected?v=2" -o "$tmp/versioned"
+      cmp "$tmp/expected" "$tmp/versioned"
+      echo "PASS public versioned storage asset: $expected?v=2"
+    fi
     echo "PASS public asset: $expected"
     count=$((count+1))
   done
