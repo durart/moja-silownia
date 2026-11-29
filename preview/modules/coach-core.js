@@ -61,7 +61,8 @@
     if(priority&&(!evidence.atv||['review','insufficient_data'].includes(evidence.atv.action)))add(2,'volume_blocked','ATV',advice?.reason||'unavailable');
     const plan=Number.isInteger(input.planIndex)&&input.planIndex>=0?plans[input.planIndex]:null;
     let progression=false,review=flags.length>0,unsafe=flags.length>0,globalRestriction=flags.length>0;
-    const context=contextSafety.collect(sessions,now,id=>ims?.getPolicy?.(id),input.acknowledgedWarnings);
+    const exerciseIds=new Map();for(const e of exercises){const k=String(e?.id);exerciseIds.set(k,exerciseIds.has(k)?null:e?.id);}
+    const context=contextSafety.collect(sessions,now,id=>exerciseIds.has(id)?(exerciseIds.get(id)==null?null:ims?.getPolicy?.(exerciseIds.get(id))):ims?.getPolicy?.(id),input.acknowledgedWarnings);
     const recentAdverse=context.notes.length>0||context.ambiguous;
     evidence.warnings={ambiguous:context.ambiguous,notes:context.notes.map(({policy,...note})=>note)};
     if(recentAdverse){unsafe=true;add(0,'historical_review','safety');}
