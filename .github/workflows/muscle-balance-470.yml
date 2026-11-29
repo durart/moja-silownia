@@ -1,0 +1,24 @@
+name: 4.7.0 Muscle Balance domain contract
+on:
+  push:
+    branches: [feature/muscle-volume-balance-4.7.0]
+permissions:
+  contents: read
+jobs:
+  domain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm accepted runtime and production tree unchanged
+        run: |
+          git diff --exit-code d2b4b0e28679ef8d3587ec12735889414c5ddc64 HEAD -- . ':!preview/modules/muscle-balance-core.js' ':!tests/muscle-balance-470.test.cjs' ':!docs/personal-training-coach/4.7.0/discovery.md' ':!.github/workflows/muscle-balance-470.yml'
+      - name: Test comparator and unchanged upstream engines
+        run: node --test --test-concurrency=1 tests/muscle-balance-470.test.cjs tests/ims-core.test.cjs tests/adaptive-volume-440.test.cjs tests/plan-optimizer-450.test.cjs tests/personal-coach-460.test.cjs
