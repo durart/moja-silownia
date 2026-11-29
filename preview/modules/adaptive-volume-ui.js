@@ -19,6 +19,7 @@
   i.output.dataset.atvAction=r.action;i.output.dataset.atvReason=r.reason;
   add(i.output,'h3',lookup(actions,r.action,'Brak rekomendacji'));
   add(i.output,'p',lookup(reasons,r.reason,'Nie można potwierdzić rekomendacji.'));
+  if(['review','insufficient_data'].includes(r.action)&&r.reason!=='pain')add(i.output,'p','Nie dokładaj serii na podstawie tej analizy. Sprawdź wskazaną przyczynę i zapisuj kolejne rzeczywiste treningi.');
   if(r.deltaSets===1||r.deltaSets===-1)add(i.output,'p',(r.deltaSets===1?'+1':'−1')+' seria bezpośrednia łącznie na tydzień, nie na trening.','atv-delta');
   if(r.deltaSets===0)add(i.output,'p','Bez zmiany liczby serii.','atv-delta');
   if(r.dose){const d=r.dose;add(i.output,'p','Ostatnie 7 dni: '+fmt.format(d.current)+' ekwiwalentnych serii ('+fmt.format(d.direct)+' bezpośrednich, '+fmt.format(d.indirect)+' pośrednich × 0,5).');add(i.output,'p','Poprzednie 7 dni: '+fmt.format(d.previous)+' · średnia z 28 dni: '+fmt.format(d.weeklyAverage)+'/tydz. · wcześniejsza baza 21 dni: '+fmt.format(d.baseline)+'/tydz. · dni pracy: '+fmt.format(d.days)+'.');}
