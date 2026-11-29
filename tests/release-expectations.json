@@ -14,7 +14,7 @@
   "differences": {},
   "integrity": {
     "productionRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
-    "previewRef": "42f5498931dfa6771430497748ff40ccfc4379f8",
+    "previewRef": "bd6796937fbb0413a6ecd5b009b979bdd88b47e9",
     "stagingBaseRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
     "previousReleaseRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
     "stagingAllowedPaths": [
@@ -34,7 +34,9 @@
       "tests/preview-upgrade-browser.cjs",
       "scripts/verify-personal-coach-460.cjs",
       ".github/workflows/personal-coach-460.yml",
-      "docs/personal-training-coach/4.6.0/alpha2.md"
+      "docs/personal-training-coach/4.6.0/alpha2.md",
+      "tests/adaptive-volume-ui-440.test.cjs",
+      "tests/ims-ui.test.cjs"
     ]
   },
   "previousPreview": {
