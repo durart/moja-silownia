@@ -7,3 +7,5 @@ Verified previous-valid backup is mandatory before replacing a changed primary. 
 
 ## Tests
 Unit fault injection for backup throw/mismatch, primary throw/mismatch, unchanged data, first write, invalid and missing primary, existing backup reuse. Chromium characterization of settings, retry, persistent error, backup throw and silent failure, ES adapter, failed plan deletion; prior AR-01/03, recovery, PCE, IPE, trainer, full unit regression, import security and compatibility from 4.6.0/alpha.3. Production tree pinned. No actual user data. No independent penetration testing or physical-device tests. Do not clear storage on quota failure; export JSON and release space safely. Rollback only after owner approval, preserve history, use fresh cache generation. Pending exact-head CI.
+
+First gate 46274523100: targeted browser and importer passed; unit regression failed the pre-existing explicit adapter namespace check; compatibility failed candidate write after offline/upgrade. Restored guarded adapter route, added fail-closed verified-policy check and diagnostic logging without removing assertions. Cache v93, pinned runtime e863eecceb731dedd76469964e9c2f12a5cfcfc0.
