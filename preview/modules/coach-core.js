@@ -86,15 +86,18 @@
     if(clear&&evidence.atv?.action==='consider_reduce'&&advice.deltaSets===-1)add(1,'volume_reduce','ATV',priority);
     else if(clear&&evidence.atv?.action==='consider_increase'&&advice.deltaSets===1&&!progression)add(3,'volume_increase','ATV',priority);
     else if(clear&&progression&&(!priority||evidence.atv?.action==='maintain'))add(3,'progression_available','IPE');
-    const safePlan=plan&&Array.isArray(plan.exerciseIds)&&plan.exerciseIds.length>0&&plan.exerciseIds.length<=60;
+    const safePlan=plan&&Array.isArray(plan.exerciseIds)&&plan.exerciseIds.length>0&&plan.exerciseIds.length<=60&&plan.exerciseIds.every(id=>exercises.some(e=>e?.id===id));
     const prescribed=actions.some(a=>['volume_increase','volume_reduce','progression_available'].includes(a.code));
+    if(ready==='clear'&&unsafe&&!actions.some(a=>a.rank===0))add(1,'review_exercises','safety');
     if(ready==='clear'&&!unsafe&&!prescribed){
      if(safePlan&&input.mode==='today')add(3,'continue_plan','coach');
+     else if(plan&&input.mode==='today')add(3,'complete_plan','coach');
      else if(input.mode==='progress')add(3,'compare_results','coach');
      else if(schedule.length&&projection?.status==='available')add(3,'follow_schedule','IPO');
      else if(schedule.length&&projection?.status!=='available')add(3,'complete_plan','IPO');
     }
     if(ready==='clear'&&!unsafe&&priority&&!prescribed&&evidence.ims.month?.groups.some(g=>g.id===priority&&g.status==='recorded'))add(4,'priority_history','IMS',priority);
+    if(ready==='clear'&&!unsafe&&diagnostics.some(a=>a.code==='record_rir'))add(5,'log_rir','coach');
     if(!actions.length)add(5,'observe','coach');
     return freeze({version:VERSION,status:im28?.current?'available':'partial',actions:actions.sort((a,b)=>a.rank-b.rank).slice(0,3),diagnostics,evidence});
    }catch{return freeze({version:VERSION,status:'unavailable',actions:[],evidence:{}});}
@@ -104,7 +107,7 @@
  // Future provider-neutral contract. Deliberately excludes raw sessions, names, credentials and Garmin.
  function toAiContext(result){
   const sources=new Set(['safety','IMS','ATV','IPO','IPE','coach']);
-  const codes=new Set(['pain','fatigue','technical_review','readiness_unknown','history_missing','history_partial','record_rir','schedule_missing','plan_partial','priority_review','volume_blocked','progression_review','choose_plan','volume_reduce','volume_increase','progression_available','observe','continue_plan','compare_results','follow_schedule','complete_plan','priority_history','historical_review']);
+  const codes=new Set(['pain','fatigue','technical_review','readiness_unknown','history_missing','history_partial','record_rir','schedule_missing','plan_partial','priority_review','volume_blocked','progression_review','choose_plan','volume_reduce','volume_increase','progression_available','observe','continue_plan','compare_results','follow_schedule','complete_plan','priority_history','historical_review','review_exercises','log_rir']);
   return freeze({schemaVersion:1,actions:list(result?.actions).filter(a=>codes.has(a?.code)&&sources.has(a?.source)).slice(0,3).map(a=>({code:a.code,source:a.source})),status:result?.status==='available'?'available':'partial'});
  }
  return Object.freeze({VERSION,createCoach,toAiContext});

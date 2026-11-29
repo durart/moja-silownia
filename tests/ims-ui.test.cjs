@@ -11,7 +11,7 @@ test('IMS UI registered on each expected surface, one dashboard anchor and expli
  assert.ok(h.includes("document.addEventListener('DOMContentLoaded',renderMuscleStimulus"));
  assert.ok(h.includes("window.addEventListener('moja-silownia:modules-ready',renderMuscleStimulus"));
  assert.ok(h.includes("const key='"+config.storageKey+"'"));
- for(const f of ["modules/muscle-stimulus-groups.js","modules/muscle-stimulus-core.js","modules/muscle-stimulus-ui.js","styles/muscle-stimulus.css"]){assert.ok(h.includes(f+'?v=1'));assert.ok(sw.includes(f+'?v=1'));}
+ for(const f of ["modules/muscle-stimulus-groups.js","modules/muscle-stimulus-core.js","modules/muscle-stimulus-ui.js","styles/muscle-stimulus.css"]){const asset=release.assetUrl(surface,f,1);assert.ok(h.includes(asset));assert.ok(sw.includes(asset));}
  assert.match(sw,release.cachePattern(surface));
  }
 });

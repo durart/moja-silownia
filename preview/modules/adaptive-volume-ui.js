@@ -19,6 +19,7 @@
   i.output.dataset.atvAction=r.action;i.output.dataset.atvReason=r.reason;
   add(i.output,'h3',lookup(actions,r.action,'Brak rekomendacji'));
   add(i.output,'p',lookup(reasons,r.reason,'Nie można potwierdzić rekomendacji.'));
+  if(r.qualityScope==='known_disjoint_rows')add(i.output,'p','Niepełne zapisy innych, jednoznacznie zmapowanych grup nie wpływają na tę ocenę.');
   if(['review','insufficient_data'].includes(r.action)&&r.reason!=='pain')add(i.output,'p','Nie dokładaj serii na podstawie tej analizy. Sprawdź wskazaną przyczynę i zapisuj kolejne rzeczywiste treningi.');
   if(r.deltaSets===1||r.deltaSets===-1)add(i.output,'p',(r.deltaSets===1?'+1':'−1')+' seria bezpośrednia łącznie na tydzień, nie na trening.','atv-delta');
   if(r.deltaSets===0)add(i.output,'p','Bez zmiany liczby serii.','atv-delta');

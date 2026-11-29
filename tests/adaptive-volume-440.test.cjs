@@ -97,10 +97,12 @@ test('A28 same-day samples blocked even with adequate monthly and weekly volume'
 });
 
 if(process.env.ATV_SURFACE!=='production'){
- test('A42 known disjoint invalid row does not block chest volume analysis',async()=>{const deps=await init;const id=catalog.find(e=>{const p=deps.imsAnalyzer.getPolicy(e.id);return p?.lane==='dynamic'&&p.reviewStatus==='anatomy_inference'&&p.direct.includes('quadriceps')&&!p.direct.includes('chest')&&!p.indirect.includes('chest')&&!p.suppressed.includes('chest')&&!p.qualitative.some(n=>groups.NODE_GROUPS[n]==='chest');})?.id;assert.ok(id);const h=change(h=>h[0].sets.push(row(id,9,{weight:-1})));const r=await check(h,{},'consider_increase','stable_plateau',1);assert.equal(r.dose.current,6);});
+ test('A42 known disjoint invalid row does not block chest volume analysis',async()=>{const deps=await init;const id=catalog.find(e=>{const p=deps.imsAnalyzer.getPolicy(e.id);return p?.lane==='dynamic'&&p.reviewStatus==='anatomy_inference'&&p.direct.includes('quadriceps')&&!p.direct.includes('chest')&&!p.indirect.includes('chest')&&!p.suppressed.includes('chest')&&!p.qualitative.some(n=>groups.NODE_GROUPS[n]==='chest');})?.id;assert.ok(id);const h=change(h=>h[0].sets.push(row(id,9,{weight:-1})));const r=await check(h,{},'consider_increase','stable_plateau',1);assert.equal(r.dose.current,6);assert.equal(r.qualityScope,'known_disjoint_rows');});
  test('A43 marked test excluded from dose without deleting history',async()=>{const h=history();h.push(session(2,[row('custom-1')],{id:'test',analysisExcluded:true}));const raw=JSON.stringify(h);await check(h,{},'consider_increase','stable_plateau',1);assert.equal(JSON.stringify(h),raw);});
  test('A44 excluded adverse note remains a safety blocker',()=>check([...history(),session(2,[row()],{id:'test',analysisExcluded:true,exerciseNotes:{'seed-0':{flag:'pain'}}})],{},'review','adverse_notes'));
  test('A45 excluded recovery remains a safety blocker',()=>check([...history(),session(2,[row()],{id:'test',analysisExcluded:true,sessionMode:'recovery'})],{},'review','recovery_history'));
  test('A46 marked future date remains a safety blocker',()=>check([...history(),session(-1,[row()],{id:'test',analysisExcluded:true})],{},'review','data_quality'));
  test('A47 duplicate marked identity not silently excluded',()=>{const s=session(2,[row('custom-1')],{id:'test',analysisExcluded:true});return check([...history(),s,{...s}],{},'review','data_quality');});
 }
+
+if(process.env.ATV_SURFACE!=='production')test('A48 marked malformed session mode remains a safety blocker',()=>check([...history(),session(2,[row()],{id:'test',analysisExcluded:true,sessionMode:'invalid'})],{},'review','data_quality'));
