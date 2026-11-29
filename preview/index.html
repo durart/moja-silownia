@@ -347,8 +347,12 @@ function save(){
  }
  try{
   const recovery=globalThis.MojaStorageRecovery,next=recovery.serializeState(state);
+  if(typeof recovery.persistVerified!=='function')throw Error('Verified storage policy unavailable');
   // One policy is used even before the ES module adapter has initialized.
-  storageWriter.commit(next,()=>recovery.persistVerified(localStorage,key,next,readState));
+  storageWriter.commit(next,()=>{
+   if(window.MojaSilowniaModules?.stateStorage?.key===key)return window.MojaSilowniaModules.stateStorage.persist(state);
+   return recovery.persistVerified(localStorage,key,next,readState);
+  });
   storageWarningShown=false;storageWriteFailed=false;
   document.getElementById('storageFailurePanel')?.remove();
   return true;
