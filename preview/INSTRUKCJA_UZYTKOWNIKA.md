@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.1 | Aplikacja: 4.5.0 | Aktualizacja: 29.11.2026
+Wersja dokumentacji: 2.1 | Aplikacja: 4.6.0-alpha.1 | Aktualizacja: 29.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -157,3 +157,6 @@ W katalogu ćwiczeń lub atlasie mięśni otwórz opis techniki i rozwiń sekcj�
 
 ## Optymalizacja planu (IPO — 4.5.0)
 Na ekranie Start rozwiń Optymalizację planu. Wybierz 7 lub 14 dni, cel i opcjonalny priorytet, przypisz zapisany plan do każdego dnia i wybierz Analizuj. Projekcja pokazuje 15 grup, średnią tygodniową nominalnych i jawnie roboczych serii, osobno pracę czasową oraz zapisane dane IMS z 7 i 28 dni. Brakujące cele oznaczają częściową projekcję, nie brak pracy. ATV wymaga osobnego wyboru gotowości i priorytetu. Nie łącz rekomendacji ani nie zmieniaj automatycznie planu. Harmonogram i gotowość nie są zapisywane; zmiana planów unieważnia wybór. Jeden plan na dzień; programy kalisteniczne nie są automatycznie uwzględniane.
+
+## Mój Trener
+Na ekranie Start wybierz zakres, gotowość, opcjonalny priorytet i plan. Dla tygodnia możesz wybrać dwa plany i rotację na 14 dni. Analiza lokalna przedstawia maksymalnie trzy zalecenia. Nie modyfikuje planów. Garmin LIVE i AI nie są dostępne w tym wydaniu.
