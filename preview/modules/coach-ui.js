@@ -3,6 +3,8 @@
  'use strict';
  const instances=new WeakMap(),add=(p,t,v)=>{const e=document.createElement(t);if(v!=null)e.textContent=String(v);p.append(e);return e;};
  const labels={pain:'Przerwij bolesne ćwiczenie. Jeśli ból się utrzymuje, skonsultuj się ze specjalistą.',fatigue:'Nie zwiększaj teraz obciążenia. Rozważ lżejszy trening.',readiness_unknown:'Oceń aktualne samopoczucie przed zmianą treningu.',history_missing:'Brakuje wiarygodnej historii. Zapisuj wykonane serie.',history_partial:'Niepełna historia — nie zwiększaj objętości na podstawie samego raportu.',record_rir:'Zapisuj RIR po każdej serii roboczej.',schedule_missing:'Wybierz plany i liczbę treningów, aby sprawdzić harmonogram.',plan_partial:'Uzupełnij cele i liczbę serii w planie.',priority_review:'Sprawdź rozłożenie pracy grupy priorytetowej w planie.',volume_blocked:'Brak podstaw do korekty objętości. Szczegóły w raporcie Adaptacja objętości.',progression_review:'Sprawdź szczegóły Asystenta Progresji; nie wymuszaj zwiększeń.',choose_plan:'Wybierz plan najbliższego treningu.',volume_reduce:'Rozważ jedną serię bezpośrednią mniej na tydzień.',volume_increase:'Rozważ jedną serię bezpośrednią więcej na tydzień. Obserwuj wyniki przez co najmniej dwa tygodnie.',progression_available:'Asystent Progresji ma propozycje dla wybranego planu. Sprawdź je podczas treningu.',observe:'Kontynuuj obserwację wyników. Brak podstaw do zmiany na podstawie obecnych danych.'};
+ const atvReasons={data_quality:'Historia zawiera niejednoznaczne lub wyłączone zapisy.',history_coverage:'Za mało regularnych dni pracy tej grupy.',rir_incomplete:'Brakuje wiarygodnych zapisów RIR.',no_direct_exposure:'Brak wiarygodnych zapisów bezpośredniej pracy tej grupy.',no_comparable_anchor:'Brak porównywalnych ćwiczeń bezpośrednich.',readiness_unknown:'Nie potwierdzono aktualnej gotowości.',frequent_zero_rir:'Częsty RIR 0; nie zwiększaj teraz objętości.',volume_changed:'Objętość w porównywanych okresach nie jest stabilna.',anchor_quality:'Zapisy ćwiczeń nie spełniają kryteriów jakości.',anchor_history:'Za mało porównywalnych obserwacji.',dose_guard:'Objętość poza ostrożnym zakresem zmiany.'};
+ const fmt=v=>typeof v==='number'&&Number.isFinite(v)?new Intl.NumberFormat('pl-PL',{maximumFractionDigits:2}).format(v):'brak oszacowania';
  const fill=(s,opts)=>{s.replaceChildren();for(const [v,t] of opts){const o=add(s,'option',t);o.value=String(v);}};
  const select=(p,id,label,opts)=>{const l=add(p,'label',label),s=add(l,'select');s.id=id;fill(s,opts);return s;};
  const dayKey=ms=>{const d=new Date(ms);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
@@ -40,13 +42,21 @@
    const result=i.coach.analyze({...source,nowMs:Date.now(),mode:i.mode.value,readiness:i.ready.value,priorityGroup:i.group.value,planIndex,schedule,cycleDays:14,goal:i.goal.value});
    if(result.status==='unavailable'){i.status.textContent='Analiza niedostępna. Trening działa niezależnie.';return;}
    i.status.textContent='Analiza zakończona.';
+   const week=result.evidence.ims?.week?.totals,month=result.evidence.ims?.month?.totals,prior=result.evidence.ims?.previousWeek?.totals;
+   if(i.mode.value==='week'&&week)add(i.output,'p','Ostatnie 7 dni: '+week.sessionCount+' treningów z ocenianą pracą, '+week.dynamicRows+' serii dynamicznych.');
+   if(i.mode.value==='progress'&&month){add(i.output,'p','Ostatnie 28 dni: '+month.sessionCount+' treningów z ocenianą pracą, '+month.dynamicRows+' serii dynamicznych.');if(week&&prior)add(i.output,'p','Serie dynamiczne: '+week.dynamicRows+' w ostatnich 7 dniach, '+prior.dynamicRows+' w poprzednich. To zmiana zapisanej pracy, nie pomiar wzrostu mięśni.');}
+   const g=result.evidence.ims?.month?.groups?.find(g=>g.id===i.group.value);
+   if(g?.status==='recorded')add(i.output,'p','Priorytet — '+(root.MojaMuscleStimulusGroups.GROUPS[g.id]||'wybrana grupa')+': '+fmt(g.weekly)+' serii ekwiwalentnych na tydzień (28 dni'+(result.evidence.ims.month.status==='partial'?', oszacowanie częściowe':'')+').');
    const ul=add(i.output,'ul');for(const a of result.actions)add(ul,'li',labels[a.code]||'Sprawdź szczegółowy raport.');
    const d=add(i.output,'details');add(d,'summary','Dlaczego takie zalecenia?');
    for(const a of result.actions)add(d,'p',a.source+': '+(labels[a.code]||'Sprawdź dane.'));
+   const v=result.evidence.atv;if(v&&['review','insufficient_data'].includes(v.action))add(d,'p','ATV: '+(Object.hasOwn(atvReasons,v.reason)?atvReasons[v.reason]:'Sprawdź szczegółowy raport Adaptacja objętości.'));
+   if(v?.dose)add(d,'p','ATV: '+fmt(v.dose.current)+' serii w ostatnich 7 dniach; '+fmt(v.dose.previous)+' w poprzednich 7 dniach.');
+   if(result.evidence.ipe){const rows=result.evidence.ipe.rows;add(d,'p','Asystent Progresji: '+rows.filter(r=>r.status==='progression').length+' ćwiczeń z propozycją progresji, '+rows.filter(r=>r.status==='review').length+' wymagających sprawdzenia.');}
    const m=result.evidence.ims?.month?.totals;
-   if(m)add(d,'p','Ostatnie 28 dni: '+m.sessionCount+' treningów z ocenianą pracą, '+m.dynamicRows+' serii dynamicznych.');
+   if(m){add(d,'p','Ostatnie 28 dni: '+m.sessionCount+' treningów z ocenianą pracą, '+m.dynamicRows+' serii dynamicznych.');if(m.rirCoverage)add(d,'p','RIR: '+m.rirCoverage.valid+'/'+m.rirCoverage.total+' ocenionych serii.');if(m.excludedRows>0)add(d,'p','Poza oceną: '+m.excludedRows+' zapisów.');}
    if(result.evidence.ipo)add(d,'p','Plan: '+(result.evidence.ipo.scheduledDays??0)+' dni treningowych w cyklu 14 dni. Projekcja nie jest wykonaną pracą.');
-   add(d,'p','Garmin LIVE: niedostępny w tym wydaniu. Zalecenia nie zmieniają planu ani ciężaru.');
+   const garmin={fresh:'Dostępny świeży zweryfikowany zestaw danych.',stale:'Dane nieaktualne — pominięte.',invalid:'Nieprawidłowe dane — pominięte.',unavailable:'LIVE niedostępny w tym wydaniu.'};add(d,'p','Garmin: '+garmin[result.evidence.garmin]+' Zalecenia nie zmieniają planu ani ciężaru.');
   }catch{i.status.textContent='Analiza niedostępna. Dane pozostają bez zmian.';}
  }
  function render(host,options){

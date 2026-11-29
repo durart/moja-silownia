@@ -11,9 +11,14 @@
  const freeze=v=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
  const call=(fn,arg)=>{try{return typeof fn==='function'?fn(arg):null;}catch{return null;}};
  const allowedAction=new Set(['consider_increase','consider_reduce','maintain','review','insufficient_data']);
+ function garminStatus(snapshot,now){
+  if(snapshot==null)return 'unavailable';
+  if(snapshot.verified!==true||!finite(snapshot.syncedAt)||snapshot.syncedAt>now)return 'invalid';
+  return now-snapshot.syncedAt>DAY?'stale':'fresh';
+ }
  function readinessContext(value,snapshot,now,safety){
   if(value==='pain'||value==='fatigued')return value;
-  if(snapshot?.verified===true&&finite(snapshot.syncedAt)&&snapshot.syncedAt<=now&&now-snapshot.syncedAt<=DAY){
+  if(garminStatus(snapshot,now)==='fresh'){
    const valid=(v,min,max)=>finite(v)&&v>=min&&v<=max?v:null;
    const pre={sleepHours:valid(snapshot.sleepHours,0,24),battery:valid(snapshot.bodyBattery,0,100),sleepScore:valid(snapshot.sleepScore,0,100)};
    if(call(safety?.readinessCaution,pre)===true)return 'fatigued';
@@ -28,13 +33,13 @@
     // Detached data prevents an adapter from modifying the caller's state.
     const {sessions,plans,exercises}=clone({sessions:input.sessions,plans:input.plans,exercises:input.exercises});
     const now=input.nowMs, priority=Object.hasOwn(groups||{},input.priorityGroup)?input.priorityGroup:null;
-    const ready=readinessContext(input.readiness,input.garmin,now,safety);
-    const evidence={readiness:ready,garmin:input.garmin?.verified===true&&finite(input.garmin.syncedAt)&&input.garmin.syncedAt<=now&&now-input.garmin.syncedAt<=DAY?'fresh':'unavailable',ims:null,atv:null,ipo:null,ipe:null};
+    const ready=input.sessionMode==='recovery'&&input.readiness!=='pain'?'fatigued':readinessContext(input.readiness,input.garmin,now,safety);
+    const evidence={readiness:ready,garmin:garminStatus(input.garmin,now),ims:null,atv:null,ipo:null,ipe:null};
     const actions=[];const add=(rank,code,source,detail=null)=>{if(!actions.some(a=>a.code===code))actions.push({rank,code,source,detail});};
     const im7=call(ims?.analyze,{sessions,exercises,nowMs:now,periodDays:7});
     const im28=call(ims?.analyze,{sessions,exercises,nowMs:now,periodDays:28});
-    const summarize=r=>r?.current?{status:r.current.status,totals:r.current.totals,groups:list(r.current.rows).map(g=>({id:g.groupId,status:g.status,weekly:g.weeklyAverage,direct:g.direct,indirect:g.indirect})),reasons:r.current.reasonCounts}:null;
-    evidence.ims={week:summarize(im7),month:summarize(im28)};
+    const summarize=r=>r?.current?{status:r.current.status,totals:r.current.totals,groups:list(r.current.rows).map(g=>({id:g.groupId,status:g.status,weekly:g.weeklyAverage,equivalents:g.equivalents,direct:g.direct,indirect:g.indirect})),reasons:r.current.reasonCounts}:null;
+    evidence.ims={week:summarize(im7),previousWeek:summarize(im7?.previous?{current:im7.previous}:null),month:summarize(im28)};
     if(ready==='pain')add(0,'pain','safety');
     else if(ready==='fatigued')add(1,'fatigue','safety');
     else if(ready==='unknown')add(2,'readiness_unknown','safety');
@@ -59,10 +64,10 @@
       const target=plan.targets?.[slot];
       if(!ex||!target||!Number.isInteger(Number(target.sets))||Number(target.sets)<1||Number(target.sets)>30)continue;
       if(ims?.getPolicy?.(ex.id)?.lane!=='dynamic')continue;
-      const r=call(prepare,{sessions,exercise:ex,target,plan,planId:plan.id,slotIndex:slot,sessionMode:'standard',suppressProgression:ready!=='clear',activeFlag:ready==='pain'?'pain':undefined});
-      if(!r)continue;
+      const r=call(prepare,{sessions,exercise:ex,target,plan,planId:plan.id,slotIndex:slot,sessionMode:input.sessionMode==='recovery'?'recovery':'standard',suppressProgression:ready!=='clear'||input.suppressProgression===true,activeFlag:ready==='pain'?'pain':undefined});
+      if(!r){review=true;continue;}
       if(r.safetyReason||r.action==='review'||r.advice?.ipeBlock){review=true;}
-      const strict=r.advice?.ipeVersion==='ipe-1'&&!r.safetyReason&&!r.advice.ipeBlock&&list(r.advice.decisions).some(d=>['increase_weight','increase_reps'].includes(d.action));
+      const strict=ready==='clear'&&input.suppressProgression!==true&&r.advice?.ipeVersion==='ipe-1'&&!r.safetyReason&&!r.advice.ipeBlock&&list(r.advice.decisions).some(d=>['increase_weight','increase_reps'].includes(d.action));
       if(strict)progression=true;
       rows.push({slot,exerciseId:ex.id,status:strict?'progression':r.safetyReason||r.advice?.ipeBlock||r.action==='review'?'review':'observe'});
      }
@@ -81,6 +86,10 @@
   return Object.freeze({analyze});
  }
  // Future provider-neutral contract. Deliberately excludes raw sessions, names, credentials and Garmin.
- function toAiContext(result){return freeze({schemaVersion:1,actions:list(result?.actions).map(a=>({code:a.code,source:a.source})),status:result?.status==='available'?'available':'partial'});}
+ function toAiContext(result){
+  const sources=new Set(['safety','IMS','ATV','IPO','IPE','coach']);
+  const codes=new Set(['pain','fatigue','readiness_unknown','history_missing','history_partial','record_rir','schedule_missing','plan_partial','priority_review','volume_blocked','progression_review','choose_plan','volume_reduce','volume_increase','progression_available','observe']);
+  return freeze({schemaVersion:1,actions:list(result?.actions).filter(a=>codes.has(a?.code)&&sources.has(a?.source)).slice(0,3).map(a=>({code:a.code,source:a.source})),status:result?.status==='available'?'available':'partial'});
+ }
  return Object.freeze({VERSION,createCoach,toAiContext});
 });
