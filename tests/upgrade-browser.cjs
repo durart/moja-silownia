@@ -58,6 +58,15 @@ const server=http.createServer((req,res)=>{
  assert.equal(mapped.group,'Łydki');assert.deepEqual(mapped.roles,{'Łydki':1});assert.ok(mapped.scores['Łydki']>0);assert.equal(mapped.scores.Nogi,undefined);
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),before);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-preview-v01')),'upgrade-sentinel');
+ if(require('./release-expectations.json').assetVersions.production['modules/plan-optimizer-core.js']){
+  await page.waitForFunction(()=>window.MojaPlanOptimizerUI&&window.MojaPlanOptimizer);
+  await page.evaluate(()=>tab('dashboard'));
+  await page.locator('#ipoReport summary').first().click();
+  await page.locator('#ipo-day-0').selectOption({index:1});
+  await page.locator('#ipo-analyze').click();
+  assert.equal(await page.locator('#ipoReport [data-ipo-group]').count(),15);
+  assert.deepEqual(await snapshot(),before);
+ }
  await context.setOffline(false);
  page.on('dialog',d=>d.accept());
  await page.evaluate(async text=>{await importData({target:{files:[new File([text],'legacy.json',{type:'application/json'})],value:''}});},fs.readFileSync(backupPath,'utf8'));
@@ -97,6 +106,7 @@ const server=http.createServer((req,res)=>{
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-preview-shell-v70-4.1.3-alpha.6')));
  if(previous.version==='4.2.0'&&require('./release-expectations.json').assetVersions.production['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
  if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.production['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
+ if(previous.version==='4.4.0'&&require('./release-expectations.json').assetVersions.production['modules/plan-optimizer-core.js']){assert.equal(await page.locator('#ipoReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaPlanOptimizer),'undefined');}
  console.log('Production rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});

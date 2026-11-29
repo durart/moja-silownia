@@ -1,41 +1,27 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.4.0",
-      "cache": "moja-silownia-shell-v80-4.4.0",
+      "version": "4.5.0",
+      "cache": "moja-silownia-shell-v82-4.5.0",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.5.0-alpha.1",
-      "cache": "moja-silownia-preview-shell-v81-4.5.0-alpha.1",
+      "version": "4.5.0",
+      "cache": "moja-silownia-preview-shell-v82-4.5.0",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "f432250b88a72b7e1083fe5ca65cf46bbd383b4f",
-    "previewRef": "7fa0ecc36638e7f1becf025aed334fd7b602d66c",
-    "stagingBaseRef": "f432250b88a72b7e1083fe5ca65cf46bbd383b4f",
-    "previousReleaseRef": "f432250b88a72b7e1083fe5ca65cf46bbd383b4f",
-    "stagingAllowedPaths": [
-      "preview/index.html",
-      "preview/sw.js",
-      "preview/modules/plan-optimizer-ui.js",
-      "preview/styles/plan-optimizer.css",
-      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "docs/personal-training-coach/4.5.0/design.md",
-      "tests/plan-optimizer-browser-450.cjs",
-      "scripts/verify-plan-optimizer-450.cjs",
-      ".github/workflows/plan-optimizer-450.yml",
-      "tests/preview-upgrade-browser.cjs",
-      "preview/modules/plan-optimizer-core.js",
-      "tests/plan-optimizer-450.test.cjs",
-      "tests/release-expectations.json"
-    ]
+    "productionRef": "fb5a612396cc5a82a443cccd06fc29ed46bebc5e",
+    "previewRef": "fb5a612396cc5a82a443cccd06fc29ed46bebc5e",
+    "stagingBaseRef": "6ee385bac74eab4029874f445a89be34eb653b70",
+    "previousReleaseRef": "6ee385bac74eab4029874f445a89be34eb653b70",
+    "stagingAllowedPaths": []
   },
   "previousPreview": {
-    "version": "4.4.0",
-    "cache": "moja-silownia-preview-shell-v80-4.4.0"
+    "version": "4.5.0-alpha.1",
+    "cache": "moja-silownia-preview-shell-v81-4.5.0-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -64,7 +50,10 @@
       "styles/muscle-stimulus.css": 1,
       "modules/adaptive-volume-core.js": 1,
       "modules/adaptive-volume-ui.js": 1,
-      "styles/adaptive-volume.css": 1
+      "styles/adaptive-volume.css": 1,
+      "modules/plan-optimizer-core.js": 1,
+      "modules/plan-optimizer-ui.js": 1,
+      "styles/plan-optimizer.css": 1
     },
     "preview": {
       "muscle-fatigue-core.js": 8,

@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.1 | Aplikacja: 4.5.0-alpha.1 | Aktualizacja: 28.11.2026
+Wersja dokumentacji: 2.1 | Aplikacja: 4.5.0 | Aktualizacja: 29.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -155,5 +155,5 @@ Asystent ocenia odpowiadające sobie serie robocze, w tym piramidy, indywidualni
 
 W katalogu ćwiczeń lub atlasie mięśni otwórz opis techniki i rozwiń sekcję wiedzy anatomicznej. Zawiera ona główne i pomocnicze mięśnie, charakter pracy, wzorzec ruchu oraz zastrzeżenia i źródła. Informacje są jakościowe, nie stanowią pomiaru aktywacji i nie zmieniają obliczeń zmęczenia, progresji ani historii. Dla ćwiczeń własnych lub nierozpoznanych aplikacja nie przypisuje fikcyjnych ról; pięć ogólnych profili ma jawne zastrzeżenia. Po poprawnej aktualizacji cache informacje są dostępne offline. Dane produkcji i preview pozostają oddzielone.
 
-## Optymalizacja planu (IPO — wersja testowa)
+## Optymalizacja planu (IPO — 4.5.0)
 Na ekranie Start rozwiń Optymalizację planu. Wybierz 7 lub 14 dni, cel i opcjonalny priorytet, przypisz zapisany plan do każdego dnia i wybierz Analizuj. Projekcja pokazuje 15 grup, średnią tygodniową nominalnych i jawnie roboczych serii, osobno pracę czasową oraz zapisane dane IMS z 7 i 28 dni. Brakujące cele oznaczają częściową projekcję, nie brak pracy. ATV wymaga osobnego wyboru gotowości i priorytetu. Nie łącz rekomendacji ani nie zmieniaj automatycznie planu. Harmonogram i gotowość nie są zapisywane; zmiana planów unieważnia wybór. Jeden plan na dzień; programy kalisteniczne nie są automatycznie uwzględniane.

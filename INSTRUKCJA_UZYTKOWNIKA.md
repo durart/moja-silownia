@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.1 | Aplikacja: 4.4.0 | Aktualizacja: 28.11.2026
+Wersja dokumentacji: 2.1 | Aplikacja: 4.5.0 | Aktualizacja: 29.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -75,8 +75,6 @@ Licznik mierzy czas sesji, a timer odlicza przerwę (domyślnie 90 s według dot
 ## 8. Asystent Progresji
 Analizuje historię, ciężary, powtórzenia, zakres docelowy, RIR i charakter sesji. Przykład: przy zakresie 8–12 wykonanie 60 kg × 12 może uzasadniać propozycję zwiększenia ciężaru, zależnie od pozostałych danych. Trening regeneracyjny nie powinien zastępować standardowego odniesienia. Podpowiedź nie jest obowiązkiem ani oceną techniki.
 
-Od 4.1.3 RIR 0 oznacza brak zapasu, a puste pole brak danych. Rozgrzewki i niewiarygodne serie pozostają w historii, lecz nie kwalifikują się do wiarygodnych rekordów i automatycznego zwiększania ciężaru. Brak porównywalnych serii, zmiana sprzętu, ból, gorsza gotowość lub tryb regeneracyjny mogą wstrzymać progresję. Dla maszyny z asystą dobierz pomoc ręcznie. Przy przejściu między kontekstami treningowymi ostatni wiarygodny wynik może uzupełnić ciężar, ale sam nie uprawnia do zwiększenia obciążenia. Zapisane serie i ręcznie zmienione propozycje pozostają zachowane; sprawdzaj rzeczywiste parametry przed zapisem.
-
 Skrócona rekomendacja pozostaje widoczna; wybierz Pokaż uzasadnienie, aby zobaczyć szczegóły i ustawienia sprzętu.
 
 ## 9. Asystent Trenera
@@ -110,8 +108,6 @@ W Postępach wybierz ćwiczenie czasowe: najdłuższa seria i łączny czas seri
 Zapisuj masę ciała z datą i wzrost. Masa wspiera szacowanie kalorii i analizy siły względnej. Kalorie są szacowane, nie mierzone bezpośrednio.
 
 ## 15. Obciążenie mięśni
-Wersja 4.1.1 poprawia przypisanie wspięć na palce do łydek, szrugsów do pleców oraz profile kalisteniki i wybranych ćwiczeń siłowych. Wcześniejsze serie, rekordy i plany nie są przepisywane. Jeżeli komplet zapisanych serii pozwala na odtworzenie poprawionego profilu, wskaźniki historyczne są przeliczane przy odczycie; przy niepełnych danych zachowany jest zapisany wskaźnik. Wygeneruj ponownie PNG z historii, aby uzyskać nową mapę. Wagi profili są przybliżeniem, nie pomiarem aktywacji ani hipertrofii.
-Od 4.1.3 brak lub błędny RIR nie jest traktowany jak upadek mięśniowy. Rozgrzewka ma mniejszy modelowy impuls, a niepewne dane nie powinny sterować progresją. Historyczne wskaźniki mogą się zmienić przy odczycie, bez nadpisania faktycznych serii.
 Panel Start szacuje obciążenie grup na podstawie historii. Ćwiczenia wielostawowe angażują kilka partii (np. wyciskanie: klatka, triceps, przednie barki). Wskaźnik zmienia się z czasem. Zestawiaj go z samopoczuciem i snem; nie jest oceną medyczną.
 
 ## 16. Garmin
@@ -158,3 +154,6 @@ Asystent ocenia odpowiadające sobie serie robocze, w tym piramidy, indywidualni
 ## Baza wiedzy o ćwiczeniach — 4.2.0
 
 W katalogu ćwiczeń lub atlasie mięśni otwórz opis techniki i rozwiń sekcję wiedzy anatomicznej. Zawiera ona główne i pomocnicze mięśnie, charakter pracy, wzorzec ruchu oraz zastrzeżenia i źródła. Informacje są jakościowe, nie stanowią pomiaru aktywacji i nie zmieniają obliczeń zmęczenia, progresji ani historii. Dla ćwiczeń własnych lub nierozpoznanych aplikacja nie przypisuje fikcyjnych ról; pięć ogólnych profili ma jawne zastrzeżenia. Po poprawnej aktualizacji cache informacje są dostępne offline. Dane produkcji i preview pozostają oddzielone.
+
+## Optymalizacja planu (IPO — 4.5.0)
+Na ekranie Start rozwiń Optymalizację planu. Wybierz 7 lub 14 dni, cel i opcjonalny priorytet, przypisz zapisany plan do każdego dnia i wybierz Analizuj. Projekcja pokazuje 15 grup, średnią tygodniową nominalnych i jawnie roboczych serii, osobno pracę czasową oraz zapisane dane IMS z 7 i 28 dni. Brakujące cele oznaczają częściową projekcję, nie brak pracy. ATV wymaga osobnego wyboru gotowości i priorytetu. Nie łącz rekomendacji ani nie zmieniaj automatycznie planu. Harmonogram i gotowość nie są zapisywane; zmiana planów unieważnia wybór. Jeden plan na dzień; programy kalisteniczne nie są automatycznie uwzględniane.
