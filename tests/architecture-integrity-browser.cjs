@@ -14,8 +14,8 @@ const origin='http://127.0.0.1:8765';
    const a=await context.newPage(),b=await context.newPage();
    const key=prefix?'moja-silownia-preview-v01':'moja-silownia-v01',url=origin+'/'+prefix+'index.html';
    const waitApp=page=>page.waitForFunction(()=>window.MojaSilowniaModules?.stateStorage&&typeof state!=='undefined');
-   const waitWriter=page=>page.waitForFunction(()=>storageWriter.ready());
-   a.on('dialog',d=>d.dismiss());b.on('dialog',d=>d.dismiss());
+   const waitWriter=async page=>{await page.waitForFunction(()=>storageWriter.status()!=='pending');const status=await page.evaluate(()=>storageWriter.status());assert.equal(status,'ready','Storage writer startup status');};
+   for(const page of [a,b]){page.on('dialog',d=>d.dismiss());page.on('pageerror',e=>console.log('Page error:',e.message));page.on('console',m=>{if(m.type()==='error'&&/Storage|ReferenceError|TypeError/.test(m.text()))console.log('Page console:',m.text());});}
    try{
     await a.goto(url);await waitApp(a);if(candidate)await waitWriter(a);
     await a.evaluate(()=>{state.sessions=[];if(!save())throw Error('Initial save failed');});
@@ -74,6 +74,15 @@ const origin='http://127.0.0.1:8765';
     assert.equal(metrics.reference,100);assert.equal(metrics.excluded,1);assert.equal(metrics.dashboard,candidate?100:330);
     if(candidate){assert.match(metrics.chartVolume,/^100\s+kg$/);assert.match(metrics.chartReps,/^10\s+powt\.$/);}
     console.log(candidate?'AR-03 PASS: dashboard tonnage and chart match validated included rows':'AR-03 REPRODUCED: dashboard includes excluded session and invalid/non-repetition rows',prefix||'production',JSON.stringify(metrics));
+    if(!prefix){
+     const result=await active.evaluate(()=>{
+      const profiles=MojaExerciseKnowledgeData.profiles;
+      const source=profiles.find(p=>p.exerciseId==='seed-0'),swap=profiles.find(p=>p.exerciseId==='seed-1');
+      return {included:swapSuggestions('seed-0').some(v=>v.e.id==='seed-1'),original:source.movementPattern,replacement:swap.movementPattern};
+     });
+     assert.equal(result.included,true);assert.notEqual(result.original,result.replacement);
+     console.log('AR-04 CHARACTERIZED: swap list includes different movement pattern',JSON.stringify(result));
+    }
    }finally{await context.close();}
   }
   if(mode==='candidate'){

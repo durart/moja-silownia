@@ -31,7 +31,8 @@ test('unsupported locks and stale startup fail closed',()=>{
  const stale=createWriter({locks,storage,key:'k',expectedRaw:'older'});stale.start(()=>assert.fail('unexpected ready'));assert.equal(stale.status(),'stale');
 });
 test('validated repetition totals preserve warmups and exclude malformed, timed and cardio rows',()=>{
- const observation=require('../preview/modules/set-observation.js'),r={exerciseId:'seed-1',weight:10,reps:10};
- assert.deepEqual(observation.repetitionTotals([r,{...r,setType:'R',weight:5},{...r,weight:-1},{...r,measurementType:'duration'},{...r,measurementType:'cardio'},{}]),{tonnage:150,reps:20});
- assert.equal(require('../preview/progress-core-v2.js').volume([r,{...r,measurementType:'duration'}]),100);
+ const progress=require('../preview/progress-core-v2.js'),r={exerciseId:'seed-1',weight:10,reps:10};
+ const rows=[r,{...r,setType:'R',weight:5},{...r,weight:-1},{...r,measurementType:'duration'},{...r,measurementType:'cardio'},{}];
+ assert.equal(progress.volume(rows),150);
+ assert.equal(rows.filter(progress.validSet).reduce((n,row)=>n+Number(row.reps),0),20);
 });

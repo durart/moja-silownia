@@ -6,33 +6,22 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.1-alpha.1",
-      "cache": "moja-silownia-preview-shell-v88-4.6.1-alpha.1",
+      "version": "4.6.1-alpha.2",
+      "cache": "moja-silownia-preview-shell-v89-4.6.1-alpha.2",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "modules/set-observation.js": {
-      "production": "55b6c0767541085fe122cf823805dbe1ae6daadb",
-      "preview": "5c42e62dd9d2554856a760af7453e0bf7cfd8bc4"
-    },
-    "progress-core-v2.js": {
-      "production": "f1872a1d477d9517cc8cc1894a41f20f5a51a3bb",
-      "preview": "91296ee90a66c25015fb060d786f964d31679909"
-    }
-  },
+  "differences": {},
   "integrity": {
     "productionRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
-    "previewRef": "0123a671f0cafde0c32c4dba5a199f61789f43b8",
+    "previewRef": "daa6667d3a8ecad6001cfbb7f97d6071b1242770",
     "stagingBaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
     "previousReleaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
     "stagingAllowedPaths": [
       ".github/workflows/architecture-integrity-461.yml",
       "docs/personal-training-coach/4.6.1/architecture-integrity.md",
       "preview/index.html",
-      "preview/modules/set-observation.js",
       "preview/modules/storage-writer.js",
-      "preview/progress-core-v2.js",
       "preview/sw.js",
       "tests/architecture-integrity-browser.cjs",
       "tests/architecture-integrity.test.cjs",
@@ -89,7 +78,7 @@
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
       "assistant/trainer-preparation.js": 318,
-      "progress-core-v2.js": 315,
+      "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 2,
       "assistant/intelligent-progression.js": 2,
