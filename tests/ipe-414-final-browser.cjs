@@ -29,7 +29,7 @@ const surface=require('./release-surfaces.cjs').surfaces[process.env.IPE_SURFACE
     assert.equal(await card.locator('#r_0_2_r').inputValue(),'12');
     console.log('ACCEPTANCE 2 PASS pyramid 40/45/50 -> 40/45/52.5 kg, width '+width);
     assert.match(await card.locator('.advisor-progression p').textContent(),/52.5 kg/);
-    if(process.env.IPE_SURFACE!=='production'){const summary=card.locator('.ipe-direct-summary');assert.ok(await summary.isVisible());assert.match(await summary.innerText(),/Zwiększ ciężar.*50 kg × 15.*52,5 kg × 12/);}
+    if(process.env.IPE_SURFACE!=='production'||surface.version==='4.6.0'){const summary=card.locator('.ipe-direct-summary');assert.ok(await summary.isVisible());assert.match(await summary.innerText(),/Zwiększ ciężar.*50 kg × 15.*52,5 kg × 12/);}
     const third=card.locator('.ipe-set-goal[data-set-index="2"]');
     assert.match(await third.locator('.ipe-previous').textContent(),/50 kg × 15 · RIR 3/);
     assert.match(await third.locator('.ipe-today').textContent(),/52,5 kg × 12 · cel RIR 2/);
@@ -50,7 +50,7 @@ const surface=require('./release-surfaces.cjs').surfaces[process.env.IPE_SURFACE
     assert.doesNotMatch(await card.locator('.advisor-progression p').textContent(),/52.5 kg/);
     assert.equal(await card.locator('.ipe-set-goal[data-set-index="0"]').count(),0);
     assert.doesNotMatch(await card.locator('.ipe-details').textContent(),/52,5 kg/);
-    if(process.env.IPE_SURFACE!=='production')assert.doesNotMatch(await card.locator('.ipe-direct-summary').innerText(),/52,5 kg/);
+    if(process.env.IPE_SURFACE!=='production'||surface.version==='4.6.0')assert.doesNotMatch(await card.locator('.ipe-direct-summary').innerText(),/52,5 kg/);
     await page.evaluate(()=>{state.activeExerciseNotes['ipe-dom-bench']={flag:'pain'};MojaTrainerWorkoutUI.caution('ipe-dom-bench',document.querySelector('[data-workout-slot="0"]'));});
     assert.equal(await card.locator('#r_0_0_w').inputValue(),'42.5');
     assert.equal(await card.locator('#r_0_2_w').inputValue(),'');
@@ -130,7 +130,7 @@ const surface=require('./release-surfaces.cjs').surfaces[process.env.IPE_SURFACE
     assert.equal(timed,6);
     assert.equal(await page.evaluate(()=>localStorage.getItem(window.__ipeProduction?'moja-silownia-preview-v01':'moja-silownia-v01')),'ipe-dom-production-sentinel');
     console.log('ACCEPTANCE 6 PASS timed draft: legacy unknown and 47 seconds, six mode/restore cases, offline, width '+width);
-    if(process.env.IPE_SURFACE!=='production'){
+    if(process.env.IPE_SURFACE!=='production'||surface.version==='4.6.0'){
       await page.evaluate(()=>{state.activePlan=null;state.startedAt=null;state.manualStarted=false;state.active=[];MojaTrainerDrafts.clear(state);state.sessions=[{date:new Date(Date.now()-86400000).toISOString(),sets:[40,45,50].map((weight,i)=>({exerciseId:'ipe-dom-bench',manualSetIndex:i,setType:'W',weight,reps:[15,14,15][i],rir:[2,2,3][i]}))}];state.activeExerciseNotes={};state.trainerSettings={};tab('dashboard');startManualWorkout();confirmWorkoutStart();document.getElementById('exercise').value='ipe-dom-bench';addManualExercise();});
       const manual=page.locator('#today .exercise-card[data-exercise-id="ipe-dom-bench"]');assert.equal(await manual.locator('#m_ipe-dom-bench_2_w').inputValue(),'52.5');const summary=manual.locator('.ipe-direct-summary');assert.ok(await summary.isVisible());assert.match(await summary.innerText(),/Zwiększ ciężar.*50 kg × 15.*52,5 kg × 15/);await manual.locator('#m_ipe-dom-bench_0_w').fill('42.5');assert.equal(await manual.locator('#m_ipe-dom-bench_2_w').inputValue(),'50');assert.doesNotMatch(await summary.innerText(),/52,5 kg/);console.log('UIP manual actual start/add, visible exact guidance and edit offline PASS '+width);
     }

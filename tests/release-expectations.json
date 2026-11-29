@@ -1,54 +1,36 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.5.0",
-      "cache": "moja-silownia-shell-v82-4.5.0",
+      "version": "4.6.0",
+      "cache": "moja-silownia-shell-v87-4.6.0",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.0-alpha.4",
-      "cache": "moja-silownia-preview-shell-v86-4.6.0-alpha.4",
+      "version": "4.6.0",
+      "cache": "moja-silownia-preview-shell-v87-4.6.0",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "275ecf9b22ebebe041faeeee02be3395540d6281",
-    "previewRef": "2cee79408a9907953cee862f3603fff659180276",
-    "stagingBaseRef": "275ecf9b22ebebe041faeeee02be3395540d6281",
-    "previousReleaseRef": "275ecf9b22ebebe041faeeee02be3395540d6281",
-    "stagingAllowedPaths": [
-      "preview/index.html",
-      "preview/sw.js",
-      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "preview/modules/coach-core.js",
-      "preview/modules/coach-ui.js",
-      "preview/assistant/trainer-preparation.js",
-      "preview/assistant/assistant-progression-ui.js",
-      "tests/release-expectations.json",
-      "tests/personal-coach-460.test.cjs",
-      "tests/personal-coach-browser-460.cjs",
-      "tests/intelligent-progression-integration-414.test.cjs",
-      "tests/ipe-414-final-browser.cjs",
-      "tests/intelligent-progression-release-414.test.cjs",
-      "tests/preview-upgrade-browser.cjs",
-      "scripts/verify-personal-coach-460.cjs",
-      ".github/workflows/personal-coach-460.yml",
-      "docs/personal-training-coach/4.6.0/alpha4.md"
-    ]
+    "productionRef": "b8bcd8e4fcc0d77242c987ed4dcbd505376d0592",
+    "previewRef": "b8bcd8e4fcc0d77242c987ed4dcbd505376d0592",
+    "stagingBaseRef": "1da37b6717b218b2e2f80e7410f5fa1865866247",
+    "previousReleaseRef": "1da37b6717b218b2e2f80e7410f5fa1865866247",
+    "stagingAllowedPaths": []
   },
   "previousPreview": {
-    "version": "4.6.0-alpha.3",
-    "cache": "moja-silownia-preview-shell-v85-4.6.0-alpha.3"
+    "version": "4.6.0-alpha.4",
+    "cache": "moja-silownia-preview-shell-v86-4.6.0-alpha.4"
   },
   "assetVersions": {
     "production": {
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
-      "assistant/assistant-progression-ui.js": 316,
+      "assistant/assistant-progression-ui.js": 317,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 317,
+      "assistant/trainer-preparation.js": 318,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 2,
@@ -63,15 +45,20 @@
       "styles/exercise-knowledge.css": 1,
       "ui-enhancements.js": 164,
       "modules/muscle-stimulus-groups.js": 1,
-      "modules/muscle-stimulus-core.js": 1,
+      "modules/muscle-stimulus-core.js": 2,
       "modules/muscle-stimulus-ui.js": 1,
       "styles/muscle-stimulus.css": 1,
-      "modules/adaptive-volume-core.js": 1,
-      "modules/adaptive-volume-ui.js": 1,
+      "modules/adaptive-volume-core.js": 2,
+      "modules/adaptive-volume-ui.js": 2,
       "styles/adaptive-volume.css": 1,
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
-      "styles/plan-optimizer.css": 1
+      "styles/plan-optimizer.css": 1,
+      "modules/coach-core.js": 4,
+      "modules/coach-ui.js": 4,
+      "styles/coach.css": 2,
+      "modules/analysis-sessions.js": 1,
+      "modules/coach-context-safety.js": 1
     },
     "preview": {
       "muscle-fatigue-core.js": 8,

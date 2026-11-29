@@ -21,30 +21,4 @@ jobs:
         run: node --test tests/production-progression-v2.test.cjs tests/progression-v2.test.cjs tests/session-mode.test.cjs tests/progression-v2-staging.test.cjs tests/progression-v184.test.cjs tests/advisor-stage3.test.cjs tests/*.test.mjs
       - name: Verify deployed staging and production assets
         if: github.event_name == 'push'
-        run: |
-          set -euo pipefail
-          BASE='https://durart.github.io/moja-silownia/'
-          for prefix in '' 'preview/'; do
-            # Compare with this commit, not historical release numbers.
-            assets=(index.html sw.js muscle-fatigue-core.js muscle-anatomy-art.js profile-core.js profile-ui.js profile.css assistant/session-mode.js assistant/assistant-core.js assistant/assistant-progression.js assistant/equipment-settings-ui.js assistant/assistant-progression-ui.js ui-enhancements.js modules/exercise-knowledge-data.js modules/exercise-knowledge-core.js modules/exercise-knowledge-ui.js styles/exercise-knowledge.css)
-            for candidate in modules/muscle-stimulus-groups.js modules/muscle-stimulus-core.js modules/muscle-stimulus-ui.js styles/muscle-stimulus.css modules/adaptive-volume-core.js modules/adaptive-volume-ui.js styles/adaptive-volume.css modules/plan-optimizer-core.js modules/plan-optimizer-ui.js styles/plan-optimizer.css modules/coach-core.js modules/coach-ui.js styles/coach.css modules/analysis-sessions.js modules/coach-context-safety.js; do
-              if [ -f "$prefix$candidate" ]; then assets+=("$candidate"); fi
-            done
-            for asset in "${assets[@]}"; do
-              expected="$prefix$asset"
-              actual="$(mktemp)"
-              matched=false
-              for attempt in $(seq 1 24); do
-                if curl -fsSL --max-time 25 "$BASE$expected?verify=${GITHUB_SHA}" -o "$actual" && cmp -s "$expected" "$actual"; then
-                  matched=true
-                  break
-                fi
-                sleep 6
-              done
-              if [ "$matched" != true ]; then
-                echo "Deployed asset does not match commit: $expected"
-                exit 1
-              fi
-              rm -f "$actual"
-            done
-          done
+        run: bash scripts/verify-public-training-assets.sh "$GITHUB_SHA"

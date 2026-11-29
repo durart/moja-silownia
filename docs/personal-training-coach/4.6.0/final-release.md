@@ -1,0 +1,7 @@
+# 4.6.0 — Personal Coach Engine / Unified Intelligent Progression final release
+
+2026-11-29. Standard 1.5. User confirmed all six staging tests. Accepted staging 1da37b6717b218b2e2f80e7410f5fa1865866247; runtime candidate b8bcd8e4fcc0d77242c987ed4dcbd505376d0592. Ten promoted modules match accepted staging byte-for-byte; only shell identity, version, distinct cache generation and instructions change. Experimental staging files (including Garmin) are not promoted. IPE remains sole load/repetition authority; no new dependencies or data migration. No deployment until exact final SHA approval.
+
+Read-only public baseline comparison against the already deployed commit covers all assistant JS/CSS and PCE, IMS, ATV, IPO resources. After separate production approval, main workflow repeats the same comparison against the deployed merge SHA. Full regression, both-surface browser and unit tests, exact runtime and archive guard, previous production and staging upgrade/rollback, failed precache, real document import and dependency audit are mandatory. Synthetic fixtures only.
+
+Rollback: restore verified 4.5.0 production runtime and accepted alpha.4 preview as needed using fresh, distinct cache generations; preserve keys, history, active drafts and backups; verify offline, isolation and public assets. No automatic rollback or production publication without explicit authorization. No independent clinical validation or penetration test. Manual inferred rep targets and historical evidence limitations remain as in accepted staging.

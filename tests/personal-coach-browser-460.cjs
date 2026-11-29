@@ -1,12 +1,14 @@
 'use strict';
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
+const production=process.env.PCE_SURFACE==='production';
 (async()=>{const browser=await chromium.launch();try{
  for(const width of [360,412]){const context=await browser.newContext({viewport:{width,height:800}});try{
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
- await page.goto('http://127.0.0.1:8765/preview/');await page.waitForFunction(()=>window.MojaCoachUI&&window.MojaSilowniaModules);
- await page.evaluate(()=>{state.plans=[{id:'p',name:'<img src=x onerror=alert(1)> A',exerciseIds:['seed-0'],targets:[{sets:3,reps:'8-12',rir:2}]},{id:'q',name:'B',exerciseIds:['seed-0'],targets:[{sets:2,reps:'8-12',rir:2}]}];localStorage.setItem('moja-silownia-v01','coach-sentinel');if(!save())throw Error('save');tab('dashboard');});
+ await context.addInitScript(production=>{window.__pceProduction=production;},production);
+ await page.goto('http://127.0.0.1:8765/'+(production?'':'preview/'));await page.waitForFunction(()=>window.MojaCoachUI&&window.MojaSilowniaModules);
+ await page.evaluate(()=>{state.plans=[{id:'p',name:'<img src=x onerror=alert(1)> A',exerciseIds:['seed-0'],targets:[{sets:3,reps:'8-12',rir:2}]},{id:'q',name:'B',exerciseIds:['seed-0'],targets:[{sets:2,reps:'8-12',rir:2}]}];localStorage.setItem(window.__pceProduction?'moja-silownia-preview-v01':'moja-silownia-v01','coach-sentinel');if(!save())throw Error('save');tab('dashboard');});
  const p=page.locator('#coachReport'),run=p.locator('#coach-analyze');await run.waitFor();await page.waitForFunction(()=>!document.getElementById('coach-analyze').disabled);
- const snapshot=()=>page.evaluate(()=>({state:JSON.stringify(state),raw:localStorage.getItem('moja-silownia-preview-v01'),other:localStorage.getItem('moja-silownia-v01')}));
+ const snapshot=()=>page.evaluate(()=>({state:JSON.stringify(state),raw:localStorage.getItem(window.__pceProduction?'moja-silownia-v01':'moja-silownia-preview-v01'),other:localStorage.getItem(window.__pceProduction?'moja-silownia-preview-v01':'moja-silownia-v01')}));
  const before=await snapshot();
  await p.locator('#coach-ready').selectOption('pain');await p.locator('#coach-plan').selectOption('0');await run.click();
  assert.match(await p.locator('#coach-output').innerText(),/Przerwij bolesne/);
@@ -23,11 +25,11 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  assert.match(await p.locator('.coach-warnings').innerText(),/Problem z techniką/);assert.equal(await p.locator('.coach-exercise').count(),0);assert.match(await p.locator('#coach-output').innerText(),/Mój Trener ich nie zatwierdza ani nie blokuje/);const warning=p.locator('.coach-warning input');await warning.check();assert.equal(await warning.isChecked(),true);assert.match(await p.locator('.coach-warnings').innerText(),/nie zmienia decyzji Asystenta Progresji/);assert.deepEqual(await snapshot(),warningBefore);
  await p.locator('#coach-ready').selectOption('pain');await run.click();assert.equal(await p.locator('.coach-warning input').count(),0);assert.match(await p.locator('#coach-output').innerText(),/Przerwij bolesne/);assert.deepEqual(await snapshot(),warningBefore);
  await p.locator('#coach-ready').selectOption('clear');await run.click();assert.equal(await warning.isChecked(),false);assert.equal(await p.locator('.coach-warnings img, .coach-exercises script').count(),0);
- console.log('PCE3 contextual warning, date, confirmation, reset, pain priority, no writes PASS '+width);
+ console.log('PCE3 contextual warning, date, confirmation, reset, pain priority, no writes PASS '+(production?'production':'preview')+' '+width);
  await page.evaluate(()=>{state.plans.reverse();});await run.click();assert.match(await p.locator('[role=status]').innerText(),/Plany zmieniły/);
  await page.evaluate(()=>{state.plans.reverse();tab('dashboard');});
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});if(!await page.evaluate(()=>!!navigator.serviceWorker.controller))await page.reload();
- await page.waitForFunction(()=>navigator.serviceWorker.controller&&window.MojaCoachUI);await context.setOffline(true);await page.reload();await page.waitForFunction(()=>window.MojaCoachUI&&window.MojaSilowniaModules);await page.evaluate(()=>tab('dashboard'));await page.waitForFunction(()=>!document.getElementById('coach-analyze').disabled);await run.click();assert.ok(await p.locator('#coach-output li').count()>0);assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'coach-sentinel');assert.deepEqual(errors,[]);
- console.log('PCE browser pain, rotation, XSS, stale plans, no mutation, keyboard, offline and isolation PASS '+width);
+ await page.waitForFunction(()=>navigator.serviceWorker.controller&&window.MojaCoachUI);await context.setOffline(true);await page.reload();await page.waitForFunction(()=>window.MojaCoachUI&&window.MojaSilowniaModules);await page.evaluate(()=>tab('dashboard'));await page.waitForFunction(()=>!document.getElementById('coach-analyze').disabled);await run.click();assert.ok(await p.locator('#coach-output li').count()>0);assert.equal(await page.evaluate(()=>localStorage.getItem(window.__pceProduction?'moja-silownia-preview-v01':'moja-silownia-v01')),'coach-sentinel');assert.deepEqual(errors,[]);
+ console.log('PCE browser pain, rotation, XSS, stale plans, no mutation, keyboard, offline and isolation PASS '+(production?'production':'preview')+' '+width);
  }finally{await context.close();}}
  }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

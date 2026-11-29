@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.1 | Aplikacja: 4.5.0 | Aktualizacja: 29.11.2026
+Wersja dokumentacji: 2.2 | Aplikacja: 4.6.0 | Aktualizacja: 29.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -157,3 +157,15 @@ W katalogu ćwiczeń lub atlasie mięśni otwórz opis techniki i rozwiń sekcj�
 
 ## Optymalizacja planu (IPO — 4.5.0)
 Na ekranie Start rozwiń Optymalizację planu. Wybierz 7 lub 14 dni, cel i opcjonalny priorytet, przypisz zapisany plan do każdego dnia i wybierz Analizuj. Projekcja pokazuje 15 grup, średnią tygodniową nominalnych i jawnie roboczych serii, osobno pracę czasową oraz zapisane dane IMS z 7 i 28 dni. Brakujące cele oznaczają częściową projekcję, nie brak pracy. ATV wymaga osobnego wyboru gotowości i priorytetu. Nie łącz rekomendacji ani nie zmieniaj automatycznie planu. Harmonogram i gotowość nie są zapisywane; zmiana planów unieważnia wybór. Jeden plan na dzień; programy kalisteniczne nie są automatycznie uwzględniane.
+
+## Mój Trener
+Na ekranie Start wybierz zakres, gotowość, opcjonalny priorytet i plan. Dla tygodnia możesz wybrać dwa plany i rotację na 14 dni. Analiza lokalna przedstawia maksymalnie trzy zalecenia. Nie modyfikuje planów. Garmin LIVE i AI nie są dostępne w tym wydaniu.
+
+## Sesje testowe i zalecenia
+W Historii użyj przycisku Oznacz jako testową tylko dla rzeczywistych sesji testowych; Przywróć do analiz odwraca operację. Nie usuwa serii. Mój Trener, IMS i ATV oraz porównanie historii IPO pomijają oznaczone sesje w oszacowaniach. IPE, pozostałe raporty i zapisy bezpieczeństwa zachowują pełną historię. Po analizie czytaj Co zrobić teraz?; ograniczenia są w szczegółach.
+
+## Wcześniejsze zgłoszenia
+Mój Trener pokazuje ćwiczenie, datę i rodzaj problemu. Jeśli problem rzeczywiście ustąpił, możesz potwierdzić to w bieżącej analizie; potwierdzenie nie zmienia historii, nie jest zapisywane i nie zmienia decyzji Asystenta Progresji. Przy bólu, niedostatecznej regeneracji lub niejednoznacznym zgłoszeniu obowiązują ograniczenia. Nie wykonuj bolesnych ruchów.
+
+## Jedna progresja podczas treningu
+Rozpocznij trening z planu albo dowolny i dodaj ćwiczenie. Asystent Progresji przygotowuje edytowalne cele i pokazuje poprzednie porównywalne wyniki oraz decyzję dla serii. Mój Trener nie ocenia ponownie ciężaru i powtórzeń. Nie musisz uruchamiać raportu. Przy treningu dowolnym bez jawnego celu IPE używa zakresu powtórzeń rzeczywiście wykonanego na danym ciężarze w ostatnim dokładnie porównywalnym treningu dowolnym i dotychczasowego domyślnego RIR 2; brak takiej historii oznacza brak podstaw do automatycznej progresji. Wcześniejsze ostrzeżenia w Mój Trener mają charakter informacyjny i nie zmieniają zabezpieczeń IPE. Ustawienie wyświetlania uzasadnień pozostaje respektowane.

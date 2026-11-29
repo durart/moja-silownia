@@ -84,10 +84,12 @@ const server=http.createServer((req,res)=>{
   await page.locator('#atv-group').selectOption('calves');await page.locator('#atv-readiness').selectOption('clear');await page.locator('#atv-analyze').click();
   assert.equal(await page.locator('.atv-output').getAttribute('data-atv-reason'),'no_direct_exposure');assert.deepEqual(await snapshot(),before);
  }
+ if(require('./release-expectations.json').assetVersions.production['modules/coach-core.js']){await page.evaluate(()=>tab('dashboard'));await page.locator('#coach-analyze').click();assert.ok(await page.locator('#coach-output li').count()>0);assert.deepEqual(await snapshot(),before);}
  console.log('Production '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
   state.sessions.push({id:'candidate-model4',date:new Date().toISOString(),sets:[{exerciseId:'seed-0',weight:70,reps:10,rir:0,setType:'W'}],fatigueModel:4,fatigueImpulse:{'Klatka piersiowa':15}});
+  if(window.MojaAnalysisSessions)state.sessions.at(-1).analysisExcluded=true;
   if(!save())throw Error('Candidate save failed');
   return JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}));
  });
@@ -107,6 +109,7 @@ const server=http.createServer((req,res)=>{
  if(previous.version==='4.2.0'&&require('./release-expectations.json').assetVersions.production['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
  if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.production['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
  if(previous.version==='4.4.0'&&require('./release-expectations.json').assetVersions.production['modules/plan-optimizer-core.js']){assert.equal(await page.locator('#ipoReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaPlanOptimizer),'undefined');}
+ if(previous.version==='4.5.0'&&require('./release-expectations.json').assetVersions.production['modules/coach-core.js']){assert.equal(await page.locator('#coachReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaCoach),'undefined');}
  console.log('Production rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
