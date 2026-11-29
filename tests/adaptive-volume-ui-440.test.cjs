@@ -6,7 +6,7 @@ test('ATV candidate registration, versioned cache and environment separation',()
  for(const [surface,config] of Object.entries(release.surfaces)){
  const prefix=surface==='preview'?'preview/':'',h=read(prefix+'index.html'),sw=read(prefix+'sw.js');
  assert.equal((h.match(/id="atvReport"/g)||[]).length,1);assert.ok(h.indexOf('id="atvReport"')>h.indexOf('id="imsReport"'));
- for(const f of ["modules/adaptive-volume-core.js","modules/adaptive-volume-ui.js","styles/adaptive-volume.css"]){assert.ok(h.includes(f+'?v=1'));assert.ok(sw.includes(f+'?v=1'));}
+ for(const f of ["modules/adaptive-volume-core.js","modules/adaptive-volume-ui.js","styles/adaptive-volume.css"]){const asset=release.assetUrl(surface,f,1);assert.ok(h.includes(asset));assert.ok(sw.includes(asset));}
  assert.match(sw,release.cachePattern(surface));assert.ok(h.includes("const key='"+config.storageKey+"'"));
  }
 });

@@ -1,6 +1,6 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.1 | Aplikacja: 4.6.0-alpha.1 | Aktualizacja: 29.11.2026
+Wersja dokumentacji: 2.1 | Aplikacja: 4.6.0-alpha.2 | Aktualizacja: 29.11.2026
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
@@ -160,3 +160,6 @@ Na ekranie Start rozwiń Optymalizację planu. Wybierz 7 lub 14 dni, cel i opcjo
 
 ## Mój Trener
 Na ekranie Start wybierz zakres, gotowość, opcjonalny priorytet i plan. Dla tygodnia możesz wybrać dwa plany i rotację na 14 dni. Analiza lokalna przedstawia maksymalnie trzy zalecenia. Nie modyfikuje planów. Garmin LIVE i AI nie są dostępne w tym wydaniu.
+
+## Sesje testowe i zalecenia
+W Historii użyj przycisku Oznacz jako testową tylko dla rzeczywistych sesji testowych; Przywróć do analiz odwraca operację. Nie usuwa serii. Mój Trener, IMS i ATV oraz porównanie historii IPO pomijają oznaczone sesje w oszacowaniach. IPE, pozostałe raporty i zapisy bezpieczeństwa zachowują pełną historię. Po analizie czytaj Co zrobić teraz?; ograniczenia są w szczegółach.
