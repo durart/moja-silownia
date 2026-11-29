@@ -6,22 +6,33 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.0",
-      "cache": "moja-silownia-preview-shell-v87-4.6.0",
+      "version": "4.6.1-alpha.3",
+      "cache": "moja-silownia-preview-shell-v90-4.6.1-alpha.3",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "b8bcd8e4fcc0d77242c987ed4dcbd505376d0592",
-    "previewRef": "b8bcd8e4fcc0d77242c987ed4dcbd505376d0592",
-    "stagingBaseRef": "1da37b6717b218b2e2f80e7410f5fa1865866247",
-    "previousReleaseRef": "1da37b6717b218b2e2f80e7410f5fa1865866247",
-    "stagingAllowedPaths": []
+    "productionRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
+    "previewRef": "429ba93593ed158001ca8bdc180a152a07526bc1",
+    "stagingBaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
+    "previousReleaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
+    "stagingAllowedPaths": [
+      ".github/workflows/architecture-integrity-461.yml",
+      "docs/personal-training-coach/4.6.1/architecture-integrity.md",
+      "preview/index.html",
+      "preview/modules/storage-writer.js",
+      "preview/sw.js",
+      "tests/architecture-integrity-browser.cjs",
+      "tests/architecture-integrity.test.cjs",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/release-expectations.json",
+      "tests/storage-recovery-guard.test.mjs"
+    ]
   },
   "previousPreview": {
-    "version": "4.6.0-alpha.4",
-    "cache": "moja-silownia-preview-shell-v86-4.6.0-alpha.4"
+    "version": "4.6.0",
+    "cache": "moja-silownia-preview-shell-v87-4.6.0"
   },
   "assetVersions": {
     "production": {

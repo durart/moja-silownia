@@ -11,9 +11,12 @@ for(const prefix of ['', 'preview/']){
   const values=new Map([['main',primary],['main-previous-valid',backup]].filter(([,v])=>v!==null));
   let reads=0;
   const localStorage={getItem(k){if(fail&&reads++===0)throw Error('read failure');return values.get(k)??null;},setItem(k,v){values.set(k,v);}};
-  const ctx=vm.createContext({localStorage,key:'main',backupKey:'main-previous-valid',corruptKey:'main-unreadable',seeds:[],readState(raw){try{return JSON.parse(raw)}catch{return null}},validState(v){return !!v},window:{addEventListener(){}},console:{error(){},warn(){}},alert(){}});
+  const ctx=vm.createContext({localStorage,key:'main',backupKey:'main-previous-valid',corruptKey:'main-unreadable',seeds:[],readState(raw){try{return JSON.parse(raw)}catch{return null}},validState(v){return !!v},window:{addEventListener(){}},navigator:{locks:{request(name,options,callback){return Promise.resolve(callback({name}));}}},console:{error(){},warn(){}},alert(){}});
   vm.runInContext(readFileSync(new URL('../'+prefix+'modules/storage-recovery.js',import.meta.url),'utf8'),ctx);
+  const hasWriter=html.includes('const storageWriter=');
+  if(hasWriter)vm.runInContext(readFileSync(new URL('../'+prefix+'modules/storage-writer.js',import.meta.url),'utf8'),ctx);
   vm.runInContext(init+'\nlet storageWarningShown=false;\n'+save,ctx);
+  if(hasWriter)vm.runInContext('if(!storageRecoveryBlocked)storageWriter.start(()=>{});',ctx);
   return {values,result:vm.runInContext('save()',ctx)};
  }
  test(prefix+' transient read failure cannot overwrite existing data',()=>{const r=run(valid,null,true);assert.equal(r.result,false);assert.equal(r.values.get('main'),valid);});
