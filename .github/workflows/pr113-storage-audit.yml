@@ -1,0 +1,31 @@
+name: PR 113 independent storage security audit
+on:
+  push:
+    branches: [audit/4.6.1-pr113]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prove exact audited runtime
+        run: |
+          git diff --exit-code eea3381dd11de676a30a9405a78c4c71e153852e HEAD -- . ':!tests/pr113-storage-audit.cjs' ':!.github/workflows/pr113-storage-audit.yml'
+          node scripts/verify-staging-release.cjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Run independent browser characterization using synthetic data
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/audit-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/pr113-storage-audit.cjs
