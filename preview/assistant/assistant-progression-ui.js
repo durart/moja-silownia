@@ -15,8 +15,8 @@ function currentSession(exerciseId){
 }
 function guidance(result){
  switch(result.action){
-  case 'consider_increase':return {label:'Możliwa progresja ciężaru',tone:'progress'};
-  case 'increase_reps':return {label:'Możliwa progresja powtórzeń',tone:'progress'};
+  case 'consider_increase':return {label:'Zwiększ ciężar, jeśli warunki pozwalają',tone:'progress'};
+  case 'increase_reps':return {label:'Zwiększ liczbę powtórzeń',tone:'progress'};
   case 'consider_decrease':return {label:'Rozważ mniejszy ciężar',tone:'caution'};
   case 'maintain':return {label:'Utrzymaj obecny ciężar',tone:'steady'};
   case 'review':return {label:'Sprawdź wykonanie serii',tone:'caution'};
@@ -50,7 +50,16 @@ function rowSignature(input){
  return JSON.stringify([...(input.closest('.hevy-set')?.querySelectorAll('input,select')||[])].map(field=>[field.id,field.value]));
 }
 function renderIpeDetails(box,view){
+ box.querySelector('.ipe-direct-summary')?.remove();
  if(!view)return;
+ const summary=document.createElement('div');summary.className='ipe-direct-summary advisor-progression-weight';
+ for(const item of view.items){
+  const line=document.createElement('div');
+  const action={increase_weight:'Zwiększ ciężar',increase_reps:'Zwiększ powtórzenia',hold:'Utrzymaj',review:'Sprawdź'}[item.action];
+  line.textContent=item.heading+' — '+action+'. '+item.previous+(item.today?' → '+item.today:'');summary.append(line);
+ }
+ if(!view.items.length)summary.textContent=view.notice;
+ box.querySelector('strong')?.insertAdjacentElement('afterend',summary);
  box.querySelector('.ipe-details')?.remove();
  const details=document.createElement('div');details.className='ipe-details';
  const notice=document.createElement('small');notice.className='ipe-notice';notice.textContent=view.notice;details.append(notice);
@@ -86,6 +95,14 @@ function makeCard(exerciseId,options={}){
   const detail=document.createElement('small');
   detail.textContent='Ścieżka: '+({FAST_TRACK_1_SESSION:'szybka',ACCELERATED_2_SESSIONS:'przyspieszona',E1RM_TREND_CONFIRMED:'trend e1RM',REPS_TREND_CONFIRMED:'trend powtórzeń',STANDARD_3_SESSIONS:'standardowa'}[result.path]||'standardowa')+' • sugerowany skok: +'+result.increment+' kg';
   box.append(detail);
+ }
+ if(!view&&prepared&&Array.isArray(prepared.rows)){
+  const summary=document.createElement('div');summary.className='advisor-progression-weight';
+  const actual=prepared.rows.flatMap((r,i)=>r?.setType==='W'&&!r.edited&&Number.isFinite(r.weight)&&Number.isInteger(r.reps)?['Seria '+(i+1)+': '+r.weight+' kg × '+r.reps]:[]);
+  summary.textContent=cautionToday||['review','context_review','readiness','recovery'].includes(prepared.reason)?'Sprawdź ograniczenie przed doborem parametrów.':actual.length?'Przygotowane serie: '+actual.join(' · '):'Brak wiarygodnych celów — ustal parametry ręcznie.';
+  if(!cautionToday&&prepared.reason==='progression'&&result.action==='consider_decrease'&&Number.isFinite(result.suggestedWeight))summary.textContent='Zmniejsz ciężar do '+result.suggestedWeight+' kg w proponowanych seriach. '+summary.textContent;
+  if(!cautionToday&&prepared.reason==='progression'&&result.action==='consider_increase'&&Number.isFinite(result.suggestedWeight))summary.textContent='Propozycja zwiększenia do '+result.suggestedWeight+' kg. '+summary.textContent;
+  box.append(summary);
  }
  const ongoing=currentSession(exerciseId).filter(x=>x.setType!=='R').length;
  if(ongoing){const info=document.createElement('small');info.textContent='W bieżącym treningu zapisano już '+ongoing+' serii tego ćwiczenia. Sugestia bazuje na ostatnim zakończonym treningu.';box.append(info);}
