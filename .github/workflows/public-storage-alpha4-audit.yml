@@ -1,0 +1,39 @@
+name: Alpha.4 public storage asset verification
+on:
+  push:
+    branches: [audit/public-storage-alpha4]
+permissions:
+  contents: read
+jobs:
+  public-storage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5f6fe7342aacd06b2cd403c0383842e13c4b954d
+          persist-credentials: false
+      - name: Compare published storage assets against the exact deployed commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=5f6fe7342aacd06b2cd403c0383842e13c4b954d
+          base=https://durart.github.io/moja-silownia/
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          for asset in preview/index.html preview/sw.js preview/modules/storage-writer.js preview/modules/storage-recovery.js preview/modules/state-storage.js preview/modules/bootstrap.js preview/backup/backup-core.mjs preview/backup/backup-local.mjs; do
+            git show "$ref:$asset" > "$tmp/expected"
+            curl --fail --silent --show-error --location --retry 3 --max-time 25 "$base$asset?verify=$ref" -o "$tmp/actual"
+            cmp "$tmp/expected" "$tmp/actual"
+            echo "PASS public storage asset: $asset"
+            case "$asset" in
+              *.js|*.mjs)
+                if [[ "$asset" != preview/sw.js ]]; then
+                  curl --fail --silent --show-error --location --retry 3 --max-time 25 "$base$asset?v=2" -o "$tmp/versioned"
+                  cmp "$tmp/expected" "$tmp/versioned"
+                  echo "PASS versioned storage asset: $asset?v=2"
+                fi
+                ;;
+            esac
+          done
+          echo "PASS 8 storage-related public files and 6 versioned URLs at $ref"
