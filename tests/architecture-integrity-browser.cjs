@@ -3,13 +3,13 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const mode=process.env.ADI_EXPECT;
-assert.ok(['baseline','candidate'].includes(mode),'Explicit expectation required');
+assert.ok(['baseline','candidate','final'].includes(mode),'Explicit expectation required');
 const origin='http://127.0.0.1:8765';
 (async()=>{
  const browser=await chromium.launch();
  try {
   for(const prefix of ['', 'preview/']){
-   const candidate=mode==='candidate'&&prefix==='preview/';
+   const candidate=mode==='final'||(mode==='candidate'&&prefix==='preview/');
    const context=await browser.newContext({serviceWorkers:'block'});
    const a=await context.newPage(),b=await context.newPage();
    const key=prefix?'moja-silownia-preview-v01':'moja-silownia-v01',url=origin+'/'+prefix+'index.html';
@@ -86,16 +86,16 @@ const origin='http://127.0.0.1:8765';
     }
    }finally{await context.close();}
   }
-  if(mode==='candidate'){
+  for(const prefix of mode==='final'?['','preview/']:mode==='candidate'?['preview/']:[]){
    const context=await browser.newContext({serviceWorkers:'block'});const page=await context.newPage();
-   const key='moja-silownia-preview-v01',raw=JSON.stringify({exercises:[],active:[],sessions:[]});
+   const key=prefix?'moja-silownia-preview-v01':'moja-silownia-v01',raw=JSON.stringify({exercises:[],active:[],sessions:[]});
    try{
     await page.addInitScript(({key,raw})=>{Object.defineProperty(navigator,'locks',{value:undefined});localStorage.setItem(key,raw);},{key,raw});
-    await page.goto(origin+'/preview/index.html');
+    await page.goto(origin+'/'+prefix+'index.html');
     await page.waitForFunction(()=>storageWriter.status()==='unsupported');
     assert.equal(await page.evaluate(()=>save()),false);assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),raw);
     assert.ok(await page.locator('#storageWriterPanel').isVisible());
-    console.log('AR-01 PASS: unsupported browser fails closed without primary write');
+    console.log('AR-01 PASS: unsupported browser fails closed without primary write',prefix||'production');
    }finally{await context.close();}
   }
  }finally{await browser.close();}

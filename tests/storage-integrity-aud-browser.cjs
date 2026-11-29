@@ -1,13 +1,13 @@
 'use strict';
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
-const origin='http://127.0.0.1:8765/';const key='moja-silownia-preview-v01';
+const origin='http://127.0.0.1:8765/';const prefix=process.env.AUD_SURFACE==='production'?'':'preview/';const key=prefix?'moja-silownia-preview-v01':'moja-silownia-v01';
 (async()=>{
  const browser=await chromium.launch();
  const context=await browser.newContext({serviceWorkers:'block'});const page=await context.newPage();const errors=[];
  page.on('dialog',d=>d.accept());page.on('pageerror',e=>errors.push(e.message));
  const wait=()=>page.waitForFunction(()=>storageWriter.ready()&&!!window.MojaSilowniaModules&&typeof MojaStorageRecovery.persistVerified==='function');
  try{
-  await page.goto(origin+'preview/');await wait();
+  await page.goto(origin+prefix);await wait();console.log('AUD surface:',prefix||'production');
   const outcome=await page.evaluate(key=>{
    const original=Storage.prototype.setItem,raw=localStorage.getItem(key),memory=JSON.stringify(state);
    const target=restOptions.find(n=>n!==Number(state.restDefaultSeconds));
