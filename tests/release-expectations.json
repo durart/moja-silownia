@@ -6,22 +6,36 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.5.0",
-      "cache": "moja-silownia-preview-shell-v82-4.5.0",
+      "version": "4.6.0-alpha.1",
+      "cache": "moja-silownia-preview-shell-v83-4.6.0-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "fb5a612396cc5a82a443cccd06fc29ed46bebc5e",
-    "previewRef": "fb5a612396cc5a82a443cccd06fc29ed46bebc5e",
-    "stagingBaseRef": "6ee385bac74eab4029874f445a89be34eb653b70",
-    "previousReleaseRef": "6ee385bac74eab4029874f445a89be34eb653b70",
-    "stagingAllowedPaths": []
+    "productionRef": "c8c3de97bffa04b550b06cf5b35a0ffcdd59780e",
+    "previewRef": "082a9a5c7f94722be0156259647823e8579407a5",
+    "stagingBaseRef": "c8c3de97bffa04b550b06cf5b35a0ffcdd59780e",
+    "previousReleaseRef": "c8c3de97bffa04b550b06cf5b35a0ffcdd59780e",
+    "stagingAllowedPaths": [
+      "preview/index.html",
+      "preview/sw.js",
+      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "preview/modules/coach-core.js",
+      "preview/modules/coach-ui.js",
+      "preview/styles/coach.css",
+      "tests/release-expectations.json",
+      "tests/personal-coach-460.test.cjs",
+      "tests/personal-coach-browser-460.cjs",
+      "tests/preview-upgrade-browser.cjs",
+      "scripts/verify-personal-coach-460.cjs",
+      ".github/workflows/personal-coach-460.yml",
+      "docs/personal-training-coach/4.6.0/design.md"
+    ]
   },
   "previousPreview": {
-    "version": "4.5.0-alpha.1",
-    "cache": "moja-silownia-preview-shell-v81-4.5.0-alpha.1"
+    "version": "4.5.0",
+    "cache": "moja-silownia-preview-shell-v82-4.5.0"
   },
   "assetVersions": {
     "production": {
@@ -84,7 +98,10 @@
       "styles/adaptive-volume.css": 1,
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
-      "styles/plan-optimizer.css": 1
+      "styles/plan-optimizer.css": 1,
+      "modules/coach-core.js": 1,
+      "modules/coach-ui.js": 1,
+      "styles/coach.css": 1
     }
   }
 }
