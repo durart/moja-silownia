@@ -6,15 +6,15 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.1-alpha.2",
-      "cache": "moja-silownia-preview-shell-v89-4.6.1-alpha.2",
+      "version": "4.6.1-alpha.3",
+      "cache": "moja-silownia-preview-shell-v90-4.6.1-alpha.3",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
     "productionRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
-    "previewRef": "daa6667d3a8ecad6001cfbb7f97d6071b1242770",
+    "previewRef": "429ba93593ed158001ca8bdc180a152a07526bc1",
     "stagingBaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
     "previousReleaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
     "stagingAllowedPaths": [

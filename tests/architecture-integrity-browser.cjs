@@ -15,7 +15,7 @@ const origin='http://127.0.0.1:8765';
    const key=prefix?'moja-silownia-preview-v01':'moja-silownia-v01',url=origin+'/'+prefix+'index.html';
    const waitApp=page=>page.waitForFunction(()=>window.MojaSilowniaModules?.stateStorage&&typeof state!=='undefined');
    const waitWriter=async page=>{await page.waitForFunction(()=>storageWriter.status()!=='pending');const status=await page.evaluate(()=>storageWriter.status());assert.equal(status,'ready','Storage writer startup status');};
-   for(const page of [a,b]){page.on('dialog',d=>d.dismiss());page.on('pageerror',e=>console.log('Page error:',e.message));page.on('console',m=>{if(m.type()==='error'&&/Storage|ReferenceError|TypeError/.test(m.text()))console.log('Page console:',m.text());});}
+   const pageErrors=[];for(const page of [a,b]){page.on('dialog',d=>d.dismiss());page.on('pageerror',e=>{pageErrors.push(e.message);console.log('Page error:',e.message);});page.on('console',m=>{if(m.type()==='error'&&/Storage|ReferenceError|TypeError/.test(m.text()))console.log('Page console:',m.text());});}
    try{
     await a.goto(url);await waitApp(a);if(candidate)await waitWriter(a);
     await a.evaluate(()=>{state.sessions=[];if(!save())throw Error('Initial save failed');});
@@ -74,6 +74,7 @@ const origin='http://127.0.0.1:8765';
     assert.equal(metrics.reference,100);assert.equal(metrics.excluded,1);assert.equal(metrics.dashboard,candidate?100:330);
     if(candidate){assert.match(metrics.chartVolume,/^100\s+kg$/);assert.match(metrics.chartReps,/^10\s+powt\.$/);}
     console.log(candidate?'AR-03 PASS: dashboard tonnage and chart match validated included rows':'AR-03 REPRODUCED: dashboard includes excluded session and invalid/non-repetition rows',prefix||'production',JSON.stringify(metrics));
+    if(candidate)assert.deepEqual(pageErrors,[],'No startup or runtime page errors');
     if(!prefix){
      const result=await active.evaluate(()=>{
       const profiles=MojaExerciseKnowledgeData.profiles;
