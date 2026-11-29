@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {treeEntries,surfaceTree,verifyRelease,changedPaths}=require('./verify-staging-release.cjs');
+const accepted='6ee385bac74eab4029874f445a89be34eb653b70',cwd=process.cwd();
+const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:32*1024*1024});
+const head=git('rev-parse','HEAD').trim();
+assert.equal(head,process.env.GITHUB_SHA||head);
+const before=treeEntries(cwd,accepted),after=treeEntries(cwd,head);
+const old=new Map(before.map(([p,m,h])=>[p,[m,h]])),current=new Map(after.map(([p,m,h])=>[p,[m,h]]));
+const promoted=["modules/plan-optimizer-core.js","modules/plan-optimizer-ui.js","styles/plan-optimizer.css"];
+const allowed=new Set([...promoted,'index.html','sw.js','INSTRUKCJA_UZYTKOWNIKA.md','preview/index.html','preview/sw.js','preview/INSTRUKCJA_UZYTKOWNIKA.md']);
+for(const [p] of surfaceTree(before,'production').concat(surfaceTree(after,'production'),surfaceTree(before,'preview'),surfaceTree(after,'preview')))if(!allowed.has(p))assert.deepEqual(current.get(p),old.get(p),p+' unrelated runtime change');
+for(const p of promoted){assert.ok(old.has('preview/'+p));assert.deepEqual(current.get(p),old.get('preview/'+p));assert.deepEqual(current.get('preview/'+p),old.get('preview/'+p));}
+const read=(sha,p)=>git('show',sha+':'+p);
+const preview=read(accepted,'preview/index.html').replaceAll('4.5.0-alpha.1','4.5.0');
+assert.equal(read(head,'preview/index.html'),preview);
+assert.equal(read(head,'index.html'),preview.replace('Moja Siłownia TEST v4.5.0 — Katalog ćwiczeń | Kalistenika','Moja Siłownia v4.5.0 — Programy treningowe').replace('TEST v4.5.0</span>','v4.5.0</span>').replace('Prywatny dziennik treningowy · Kalistenika','Prywatny dziennik treningowy').replace("const key='moja-silownia-preview-v01'","const key='moja-silownia-v01'"));
+const sw=read(accepted,'preview/sw.js').replace('v81-4.5.0-alpha.1','v82-4.5.0');
+assert.equal(read(head,'preview/sw.js'),sw);
+assert.equal(read(head,'sw.js'),sw.replaceAll('moja-silownia-preview-shell-','moja-silownia-shell-').replace(" if(!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;"," if(!url.pathname.startsWith(new URL(self.registration.scope).pathname))return;\n if(url.pathname.startsWith(new URL('preview/',self.registration.scope).pathname))return;"));
+assert.deepEqual(verifyRelease(cwd,head),{production:678,preview:385});
+const technical=new Set(['tests/release-expectations.json','tests/plan-optimizer-450.test.cjs','tests/plan-optimizer-browser-450.cjs','tests/preview-upgrade-browser.cjs','tests/upgrade-browser.cjs','scripts/verify-ipo-final-450.cjs','.github/workflows/ipo-final-450.yml','.github/workflows/progression-v184.yml','docs/personal-training-coach/4.5.0/final-release.md']);
+for(const p of changedPaths(cwd,accepted,head))assert.ok(allowed.has(p)||technical.has(p),'Unapproved change '+p);
+console.log('PASS: all three promoted IPO assets match accepted alpha.1 on both surfaces; unrelated runtime unchanged; 678/385 pinned files.');

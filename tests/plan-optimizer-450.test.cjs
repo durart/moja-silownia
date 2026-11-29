@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.join(__dirname,'..'),preview=path.join(root,'preview');
+const root=path.join(__dirname,'..'),preview=process.env.IPO_SURFACE==='production'?root:path.join(root,'preview');
 const knowledge=require(path.join(preview,'modules/exercise-knowledge-data.js')),knowledgeCore=require(path.join(preview,'modules/exercise-knowledge-core.js'));
 const groups=require(path.join(preview,'modules/muscle-stimulus-groups.js')),ims=require(path.join(preview,'modules/muscle-stimulus-core.js'));
 const observation=require(path.join(preview,'modules/set-observation.js')),timed=require(path.join(preview,'modules/timed-exercise-core.js')),cardio=require(path.join(preview,'modules/cardio-catalog.js'));

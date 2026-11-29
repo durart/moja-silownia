@@ -96,6 +96,15 @@ const server=http.createServer((req,res)=>{
   await page.locator('#atv-group').selectOption('calves');await page.locator('#atv-readiness').selectOption('clear');await page.locator('#atv-analyze').click();
   assert.equal(await page.locator('.atv-output').getAttribute('data-atv-reason'),'no_direct_exposure');assert.deepEqual(await snapshot(),before);
  }
+ if(require('./release-expectations.json').assetVersions.preview['modules/plan-optimizer-core.js']){
+  await page.waitForFunction(()=>window.MojaPlanOptimizerUI&&window.MojaPlanOptimizer);
+  await page.evaluate(()=>tab('dashboard'));
+  await page.locator('#ipoReport summary').first().click();
+  await page.locator('#ipo-day-0').selectOption({index:1});
+  await page.locator('#ipo-analyze').click();
+  assert.equal(await page.locator('#ipoReport [data-ipo-group]').count(),15);
+  assert.deepEqual(await snapshot(),before);
+ }
  await context.setOffline(false);
  page.on('dialog',d=>d.accept());
  await page.evaluate(async text=>{await importData({target:{files:[new File([text],'legacy.json',{type:'application/json'})],value:''}});},fs.readFileSync(backupPath,'utf8'));
@@ -127,10 +136,12 @@ const server=http.createServer((req,res)=>{
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),updated);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'upgrade-sentinel');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
- if(/^4\.3\.|^4\.4\./.test(previous.version)){assert.equal(await page.locator('#imsReport').count(),1);await page.waitForFunction(()=>!!window.MojaMuscleStimulus);}
+ if(/^4\.[345]\./.test(previous.version)){assert.equal(await page.locator('#imsReport').count(),1);await page.waitForFunction(()=>!!window.MojaMuscleStimulus);}
  else if(require('./release-expectations.json').assetVersions.preview['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
- if(previous.version==='4.4.0-alpha.1'){assert.equal(await page.locator('#atvReport').count(),1);await page.waitForFunction(()=>!!window.MojaAdaptiveVolume);}
+ if(/^4\.[45]\./.test(previous.version)){assert.equal(await page.locator('#atvReport').count(),1);await page.waitForFunction(()=>!!window.MojaAdaptiveVolume);}
  else if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.preview['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
+ if(/^4\.5\./.test(previous.version)){assert.equal(await page.locator('#ipoReport').count(),1);await page.waitForFunction(()=>!!window.MojaPlanOptimizer);}
+ else if(require('./release-expectations.json').assetVersions.preview['modules/plan-optimizer-core.js']){assert.equal(await page.locator('#ipoReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaPlanOptimizer),'undefined');}
  console.log('Preview rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
