@@ -6,42 +6,38 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.0-alpha.2",
-      "cache": "moja-silownia-preview-shell-v84-4.6.0-alpha.2",
+      "version": "4.6.0-alpha.3",
+      "cache": "moja-silownia-preview-shell-v85-4.6.0-alpha.3",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
-    "previewRef": "bd6796937fbb0413a6ecd5b009b979bdd88b47e9",
-    "stagingBaseRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
-    "previousReleaseRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
+    "productionRef": "70d4e9e8a25b3aff3352ed2e58c5c18aeee20005",
+    "previewRef": "7a7a8e0ce02668d9ecb9ea7285be81a79e926ad7",
+    "stagingBaseRef": "70d4e9e8a25b3aff3352ed2e58c5c18aeee20005",
+    "previousReleaseRef": "70d4e9e8a25b3aff3352ed2e58c5c18aeee20005",
     "stagingAllowedPaths": [
       "preview/index.html",
       "preview/sw.js",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/modules/coach-core.js",
       "preview/modules/coach-ui.js",
-      "preview/modules/adaptive-volume-core.js",
-      "preview/modules/adaptive-volume-ui.js",
-      "preview/modules/muscle-stimulus-core.js",
-      "preview/modules/analysis-sessions.js",
+      "preview/modules/coach-context-safety.js",
+      "preview/styles/coach.css",
       "tests/release-expectations.json",
       "tests/personal-coach-460.test.cjs",
-      "tests/adaptive-volume-440.test.cjs",
       "tests/personal-coach-browser-460.cjs",
       "tests/preview-upgrade-browser.cjs",
       "scripts/verify-personal-coach-460.cjs",
       ".github/workflows/personal-coach-460.yml",
-      "docs/personal-training-coach/4.6.0/alpha2.md",
-      "tests/adaptive-volume-ui-440.test.cjs",
-      "tests/ims-ui.test.cjs"
+      ".github/workflows/progression-v184.yml",
+      "docs/personal-training-coach/4.6.0/alpha3.md"
     ]
   },
   "previousPreview": {
-    "version": "4.6.0-alpha.1",
-    "cache": "moja-silownia-preview-shell-v83-4.6.0-alpha.1"
+    "version": "4.6.0-alpha.2",
+    "cache": "moja-silownia-preview-shell-v84-4.6.0-alpha.2"
   },
   "assetVersions": {
     "production": {
@@ -105,10 +101,11 @@
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
       "styles/plan-optimizer.css": 1,
-      "modules/coach-core.js": 2,
-      "modules/coach-ui.js": 2,
-      "styles/coach.css": 1,
-      "modules/analysis-sessions.js": 1
+      "modules/coach-core.js": 3,
+      "modules/coach-ui.js": 3,
+      "styles/coach.css": 2,
+      "modules/analysis-sessions.js": 1,
+      "modules/coach-context-safety.js": 1
     }
   }
 }
