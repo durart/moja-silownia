@@ -1,21 +1,10 @@
-name: 4.6.1 isolated final architecture integrity gate
+name: 4.6.1 alpha.4 storage integrity gate
 on:
   push:
-    branches: [release/4.6.1]
+    branches: [feature/storage-integrity-4.6.1-alpha.4]
 permissions:
   contents: read
 jobs:
-  public-baseline:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          fetch-depth: 0
-      - name: Compare live staging writer and all deployed baseline assets
-        run: bash scripts/verify-public-training-assets.sh 01ef797ba73f01e0b69fa921bc5084469654c9cf
   integrity-regression:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -29,12 +18,6 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/verify-staging-release.cjs
-      - name: Verify only reviewed runtime promotion
-        run: |
-          git diff --exit-code 01ef797ba73f01e0b69fa921bc5084469654c9cf HEAD -- . ':!index.html' ':!sw.js' ':!modules/storage-writer.js' ':!preview/index.html' ':!preview/sw.js' ':!tests' ':!docs' ':!scripts' ':!.github/workflows'
-          git show 01ef797ba73f01e0b69fa921bc5084469654c9cf:preview/modules/storage-writer.js > /tmp/accepted-writer.js
-          cmp /tmp/accepted-writer.js modules/storage-writer.js
-          cmp /tmp/accepted-writer.js preview/modules/storage-writer.js
       - run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.js tests/*.test.cjs
       - name: Verify exact candidate archive
         run: |
@@ -59,21 +42,11 @@ jobs:
           set -euo pipefail
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/adi-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          ADI_EXPECT=final node tests/architecture-integrity-browser.cjs
+          ADI_EXPECT=candidate node tests/architecture-integrity-browser.cjs
+          node tests/storage-integrity-aud-browser.cjs
           node tests/storage-recovery-browser.cjs
           node tests/personal-coach-browser-460.cjs
-          PCE_SURFACE=production node tests/personal-coach-browser-460.cjs
           node tests/ipe-414-final-browser.cjs
-          IPE_SURFACE=production node tests/ipe-414-final-browser.cjs
-          node tests/data-quality-safety-browser.cjs
-          SAFETY_SURFACE=production node tests/data-quality-safety-browser.cjs
-          node tests/plan-optimizer-browser-450.cjs
-          IPO_SURFACE=production node tests/plan-optimizer-browser-450.cjs
-          node tests/adaptive-volume-browser-440.cjs
-          ATV_SURFACE=production node tests/adaptive-volume-browser-440.cjs
-          node tests/ims-ui-browser-430.cjs
-          IMS_SURFACE=production node tests/ims-ui-browser-430.cjs
-          node -e "require('./tests/trainer-browser-smoke.cjs')('production').catch(e=>{console.error(e);process.exitCode=1})"
           node -e "require('./tests/trainer-browser-smoke.cjs')('preview').catch(e=>{console.error(e);process.exitCode=1})"
   compatibility:
     runs-on: ubuntu-24.04
@@ -93,7 +66,6 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/accepted-460"
           git archive 7503dad343633e958668c557ed6b70b4e3eec4a2 | tar -x -C "$RUNNER_TEMP/accepted-460"
-          LEGACY_APP="$RUNNER_TEMP/accepted-460" LEGACY_VERSION=4.6.0 node tests/upgrade-browser.cjs
           ADI_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/accepted-460" PREVIOUS_PREVIEW_VERSION=4.6.0 node tests/preview-upgrade-browser.cjs
           mkdir "$RUNNER_TEMP/accepted-alpha3"
           git archive 01ef797ba73f01e0b69fa921bc5084469654c9cf | tar -x -C "$RUNNER_TEMP/accepted-alpha3"

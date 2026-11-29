@@ -1,4 +1,4 @@
-import {createBackup,backupFilename,parseBackup} from "./backup-core.mjs";
+import {createBackup,backupFilename,parseBackup} from "./backup-core.mjs?v=2";
 export function makeBackupFile(data,now=new Date()){
  return new File([JSON.stringify(createBackup(data,now),null,2)],backupFilename(now),{type:"application/json"});
 }

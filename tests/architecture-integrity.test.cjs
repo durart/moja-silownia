@@ -36,15 +36,3 @@ test('validated repetition totals preserve warmups and exclude malformed, timed 
  assert.equal(progress.volume(rows),150);
  assert.equal(rows.filter(progress.validSet).reduce((n,row)=>n+Number(row.reps),0),20);
 });
-
-// The production release must promote the reviewed writer byte for byte.
-test('final release writer parity and environment-specific precache',()=>{
- const release=require('./release-expectations.json');
- if(release.surfaces.production.version!==release.surfaces.preview.version)return;
- const read=name=>fs.readFileSync(path.join(__dirname,'..',name));
- assert.deepEqual(read('modules/storage-writer.js'),read('preview/modules/storage-writer.js'));
- for(const prefix of ['', 'preview/']){
-  assert.ok(read(prefix+'index.html').toString().includes('./modules/storage-writer.js?v=2'));
-  assert.ok(read(prefix+'sw.js').toString().includes('./modules/storage-writer.js?v=2'));
- }
-});

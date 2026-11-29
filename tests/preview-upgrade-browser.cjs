@@ -24,6 +24,7 @@ const server=http.createServer((req,res)=>{
  const browser=await chromium.launch();
  try{
  const context=await browser.newContext({serviceWorkers:'allow',acceptDownloads:true});
+ context.on('page',p=>{p.on('pageerror',e=>console.log('Compatibility page error:',e.message));p.on('console',m=>{if(m.type()==='error'||/Kopia|Storage|zapis/.test(m.text()))console.log('Compatibility browser:',m.text());});});
  let page=await context.newPage();const url='http://127.0.0.1:'+server.address().port+'/preview/';
  await page.goto(url);assert.ok((await page.title()).includes('TEST v'+previous.version));
  await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
@@ -117,12 +118,13 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await snapshot(),before);
  }
  if(require('./release-expectations.json').assetVersions.preview['modules/coach-core.js']){await page.evaluate(()=>tab('dashboard'));await page.locator('#coach-analyze').click();assert.ok(await page.locator('#coach-output li').count()>0);assert.deepEqual(await snapshot(),before);}
+ if(target.version==='4.6.1-alpha.4')assert.equal(await page.evaluate(()=>typeof MojaStorageRecovery.persistVerified),'function','Verified policy must survive backup module import and offline reload');
  console.log('Preview '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
   state.sessions.push({id:'candidate-model4',date:new Date().toISOString(),sets:[{exerciseId:'seed-0',weight:70,reps:10,rir:0,setType:'W'}],fatigueModel:4,fatigueImpulse:{'Klatka piersiowa':15}});
   if(window.MojaAnalysisSessions)state.sessions.at(-1).analysisExcluded=true;
-  if(!save())throw Error('Candidate save failed');
+  if(!save())throw Error('Candidate save failed: '+JSON.stringify({writer:typeof storageWriter==='undefined'?'legacy':storageWriter.status(),recovery:typeof MojaStorageRecovery.persistVerified,policy:typeof storageWriteFailed==='undefined'?'legacy':storageWriteFailed,notice:document.getElementById('notice')?.textContent}));
   return JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}));
  });
  root=legacy;rollback=true;
