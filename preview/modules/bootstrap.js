@@ -2,7 +2,7 @@
 import {detectRecords,isWorkingSet} from './records.js';
 import {serializeBackup,parseBackup,isValidBackup,chooseBackup} from './storage.js';
 import {validState,readState,selectInitialState,normalizeBaseState,recoverActiveState} from './state-core.js';
-import {createStateStorage} from './state-storage.js';
+import {createStateStorage} from './state-storage.js?v=2';
 import {canonicalExerciseId,projectCatalog,projectHistorySets,mergeCatalogDefinitions} from './exercise-identity.mjs';
 import {prepareExerciseMigration,persistExerciseMigration,initializeExerciseMigration} from './exercise-migration.mjs';
 const stateStorage=createStateStorage(window.localStorage,{key:'moja-silownia-preview-v01'});
