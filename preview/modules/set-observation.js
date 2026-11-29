@@ -41,15 +41,5 @@
   const kg=number(row?.weight),reps=number(row?.reps);
   return !!row&&row.measurementType!=='duration'&&row.measurementType!=='cardio'&&kg!==null&&kg>=0&&Number.isSafeInteger(reps)&&reps>0;
  }
- // Gross recorded repetition tonnage (including warmups); timed/cardio and malformed rows are excluded.
- function repetitionTotals(rows){
-  const totals={tonnage:0,reps:0};
-  for(const row of Array.isArray(rows)?rows:[]){
-   if(typeof row?.exerciseId!=='string'||!validRepetitions(row))continue;
-   totals.tonnage+=number(row.weight)*number(row.reps);
-   totals.reps+=number(row.reps);
-  }
-  return totals;
- }
- return Object.freeze({number,rir,setClass,isWorking,isWarmup,isReliable,isTrustedWorking,isAssistedLoad,validRepetitions,repetitionTotals});
+ return Object.freeze({number,rir,setClass,isWorking,isWarmup,isReliable,isTrustedWorking,isAssistedLoad,validRepetitions});
 });

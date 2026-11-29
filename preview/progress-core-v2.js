@@ -14,7 +14,7 @@ const trusted=observation.isTrustedWorking;
 const strengthEligible=s=>trusted(s)&&!observation.isAssistedLoad(s);
 const validAnySet=s=>validSet(s)||validTimedSet(s);
 const timedSeconds=sets=>sets.filter(validTimedSet).reduce((v,s)=>v+s.durationSeconds,0);
-const volume=sets=>observation.repetitionTotals(sets).tonnage;
+const volume=sets=>sets.filter(validSet).reduce((v,s)=>v+number(s.weight)*number(s.reps),0);
 const sessionMode=typeof globalThis!=='undefined'&&globalThis.MojaSessionMode?globalThis.MojaSessionMode:(typeof module==='object'&&module.exports&&typeof require==='function'?require('./assistant/session-mode.js'):null);
 const isRecovery=session=>sessionMode?sessionMode.isRecovery(session):session?.sessionMode==='recovery';
 const rirStatus=set=>observation.rir(set?.rir).status;

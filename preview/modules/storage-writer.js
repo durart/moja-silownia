@@ -39,8 +39,8 @@
       release=resolve;
       try{onReady();}catch(error){console.error('Storage writer initialization failed',error);block('unavailable');}
      });
-    }).catch(()=>block('unavailable'));
-   }catch(error){block('unavailable');}
+    }).catch(error=>{console.error('Storage lock request failed',error);block('unavailable');});
+   }catch(error){console.error('Storage lock request failed',error);block('unavailable');}
   }
   function close(){
    status='closed';
