@@ -1,0 +1,30 @@
+name: 4.6.1 architecture integrity characterization
+on:
+  push:
+    branches: [feature/architecture-data-integrity-4.6.1]
+permissions:
+  contents: read
+jobs:
+  characterize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm runtime unchanged from reviewed 4.6.0
+        run: |
+          node -e "const v=require('./scripts/verify-staging-release.cjs'); for(const s of ['production','preview']) console.log(s,v.compareSurface(process.cwd(),process.env.GITHUB_SHA,'7503dad343633e958668c557ed6b70b4e3eec4a2',s));"
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Reproduce actual behavior on two local browser pages per surface
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/adi-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          ADI_EXPECT=baseline node tests/architecture-integrity-browser.cjs
