@@ -1,13 +1,13 @@
-name: 4.6.1 architecture integrity characterization
+name: 4.6.1 isolated architecture integrity gate
 on:
   push:
     branches: [feature/architecture-data-integrity-4.6.1]
 permissions:
   contents: read
 jobs:
-  characterize:
+  integrity-regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -17,14 +17,52 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Confirm runtime unchanged from reviewed 4.6.0
+      - run: node scripts/verify-staging-release.cjs
+      - run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.js tests/*.test.cjs
+      - name: Verify exact candidate archive
         run: |
-          node -e "const v=require('./scripts/verify-staging-release.cjs'); for(const s of ['production','preview']) console.log(s,v.compareSurface(process.cwd(),process.env.GITHUB_SHA,'7503dad343633e958668c557ed6b70b4e3eec4a2',s));"
+          mkdir "$RUNNER_TEMP/exact-candidate"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/exact-candidate"
+          node -e 'const {verifyArchive}=require("./scripts/verify-staging-release.cjs");console.log("Verified archive entries:",verifyArchive(process.cwd(),process.env.GITHUB_SHA,process.env.RUNNER_TEMP+"/exact-candidate"))'
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - name: Reproduce actual behavior on two local browser pages per surface
+      - name: Reproduce on production and prove preview corrections
         run: |
           set -euo pipefail
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/adi-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          ADI_EXPECT=baseline node tests/architecture-integrity-browser.cjs
+          ADI_EXPECT=candidate node tests/architecture-integrity-browser.cjs
+          node tests/storage-recovery-browser.cjs
+          node tests/personal-coach-browser-460.cjs
+          node tests/ipe-414-final-browser.cjs
+          node -e "require('./tests/trainer-browser-smoke.cjs')('preview').catch(e=>{console.error(e);process.exitCode=1})"
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Upgrade, failed precache, offline, isolation and rollback
+        run: |
+          mkdir "$RUNNER_TEMP/accepted-460"
+          git archive 7503dad343633e958668c557ed6b70b4e3eec4a2 | tar -x -C "$RUNNER_TEMP/accepted-460"
+          ADI_FAILED_PRECACHE=1 LEGACY_APP="$RUNNER_TEMP/accepted-460" PREVIOUS_PREVIEW_VERSION=4.6.0 node tests/preview-upgrade-browser.cjs
