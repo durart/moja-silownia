@@ -159,8 +159,13 @@
     });
     const targets = rows.flatMap((row,index) => {
       if (row.setType !== 'W') return [];
-      const range = targetRange(target,index);
-      const rir = number(target?.setDetails?.[index]?.rir ?? target?.rir);
+      let range = targetRange(target,index);
+      let rir = number(target?.setDetails?.[index]?.rir ?? target?.rir);
+      if(!target&&!scoped&&exactReference){
+        const previous=previousAt(index);
+        const reps=prior.filter(r=>!warmup(r)&&Number(r.weight)===Number(previous?.weight)).map(r=>integer(r.reps)).filter(n=>n!==null);
+        if(reps.length){range={min:Math.min(...reps),max:Math.max(...reps)};rir=row.targetRir;}
+      }
       return [{ ...range, rir, index }];
     });
     let applied=false;

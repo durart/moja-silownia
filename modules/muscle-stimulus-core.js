@@ -1,10 +1,11 @@
 // Independent read-only IMS projection. No DOM, persistence, network or clock reads.
 (function(root,factory){
  const groups=typeof module==='object'&&module.exports?require('./muscle-stimulus-groups.js'):root.MojaMuscleStimulusGroups;
- const api=factory(groups);
+ const analysisSessions=typeof module==='object'&&module.exports?require('./analysis-sessions.js'):root.MojaAnalysisSessions;
+ const api=factory(groups,analysisSessions);
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.MojaMuscleStimulus=api;
-})(globalThis,function(groups){
+})(globalThis,function(groups,analysisSessions){
  'use strict';
  const MODEL_VERSION=1, DAY=86400000;
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -29,10 +30,18 @@
  function windowState(startMs,endMs,endInclusive){
   return {startMs,endMs,endInclusive,totalRows:0,dynamicRows:0,timedRows:0,conditionalRows:0,
    fallbackRows:0,legacyRows:0,recoveryRows:0,duplicateAmbiguities:0,cardioActivities:0,
-   invalidSessions:0,reasonCounts:Object.create(null),effort:emptyEffort(),
+   invalidSessions:0,reasonCounts:Object.create(null),quality:{unscoped:0,groups:Object.fromEntries(Object.keys(groups.GROUPS).map(id=>[id,0]))},effort:emptyEffort(),
    sessions:new Set(),days:new Set(),groups:new Map(Object.keys(groups.GROUPS).map(id=>[id,groupState()]))};
  }
  function countReason(w,reason){w.reasonCounts[reason]=(w.reasonCounts[reason]||0)+1;}
+ function qualityIssue(w,policy,reason){
+  // Scope only known anatomy-inference mappings. Withheld/conditional/unknown rows remain global.
+  const scoped=['invalid_weight','invalid_repetitions','ambiguous_zero_load','measurement_mismatch','invalid_duration','unreliable','invalid_set_class'].includes(reason)&&policy?.reviewStatus==='anatomy_inference'&&['dynamic','timed'].includes(policy.lane);
+  if(!scoped){w.quality.unscoped++;return;}
+  const affected=new Set([...policy.direct,...policy.indirect,...policy.suppressed,...policy.qualitative.map(n=>groups.NODE_GROUPS[n]).filter(Boolean)]);
+  if(!affected.size){w.quality.unscoped++;return;}
+  for(const id of affected)w.quality.groups[id]++;
+ }
  function resultStatus(w){
   if(!w.totalRows&&!w.cardioActivities&&!w.invalidSessions)return 'empty';
   if(!w.dynamicRows&&!w.timedRows)return 'no_mapped_data';
@@ -105,7 +114,7 @@
   return {startMs,endMs,endInclusive,status,rows,totals:{totalRows,dynamicRows,timedRows,
    excludedRows:totalRows-dynamicRows-timedRows,conditionalRows,fallbackRows,legacyRows,recoveryRows,
    duplicateAmbiguities,cardioActivities,invalidSessions,sessionCount:w.sessions.size,dayCount:w.days.size,
-   effort:{...effort},rirCoverage:{valid:effort.near+effort.far,total:dynamicRows}},reasonCounts:{...reasonCounts}};
+   effort:{...effort},rirCoverage:{valid:effort.near+effort.far,total:dynamicRows}},reasonCounts:{...reasonCounts},quality:{unscoped:w.quality.unscoped,groups:{...w.quality.groups}}};
  }
  function classify(row,policy,observation,timed){
   if(!object(row))return 'invalid_row';
@@ -154,10 +163,12 @@
   }catch{policies.clear();}
   const unavailable=status=>freeze({modelVersion:MODEL_VERSION,knowledgeVersion:1,status,current:null,previous:null,comparison:null});
   function analyze(input){
-   const {sessions,exercises,nowMs,periodDays=7}=object(input)?input:{};
+   const {sessions:rawSessions,exercises,nowMs,periodDays=7}=object(input)?input:{};
    if(!ready)return unavailable('unavailable');
-   if(!Array.isArray(sessions)||!Array.isArray(exercises)||![7,28].includes(periodDays)||
+   if(!Array.isArray(rawSessions)||!Array.isArray(exercises)||![7,28].includes(periodDays)||
     typeof nowMs!=='number'||!Number.isFinite(nowMs)||Math.abs(nowMs)>8.64e15-56*DAY)return unavailable('invalid_input');
+   const selection=analysisSessions?.select(rawSessions);if(!selection)return unavailable('unavailable');
+   const sessions=selection.included;
    const start=nowMs-periodDays*DAY,previousStart=start-periodDays*DAY;
    const current=windowState(start,nowMs,true),previous=windowState(previousStart,start,false);
    const diagnostics={invalidDateSessions:0,futureSessions:0,outsideSessions:0};
@@ -181,9 +192,9 @@
      const exerciseId=object(row)&&own(row,'exerciseId')&&safeId(row.exerciseId)?row.exerciseId:null;
      const policy=policies.get(exerciseId);
      const reason=modeValid?classify(row,policy,observation,timed):'invalid_session_mode';
-     if(reason){countReason(w,reason);continue;}
+     if(reason){countReason(w,reason);if(!['warmup','non_resistance'].includes(reason))qualityIssue(w,policy,reason);continue;}
      const sig=signature(row);
-     if(seen.has(sig))w.duplicateAmbiguities++;else seen.add(sig);
+     if(seen.has(sig)){w.duplicateAmbiguities++;w.quality.unscoped++;}else seen.add(sig);
      const conditional=policy.reviewStatus==='conditional',fallback=!catalogIds.has(exerciseId);
      const legacy=(row.setType==null||row.setType==='')&&(row.type==null||row.type==='');
      const context={exerciseId,sessionIndex,day,recovery,conditional,fallback,legacy,
@@ -191,7 +202,7 @@
      if(policy.lane==='dynamic'){w.dynamicRows++;w.effort[context.effort]++;}
      else w.timedRows++;
      if(conditional)w.conditionalRows++;
-     if(fallback)w.fallbackRows++;
+     if(fallback){w.fallbackRows++;w.quality.unscoped++;}
      if(legacy)w.legacyRows++;
      if(recovery)w.recoveryRows++;
      w.sessions.add(sessionIndex);w.days.add(day);
@@ -205,7 +216,7 @@
     return {groupId:r.groupId,equivalentDelta:comparable?r.equivalents-prior.equivalents:null,
      equivalentPercent:comparable&&prior.equivalents>0?(r.equivalents-prior.equivalents)/prior.equivalents*100:null};
    });
-   return freeze({modelVersion:MODEL_VERSION,knowledgeVersion:1,periodDays,status:a.status,current:a,previous:b,comparison,diagnostics});
+   return freeze({modelVersion:MODEL_VERSION,knowledgeVersion:1,periodDays,status:a.status,current:a,previous:b,comparison,diagnostics,excludedTestSessions:selection.excluded.length});
   }
   return Object.freeze({ready,analyze,getPolicy:id=>policies.get(id)||null});
  }

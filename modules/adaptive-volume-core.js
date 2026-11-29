@@ -1,9 +1,10 @@
 // Read-only volume advice. Reuse IMS and comparable performance evidence; never write a prescription.
 (function(root,factory){
- const api=factory();
+ const analysisSessions=typeof module==='object'&&module.exports?require('./analysis-sessions.js'):root.MojaAnalysisSessions;
+ const api=factory(analysisSessions);
  if(typeof module==='object'&&module.exports)module.exports=api;
  else root.MojaAdaptiveVolume=api;
-})(globalThis,function(){
+})(globalThis,function(analysisSessions){
  'use strict';
  const VERSION=1,DAY=86400000;
  const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -39,17 +40,30 @@
     if(![a,b,m].every(validRow)||m.equivalents<a.equivalents+b.equivalents)return no('invalid_ims',groupId);
     const baseline=(m.equivalents-a.equivalents)/3;
     const dose={current:a.equivalents,previous:b.equivalents,weeklyAverage:m.equivalents/4,baseline,direct:a.direct,indirect:a.indirect,days:a.dynamicDayCount};
-    const out=(action,reason,delta=null,signals=[])=>result(action,reason,delta,dose,signals);
+    let scoped=false;
+    const out=(action,reason,delta=null,signals=[])=>{const r=result(action,reason,delta,dose,signals);return scoped?freeze({...r,qualityScope:'known_disjoint_rows'}):r;};
     if(!a.equivalents||!a.direct)return out('insufficient_data','no_direct_exposure');
     if(readiness==='unknown')return out('review','readiness_unknown');
-    const bad=w=>w.totals.invalidSessions>0||w.totals.duplicateAmbiguities>0||w.totals.fallbackRows>0||
-      Object.entries(w.reasonCounts).some(([k,v])=>v>0&&!['warmup','non_resistance'].includes(k));
-    if(bad(month.current)||bad(week.current)||bad(week.previous)||month.diagnostics.invalidDateSessions||month.diagnostics.futureSessions)
+    const bad=w=>{
+      if(w.totals.invalidSessions>0||w.totals.duplicateAmbiguities>0||w.totals.fallbackRows>0)return true;
+      const global=Object.entries(w.reasonCounts).some(([k,v])=>v>0&&!['warmup','non_resistance'].includes(k));
+      if(!global)return false;
+      const q=w.quality;
+      // Only a complete, validated scope can narrow a global diagnostic.
+      return !q||!count(q.unscoped)||q.unscoped>0||!q.groups||Object.keys(q.groups).length!==ids.size||
+       [...ids].some(id=>!Object.hasOwn(q.groups,id)||!count(q.groups[id]))||q.groups[groupId]>0;
+    };
+    if(bad(month.current)||bad(week.current)||bad(week.previous)||month.diagnostics.invalidDateSessions||month.diagnostics.futureSessions||sessions.some(s=>!Number.isFinite(timestamp(s))||timestamp(s)>nowMs))
      return out('review','data_quality');
-    const recent=sessions.filter(s=>{const t=timestamp(s);return t>=nowMs-28*DAY&&t<=nowMs;});
-    if(recent.some(s=>object(s.exerciseNotes)&&Object.values(s.exerciseNotes).some(n=>['pain','equipment','technique'].includes(n?.flag))))
+    scoped=[month.current,week.current,week.previous].some(w=>Object.entries(w.reasonCounts).some(([k,v])=>v>0&&!['warmup','non_resistance'].includes(k)));
+    const rawRecent=sessions.filter(s=>{const t=timestamp(s);return t>=nowMs-28*DAY&&t<=nowMs;});
+    if(rawRecent.some(s=>!Array.isArray(s.sets)||(s.sessionMode!=null&&!['standard','recovery'].includes(s.sessionMode))))return out('review','data_quality');
+    if(rawRecent.some(s=>object(s.exerciseNotes)&&Object.values(s.exerciseNotes).some(n=>['pain','equipment','technique'].includes(n?.flag))))
      return out('review','adverse_notes');
-    if(m.recoveryDirect+m.recoveryIndirect>0||month.current.totals.recoveryRows>0)return out('review','recovery_history');
+    if(m.recoveryDirect+m.recoveryIndirect>0||month.current.totals.recoveryRows>0||rawRecent.some(s=>s.sessionMode==='recovery'))return out('review','recovery_history');
+    const selected=analysisSessions?.select(sessions);if(!selected)return out('review','data_quality');
+    // Exclusion is explicit, but can never hide adverse notes, recovery, or malformed dates.
+    const recent=selected.included.filter(s=>{const t=timestamp(s);return t>=nowMs-28*DAY&&t<=nowMs;});
     if(m.rirCoverage.valid!==m.rirCoverage.total||a.rirCoverage.valid!==a.rirCoverage.total)return out('review','rir_incomplete');
     if(a.effort.near*2<a.rirCoverage.total)return out('review','effort_context');
     const dates=m.exercises.flatMap(e=>list(e.dates).filter(d=>d.direct+d.indirect>0).map(d=>Date.parse(d.day))).filter(Number.isFinite);
