@@ -58,7 +58,8 @@
       "modules/coach-ui.js": 4,
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
-      "modules/coach-context-safety.js": 1
+      "modules/coach-context-safety.js": 1,
+      "modules/bootstrap.js": 2
     },
     "preview": {
       "muscle-fatigue-core.js": 8,
@@ -94,7 +95,8 @@
       "modules/coach-ui.js": 4,
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
-      "modules/coach-context-safety.js": 1
+      "modules/coach-context-safety.js": 1,
+      "modules/bootstrap.js": 2
     }
   }
 }
