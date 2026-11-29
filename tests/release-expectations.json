@@ -6,36 +6,40 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.0-alpha.1",
-      "cache": "moja-silownia-preview-shell-v83-4.6.0-alpha.1",
+      "version": "4.6.0-alpha.2",
+      "cache": "moja-silownia-preview-shell-v84-4.6.0-alpha.2",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "c8c3de97bffa04b550b06cf5b35a0ffcdd59780e",
-    "previewRef": "5619fad71653b8a53be32b9d9967c53a9387aa55",
-    "stagingBaseRef": "c8c3de97bffa04b550b06cf5b35a0ffcdd59780e",
-    "previousReleaseRef": "c8c3de97bffa04b550b06cf5b35a0ffcdd59780e",
+    "productionRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
+    "previewRef": "42f5498931dfa6771430497748ff40ccfc4379f8",
+    "stagingBaseRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
+    "previousReleaseRef": "dd3647ec7d94feafeefa9514783b86790e1c089a",
     "stagingAllowedPaths": [
       "preview/index.html",
       "preview/sw.js",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/modules/coach-core.js",
       "preview/modules/coach-ui.js",
-      "preview/styles/coach.css",
+      "preview/modules/adaptive-volume-core.js",
+      "preview/modules/adaptive-volume-ui.js",
+      "preview/modules/muscle-stimulus-core.js",
+      "preview/modules/analysis-sessions.js",
       "tests/release-expectations.json",
       "tests/personal-coach-460.test.cjs",
+      "tests/adaptive-volume-440.test.cjs",
       "tests/personal-coach-browser-460.cjs",
       "tests/preview-upgrade-browser.cjs",
       "scripts/verify-personal-coach-460.cjs",
       ".github/workflows/personal-coach-460.yml",
-      "docs/personal-training-coach/4.6.0/design.md"
+      "docs/personal-training-coach/4.6.0/alpha2.md"
     ]
   },
   "previousPreview": {
-    "version": "4.5.0",
-    "cache": "moja-silownia-preview-shell-v82-4.5.0"
+    "version": "4.6.0-alpha.1",
+    "cache": "moja-silownia-preview-shell-v83-4.6.0-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -90,18 +94,19 @@
       "styles/exercise-knowledge.css": 1,
       "ui-enhancements.js": 164,
       "modules/muscle-stimulus-groups.js": 1,
-      "modules/muscle-stimulus-core.js": 1,
+      "modules/muscle-stimulus-core.js": 2,
       "modules/muscle-stimulus-ui.js": 1,
       "styles/muscle-stimulus.css": 1,
-      "modules/adaptive-volume-core.js": 1,
-      "modules/adaptive-volume-ui.js": 1,
+      "modules/adaptive-volume-core.js": 2,
+      "modules/adaptive-volume-ui.js": 2,
       "styles/adaptive-volume.css": 1,
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
       "styles/plan-optimizer.css": 1,
-      "modules/coach-core.js": 1,
-      "modules/coach-ui.js": 1,
-      "styles/coach.css": 1
+      "modules/coach-core.js": 2,
+      "modules/coach-ui.js": 2,
+      "styles/coach.css": 1,
+      "modules/analysis-sessions.js": 1
     }
   }
 }
