@@ -6,33 +6,58 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.1-alpha.3",
-      "cache": "moja-silownia-preview-shell-v90-4.6.1-alpha.3",
+      "version": "4.6.1-alpha.4",
+      "cache": "moja-silownia-preview-shell-v94-4.6.1-alpha.4",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "modules/storage-recovery.js": {
+      "production": "cc0b3d2751acc99e4ceccab7ae123d8162f5639d",
+      "preview": "6531ade6e126df4e5fcc56cde7616f3285591500"
+    },
+    "modules/state-storage.js": {
+      "production": "4b3ccdbb24624d1f92f38f6929e50920d4fef854",
+      "preview": "98df36a12c9a2d1579f97c4ca055b508f1b68616"
+    },
+    "modules/bootstrap.js": {
+      "production": "80e4c26de4757ec4bc155be1c5f6d75841259ac5",
+      "preview": "af9e1ee83738695033e7196c9becc5b18ddf8f2e"
+    },
+    "backup/backup-core.mjs": {
+      "production": "9fb0598f4531df5606ce622d9b4b4f4ed0a93e6a",
+      "preview": "60b05745f5249a86b71a352c4c66cb2415fe9b6b"
+    },
+    "backup/backup-local.mjs": {
+      "production": "9e47e3848524230149392f8ea59456abe40cc2ef",
+      "preview": "7d8c25f43ba528ed62f2a11269f28c98b8099027"
+    }
+  },
   "integrity": {
-    "productionRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
-    "previewRef": "429ba93593ed158001ca8bdc180a152a07526bc1",
-    "stagingBaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
-    "previousReleaseRef": "7503dad343633e958668c557ed6b70b4e3eec4a2",
+    "productionRef": "01ef797ba73f01e0b69fa921bc5084469654c9cf",
+    "previewRef": "fcdf2c13fbacba8d2a6783518e55041081d52068",
+    "stagingBaseRef": "01ef797ba73f01e0b69fa921bc5084469654c9cf",
+    "previousReleaseRef": "01ef797ba73f01e0b69fa921bc5084469654c9cf",
     "stagingAllowedPaths": [
-      ".github/workflows/architecture-integrity-461.yml",
-      "docs/personal-training-coach/4.6.1/architecture-integrity.md",
+      ".github/workflows/storage-integrity-alpha4.yml",
+      "docs/personal-training-coach/4.6.1/storage-integrity-alpha4.md",
+      "preview/backup/backup-core.mjs",
+      "preview/backup/backup-local.mjs",
       "preview/index.html",
-      "preview/modules/storage-writer.js",
+      "preview/modules/bootstrap.js",
+      "preview/modules/state-storage.js",
+      "preview/modules/storage-recovery.js",
       "preview/sw.js",
-      "tests/architecture-integrity-browser.cjs",
-      "tests/architecture-integrity.test.cjs",
       "tests/preview-upgrade-browser.cjs",
       "tests/release-expectations.json",
+      "tests/storage-integrity-aud-browser.cjs",
+      "tests/storage-integrity-aud.test.cjs",
       "tests/storage-recovery-guard.test.mjs"
     ]
   },
   "previousPreview": {
-    "version": "4.6.0",
-    "cache": "moja-silownia-preview-shell-v87-4.6.0"
+    "version": "4.6.1-alpha.3",
+    "cache": "moja-silownia-preview-shell-v90-4.6.1-alpha.3"
   },
   "assetVersions": {
     "production": {

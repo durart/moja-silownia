@@ -1,4 +1,4 @@
-import '../modules/storage-recovery.js';
+import '../modules/storage-recovery.js?v=2';
 const APP="moja-silownia";
 const VERSION=1;
 export function validateState(data){
