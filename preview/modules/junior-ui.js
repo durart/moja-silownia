@@ -57,6 +57,28 @@
    }catch(error){section.append(create('p','Nie można odczytać historii Junior. Dane nie zostały usunięte.'));}
    container.append(section);
   }
+  function diagram(step){
+   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+   svg.setAttribute('viewBox','0 0 220 140');svg.setAttribute('role','img');
+   svg.setAttribute('aria-label',step.name+' — uproszczony schemat ruchu');
+   svg.style.cssText='display:block;width:100%;max-width:220px;margin:8px auto;color:inherit';
+   function shape(tag,attributes){
+    const el=document.createElementNS(ns,tag);
+    for(const [name,value] of Object.entries(attributes))el.setAttribute(name,String(value));
+    svg.append(el);
+   }
+   const line=(points)=>shape('polyline',{points,fill:'none',stroke:'currentColor','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round'});
+   const head=(cx,cy)=>shape('circle',{cx,cy,r:8,fill:'none',stroke:'currentColor','stroke-width':3});
+   if(step.id==='junior-balance'){
+    line('30,125 190,125');head(110,25);line('110,33 110,78 110,122');line('60,46 110,43 160,46');line('110,78 142,91 115,99');
+   }else{
+    line('8,117 212,117');
+    head(26,104);line('35,108 76,110 105,76 120,115');line('44,104 60,95 77,105');
+    head(139,76);line('147,81 172,110 191,79 206,115');line('150,90 163,82 175,95');
+    shape('path',{d:'M 120 65 Q 130 45 150 51',fill:'none',stroke:'currentColor','stroke-width':2,'stroke-dasharray':'4 3'});
+   }
+   return svg;
+  }
   function render(){
    container.replaceChildren();
    container.append(create('h2','Junior — Kalistenika dla dzieci'));
@@ -66,8 +88,15 @@
     card.append(create('p','10 ćwiczeń. Zacznij od jednego obwodu. Zrób przerwę, jeśli potrzebujesz; przerwij przy bólu, zawrotach głowy lub złym samopoczuciu.'));
     const label=create('label','Poziom trudności'),select=create('select');
     core.levels.forEach((value,i)=>{const option=create('option',value.name+' — '+value.rounds+' obw.');option.value=String(i);select.append(option);});
-    select.value=String(level);select.addEventListener('change',()=>{level=Number(select.value);});
+    select.value=String(level);select.addEventListener('change',()=>{level=Number(select.value);render();});
     label.append(select);card.append(label,button('Rozpocznij trening',start));
+    const details=create('details');details.append(create('summary','Zobacz 10 ćwiczeń'));
+    const list=create('ol'),seen=new Set();
+    for(const step of core.build(engine,level)){
+     if(step.kind!=='exercise'||seen.has(step.id))continue;
+     seen.add(step.id);list.append(create('li',step.name+' — '+step.target+(step.type==='duration'?' s':' powt.')+(step.perSide?' / stronę':'')));
+    }
+    details.append(list);card.append(details);
     card.append(create('p','2–3 razy w tygodniu w dni niekolejne; poziom zmieniaj tylko po opanowaniu techniki.','muted'));
     card.append(create('p','Bieżący trening nie jest wznawiany po zamknięciu lub odświeżeniu strony. Historia zapisuje się po zakończeniu.','muted'));
     appendHistory();return;
@@ -93,7 +122,7 @@
      const image=create('img');image.src='./assets/graphics-r6/'+step.id+'.webp';image.alt=step.name;
      image.style.cssText='display:block;width:100%;max-width:220px;max-height:180px;object-fit:contain;margin:8px auto';
      image.addEventListener('error',()=>image.remove());card.append(image);
-    }
+    }else card.append(diagram(step));
     card.append(create('p',step.note));
     card.append(create('p','Cel: '+step.target+(step.type==='duration'?' s':' powt.')+(step.perSide&&step.type==='reps'?' na stronę':'')));
     if(step.type==='reps'){
