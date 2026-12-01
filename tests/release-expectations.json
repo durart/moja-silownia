@@ -6,22 +6,32 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.6.1",
-      "cache": "moja-silownia-preview-shell-v95-4.6.1",
+      "version": "4.7.0-alpha.1",
+      "cache": "moja-silownia-preview-shell-v96-4.7.0-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "ba95ffae888ee483b4676822892268e151417729",
-    "previewRef": "ba95ffae888ee483b4676822892268e151417729",
-    "stagingBaseRef": "5f6fe7342aacd06b2cd403c0383842e13c4b954d",
-    "previousReleaseRef": "5f6fe7342aacd06b2cd403c0383842e13c4b954d",
-    "stagingAllowedPaths": []
+    "productionRef": "d2b4b0e28679ef8d3587ec12735889414c5ddc64",
+    "previewRef": "f974aa7645a28a73c26875c0577014d334646378",
+    "stagingBaseRef": "d2b4b0e28679ef8d3587ec12735889414c5ddc64",
+    "previousReleaseRef": "d2b4b0e28679ef8d3587ec12735889414c5ddc64",
+    "stagingAllowedPaths": [
+      "preview/index.html",
+      "preview/sw.js",
+      "preview/modules/junior-core.js",
+      "preview/modules/junior-ui.js",
+      "tests/junior.test.cjs",
+      "tests/junior-browser.cjs",
+      "docs/junior-fitness-470.md",
+      ".github/workflows/staging-release.yml",
+      "tests/release-expectations.json"
+    ]
   },
   "previousPreview": {
-    "version": "4.6.1-alpha.4",
-    "cache": "moja-silownia-preview-shell-v94-4.6.1-alpha.4"
+    "version": "4.6.1",
+    "cache": "moja-silownia-preview-shell-v95-4.6.1"
   },
   "assetVersions": {
     "production": {
@@ -96,7 +106,9 @@
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
       "modules/coach-context-safety.js": 1,
-      "modules/bootstrap.js": 2
+      "modules/bootstrap.js": 2,
+      "modules/junior-core.js": 1,
+      "modules/junior-ui.js": 1
     }
   }
 }
