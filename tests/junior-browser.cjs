@@ -54,6 +54,7 @@ const server=http.createServer((req,res)=>{
     await host.locator('input[type=number]').fill('1');
     await host.getByRole('button',{name:'Gotowe — dalej',exact:true}).click();
    }
+   if(i===8)await host.getByText('9. Stanie na jednej nodze — prawa noga',{exact:true}).waitFor();
    if(i<10&&i!==8){
     await host.getByRole('button',{name:'Zakończ przerwę',exact:true}).click();
    }
