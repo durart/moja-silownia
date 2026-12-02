@@ -270,3 +270,19 @@ test('cross-plan IPE uses the standard donor, ignores recovery and retains safet
  assert.equal(same.advice.historySource,undefined);
  assert.deepEqual(same.rows.map(r=>r.weight),[50,55]);
 });
+
+test('cross-plan uniform load increases require both complete performances at the upper goal',()=>{
+ const api=require('../preview/assistant/trainer-preparation.js');
+ const target={sets:2,reps:'8-12',rir:2};
+ const plans=[{id:'A',exerciseIds:['bench'],targets:[target]},{id:'B',exerciseIds:['bench'],targets:[target]}];
+ const sample=(days,reps)=>({date:new Date(Date.now()-days*86400000).toISOString(),sessionMode:'standard',
+ sets:reps.map((n,i)=>({...row(60,n,4),planId:'A',planSlotIndex:0,planSetIndex:i}))});
+ const args={exercise:{...exercise,equipmentStepKg:2.5},target,plans,planId:'B',slotIndex:0};
+ const first=sample(2,[12,12]);
+ const mixed=api.prepare({...args,sessions:[first,sample(4,[12,10])]});
+ assert.deepEqual(mixed.rows.map(r=>r.weight),[60,60]);
+ assert.equal(mixed.advice.action,'maintain');
+ const confirmed=api.prepare({...args,sessions:[first,sample(4,[12,12])]});
+ assert.deepEqual(confirmed.rows.map(r=>r.weight),[62.5,62.5]);
+ assert.equal(confirmed.advice.action,'consider_increase');
+});

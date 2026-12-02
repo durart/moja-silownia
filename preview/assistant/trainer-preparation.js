@@ -248,8 +248,9 @@
     let applied=false;
     if(managed){
       // Strict plan/slot identity; an extra manual exercise in an active plan is still manual.
-      let candidate=!caution&&intelligent?intelligent.evaluate({sessions,exercise,target,targets,planId:transfer?transfer.planId:scoped?planId:null,slotIndex:transfer?transfer.slotIndex:scoped?slotIndex:null,
-        sessionMode,preWorkout,activeFlag,broadDecline:!!broadDecline,safetyCleared:true,resolveUniform:true,strategy:target?.strategy}):null;
+      const input={sessions,exercise,target,targets,planId:transfer?transfer.planId:scoped?planId:null,slotIndex:transfer?transfer.slotIndex:scoped?slotIndex:null,
+        sessionMode,preWorkout,activeFlag,broadDecline:!!broadDecline,safetyCleared:true,resolveUniform:true,strategy:target?.strategy};
+      let candidate=!caution&&intelligent?intelligent.evaluate(input):null;
       if(transfer&&candidate?.status==='ready'){
         const aligned=candidate.recommendations.every(d=>{
           const previous=previousAt(d.index);
@@ -257,11 +258,22 @@
         });
         if(!aligned)candidate={status:'blocked',reason:'different_context',recommendations:[]};
         else {
-          // A manual source lacks a recorded goal; a new context or unknown increment cannot justify a load increase.
+          // Cross-context loads need two confirmed goal performances, not merely two observations.
+          // Manual source has no recorded goal; explicit equipment increment is also required.
           const step=number(exercise.equipmentStepKg);
+          const wantsLoad=candidate.recommendations.some(d=>d.action==='increase_weight');
+          const samples=wantsLoad&&transfer.kind==='plan'&&step>0?intelligent.collect(input).samples:[];
+          const confirmed=d=>{
+            const i=targets.findIndex(t=>t.index===d.index),goal=targets[i];
+            return samples.length>=2&&samples.slice(0,2).every(sample=>{
+              const r=sample[i];
+              return r&&Number(r.reps)===goal.max&&observation.rir(r.rir).value>=Math.max(2,goal.rir);
+            });
+          };
+          const uniformConfirmed=!candidate.uniform||candidate.recommendations.every(d=>d.action!=='increase_weight'||confirmed(d));
           candidate={...candidate,recommendations:candidate.recommendations.map(d=>d.action==='increase_weight'&&
-            (transfer.kind!=='plan'||candidate.observations<2||d.tentative===true||!(step>0))?
-            {...d,action:'hold',reason:'equipment_review',weight:d.previous.weight,reps:d.previous.reps,tentative:false}:d)};
+            (transfer.kind!=='plan'||!(step>0)||d.tentative===true||!confirmed(d)||!uniformConfirmed)?
+            {...d,action:'hold',reason:transfer.kind!=='plan'||!(step>0)?'equipment_review':'confirm_target',weight:d.previous.weight,reps:d.previous.reps,tentative:false}:d)};
         }
       }
       const block=restriction??candidate?.reason??(candidate?'':'engine_unavailable');
