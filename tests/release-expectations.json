@@ -1,35 +1,27 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.6.1",
-      "cache": "moja-silownia-shell-v95-4.6.1",
+      "version": "4.7.0",
+      "cache": "moja-silownia-shell-v98-4.7.0",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.0-alpha.2",
-      "cache": "moja-silownia-preview-shell-v97-4.7.0-alpha.2",
+      "version": "4.7.0",
+      "cache": "moja-silownia-preview-shell-v98-4.7.0",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "a537107439c9a15164305a4c5b708548f314f586",
-    "previewRef": "65a20577793f570eec3c0443b61d97b7322a86c3",
-    "stagingBaseRef": "a537107439c9a15164305a4c5b708548f314f586",
-    "previousReleaseRef": "a537107439c9a15164305a4c5b708548f314f586",
-    "stagingAllowedPaths": [
-      "preview/index.html",
-      "preview/modules/junior-ui.js",
-      "preview/sw.js",
-      "tests/junior.test.cjs",
-      "tests/junior-browser.cjs",
-      "tests/release-expectations.json",
-      "tests/preview-upgrade-browser.cjs"
-    ]
+    "productionRef": "0e342174bb54b8c476ea0ce41134434be94aa336",
+    "previewRef": "0e342174bb54b8c476ea0ce41134434be94aa336",
+    "stagingBaseRef": "d333143a92cdbeeff5c1dac0d077035ff51ac567",
+    "previousReleaseRef": "d333143a92cdbeeff5c1dac0d077035ff51ac567",
+    "stagingAllowedPaths": []
   },
   "previousPreview": {
-    "version": "4.7.0-alpha.1",
-    "cache": "moja-silownia-preview-shell-v96-4.7.0-alpha.1"
+    "version": "4.7.0-alpha.2",
+    "cache": "moja-silownia-preview-shell-v97-4.7.0-alpha.2"
   },
   "assetVersions": {
     "production": {
@@ -67,7 +59,9 @@
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
       "modules/coach-context-safety.js": 1,
-      "modules/bootstrap.js": 2
+      "modules/bootstrap.js": 2,
+      "modules/junior-core.js": 1,
+      "modules/junior-ui.js": 2
     },
     "preview": {
       "muscle-fatigue-core.js": 8,

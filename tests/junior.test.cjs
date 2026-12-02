@@ -78,16 +78,24 @@ test('A storage failure cannot report success',()=>{
  const storage=memory();storage.setItem=()=>{throw Error('quota');};
  assert.throws(()=>junior.historyStore(storage,'moja-silownia-preview-v01').save(junior.summarize(engine,complete(0),0,id)),/quota/);
 });
-test('Both new modules are wired and cached exclusively in preview',()=>{
+test('Junior modules are wired and cached only on the expected release surfaces',()=>{
  const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
- const html=read('preview/index.html'),sw=read('preview/sw.js');
- for(const [name,version] of [['junior-core.js',1],['junior-ui.js',2]]){
-  const asset='./modules/'+name+'?v='+version;
-  assert.ok(html.includes(asset)&&sw.includes(asset));
-  assert.ok(!read('index.html').includes(asset)&&!read('sw.js').includes(asset));
+ const release=require('./release-expectations.json');
+ for(const [surface,prefix] of [['production',''],['preview','preview/']]){
+  const expected=!!release.assetVersions[surface]['modules/junior-core.js'];
+  const html=read(prefix+'index.html'),sw=read(prefix+'sw.js');
+  for(const name of ['junior-core.js','junior-ui.js']){
+   const version=release.assetVersions[surface]['modules/'+name];
+   assert.equal(html.includes('./modules/'+name+'?v='),expected);
+   assert.equal(sw.includes('./modules/'+name+'?v='),expected);
+   if(expected){
+    assert.ok(html.includes('./modules/'+name+'?v='+version));
+    assert.ok(sw.includes('./modules/'+name+'?v='+version));
+    assert.deepEqual(read(prefix+'modules/'+name),read('preview/modules/'+name));
+   }
+  }
+  assert.equal(html.includes("showPlansPanel('junior')"),expected);
  }
- assert.ok(html.includes("showPlansPanel('junior')"));
- assert.ok(!read('index.html').includes("showPlansPanel('junior')"));
 });
 
 test('Junior uses the full-width programs tile and cached floor crunch art',()=>{
@@ -98,4 +106,14 @@ test('Junior uses the full-width programs tile and cached floor crunch art',()=>
  assert.ok(ui.includes("step.id==='cali-33'?'seed-95':step.id"));
  assert.ok(sw.includes('./assets/graphics-r6/seed-95.webp'));
  assert.ok(fs.statSync(path.join(__dirname,'../preview/assets/graphics-r6/seed-95.webp')).size>0);
+});
+
+test('Production and preview Junior history namespaces remain independent',()=>{
+ const release=require('./release-expectations.json');
+ if(!release.assetVersions.production['modules/junior-core.js'])return;
+ const prod=require('../modules/junior-core.js'),storage=memory();
+ const a=prod.historyStore(storage,'moja-silownia-v01'),b=junior.historyStore(storage,'moja-silownia-preview-v01');
+ const entry=junior.summarize(engine,complete(0),0,id);
+ a.save(entry);assert.deepEqual(a.list(),[entry]);assert.deepEqual(b.list(),[]);
+ b.save({...entry,completed:10});assert.deepEqual(a.list(),[entry]);assert.equal(b.list()[0].completed,10);
 });

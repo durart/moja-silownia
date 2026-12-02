@@ -85,6 +85,15 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.locator('.atv-output').getAttribute('data-atv-reason'),'no_direct_exposure');assert.deepEqual(await snapshot(),before);
  }
  if(require('./release-expectations.json').assetVersions.production['modules/coach-core.js']){await page.evaluate(()=>tab('dashboard'));await page.locator('#coach-analyze').click();assert.ok(await page.locator('#coach-output li').count()>0);assert.deepEqual(await snapshot(),before);}
+ const juniorEnabled=!!require('./release-expectations.json').assetVersions.production['modules/junior-core.js'];
+ const juniorHistory=await page.evaluate(enabled=>{
+  if(!enabled)return [];
+  const store=MojaJuniorCore.historyStore(localStorage,'moja-silownia-v01');
+  store.save({version:1,id:'12345678-1234-1234-1234-123456789abc',level:0,date:'2026-01-01T10:00:00.000Z',completed:11,total:11});
+  return store.list();
+ },juniorEnabled);
+ const juniorRaw=await page.evaluate(enabled=>enabled?localStorage.getItem('moja-silownia-v01:junior:12345678-1234-1234-1234-123456789abc'):null,juniorEnabled);
+ if(juniorEnabled)assert.equal(juniorHistory.length,1);
  console.log('Production '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
@@ -110,6 +119,18 @@ const server=http.createServer((req,res)=>{
  if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.production['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
  if(previous.version==='4.4.0'&&require('./release-expectations.json').assetVersions.production['modules/plan-optimizer-core.js']){assert.equal(await page.locator('#ipoReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaPlanOptimizer),'undefined');}
  if(previous.version==='4.5.0'&&require('./release-expectations.json').assetVersions.production['modules/coach-core.js']){assert.equal(await page.locator('#coachReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaCoach),'undefined');}
+ if(juniorEnabled){
+  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01:junior:12345678-1234-1234-1234-123456789abc')),juniorRaw);
+  await context.setOffline(false);root=candidate;
+  await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update();});
+  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,{},{timeout:60000});
+  await page.close();page=await context.newPage();await page.goto(url);
+  await page.waitForFunction(async name=>(await caches.keys()).includes(name)&&!(await caches.keys()).includes('moja-silownia-shell-rollback-test'),target.cache,{timeout:60000});
+  await page.reload();await page.waitForFunction(()=>!!window.MojaJuniorCore);
+  assert.deepEqual(await page.evaluate(()=>MojaJuniorCore.historyStore(localStorage,'moja-silownia-v01').list()),juniorHistory);
+  assert.deepEqual(await snapshot(),updated);
+  console.log('PASS Production Junior history retained through rollback and re-upgrade');
+ }
  console.log('Production rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
