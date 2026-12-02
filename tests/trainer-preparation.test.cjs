@@ -215,3 +215,58 @@ test('indexed history without a stated plan goal stays a reference, not an autom
  assert.equal(result.advice.ipeBlock,'invalid_target');
  assert.equal(result.advice.action,'maintain');
 });
+
+test('swap reuses only a unique explicit goal of the identical exercise, without weights or notes',()=>{
+ const {effectivePlanTarget,repetitionGoal}=require('../preview/assistant/trainer-preparation.js');
+ const destination={id:'B',exerciseIds:['other'],targets:[{sets:2,reps:'15-20',rir:1,weight:100}]};
+ const source={id:'A',exerciseIds:['bench'],targets:[{sets:2,reps:'8-12',rir:'2',weight:55,notes:'source'}]};
+ const before=JSON.stringify([destination,source]);
+ const goal=effectivePlanTarget(destination,0,'bench',[destination,source]);
+ assert.deepEqual(goal,{sets:2,setDetails:[{reps:'8-12',rir:2},{reps:'8-12',rir:2}],goalSource:'other_plan'});
+ assert.equal(repetitionGoal(goal),'8-12 powt.');
+ assert.deepEqual(effectivePlanTarget(destination,0,'bench',[destination,source,{...source,id:'C',targets:[{sets:2,reps:'10-15',rir:2}]}]),{sets:2});
+ assert.deepEqual(effectivePlanTarget({...destination,targets:[{sets:3}]},0,'bench',[source]),{sets:3});
+ assert.equal(JSON.stringify([destination,source]),before);
+});
+test('cross-plan IPE uses the standard donor, ignores recovery and retains safety gates',()=>{
+ const api=require('../preview/assistant/trainer-preparation.js');
+ const dest={id:'B',exerciseIds:['other'],targets:[{sets:2,reps:'15-20',rir:1}]};
+ const source={id:'A',exerciseIds:['bench'],targets:[{sets:2,reps:'8-12',rir:2}]};
+ const plans=[dest,source],target=api.effectivePlanTarget(dest,0,'bench',plans);
+ const sample=(days,mode,weights,reps=[10,10],rir=4,planId='A')=>({date:new Date(Date.now()-days*86400000).toISOString(),sessionMode:mode,sets:weights.map((w,i)=>({...row(w,reps[i],rir),planId,planSlotIndex:0,planSetIndex:i}))});
+ const normal=sample(3,'standard',[60,70]), recovery=sample(1,'recovery',[30,30], [12,12],5,'B');
+ const args={exercise:{...exercise,equipmentStepKg:2.5},target,plans,planId:'B',slotIndex:0,sessions:[recovery,normal]};
+ const before=JSON.stringify(args);
+ const result=api.prepare(args);
+ assert.equal(result.advice.ipeBlock,null);
+ assert.equal(result.advice.historySource,'plan');
+ assert.equal(result.advice.action,'increase_reps');
+ assert.deepEqual(result.rows.map(r=>r.weight),[60,70]);
+ assert.equal(JSON.stringify(args),before);
+ for(const extra of [{activeFlag:'pain'},{preWorkout:{battery:10}},{sessionMode:'recovery'},{sessions:[recovery,{...normal,exerciseNotes:{bench:{flag:'equipment'}}}]},{sessions:[recovery,{...normal,sets:normal.sets.map(r=>({...r,rir:null}))}]},{sessions:[recovery,{...normal,sets:normal.sets.slice(0,1)}]},{sessions:[recovery,{...normal,sets:normal.sets.map(r=>({...r,equipment:'Hantle'}))}]},{sessions:[recovery,sample(50,'standard',[60,70])]},{sessions:[recovery,{...normal,date:'invalid'}]},{sessions:[recovery,normal,sample(2,'standard',[60],[10],4,'B')]},{sessions:[recovery,normal,{...normal}]},{target:{sets:2,reps:'10-15',rir:2}},{suppressProgression:true},{manualSetCount:true},{protectedRows:[{edited:true}]}]){
+   const blocked=api.prepare({...args,...extra});
+   assert.ok(!['increase_reps','consider_increase'].includes(blocked.advice.action),JSON.stringify(extra));
+ }
+ const below=api.prepare({...args,sessions:[recovery,sample(3,'standard',[60,70],[10,6])]});
+ assert.equal(below.advice.historySource,'plan');
+ assert.equal(below.advice.action,'review');
+ assert.deepEqual(below.rows.map(r=>r.weight),[60,70]);
+ const top=sample(3,'standard',[60,70],[12,12]);
+ assert.notEqual(api.prepare({...args,sessions:[recovery,top]}).advice.action,'consider_increase');
+ const repeated=api.prepare({...args,sessions:[recovery,top,sample(6,'standard',[60,70],[12,12])]});
+ assert.equal(repeated.advice.action,'consider_increase');
+ assert.notEqual(api.prepare({...args,exercise,sessions:[recovery,top,sample(6,'standard',[60,70],[12,12])]}).advice.action,'consider_increase');
+ const manual={...normal,sets:normal.sets.map(({planId,planSlotIndex,planSetIndex,...r})=>({...r,manualSetIndex:planSetIndex}))};
+ const fromManual=api.prepare({...args,sessions:[recovery,manual]});
+ assert.equal(fromManual.advice.historySource,'manual');
+ assert.equal(fromManual.advice.action,'increase_reps');
+ const manualTop={...manual,sets:manual.sets.map(r=>({...r,reps:12}))};
+ assert.notEqual(api.prepare({...args,sessions:[manualTop,{...manualTop,date:new Date(Date.now()-6*86400000).toISOString()}]}).advice.action,'consider_increase');
+ const free=api.prepare({...args,planId:null,slotIndex:null,target:null,sessions:[normal]});
+ assert.equal(free.advice.historySource,'plan');
+ assert.equal(free.advice.action,'increase_reps');
+ const exact=sample(4,'standard',[50,55],[10,10],4,'B');
+ const same=api.prepare({...args,sessions:[recovery,normal,exact]});
+ assert.equal(same.advice.historySource,undefined);
+ assert.deepEqual(same.rows.map(r=>r.weight),[50,55]);
+});

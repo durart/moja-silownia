@@ -96,7 +96,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(async name=>!(await caches.keys()).some(k=>k.startsWith('moja-silownia-preview-shell-')&&k!==name),target.cache);
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
 
- if(target.version==='4.7.1-alpha.1'){
+ if(/^4\.7\.1-alpha\.[12]$/.test(target.version)){
   const fixture=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow'});
   try{
    const tab=await fixture.newPage();
@@ -129,6 +129,23 @@ const server=http.createServer((req,res)=>{
    assert.match(await card.locator('.plan-repetition-goal').textContent(),/cel powtórzeń nieustalony/);
    assert.equal(await card.locator('#r_0_0_w').inputValue(),'');
    assert.equal(await tab.evaluate(()=>JSON.stringify(state.sessions)),history);
+   if(target.version==='4.7.1-alpha.2'){
+    await tab.evaluate(()=>{
+     const plan=state.plans.find(p=>p.id===state.activePlan),id='history-fix-preacher';
+     state.plans.push({id:'history-fix-b',name:'Synthetic donor',exerciseIds:[id],targets:[{sets:2,reps:'8-12',rir:2}]});
+     plan.exerciseIds[0]='history-fix-replacement';plan.targets[0]={sets:2,reps:'15-20',rir:1};
+     state.workoutSwaps[0]=id;
+     const donor=state.sessions.find(s=>s.id==='standard-test');
+     donor.sets.forEach((r,i)=>{r.weight=i?40:30;r.reps=10;r.rir=4;});
+     renderPlanWorkout();
+    });
+    assert.match(await card.locator('.plan-repetition-goal').textContent(),/8-12 powt.*cel tego ćwiczenia z innego planu/);
+    assert.match(await card.locator('.advisor-primary-reason').textContent(),/Historia: to samo ćwiczenie w innym planie/);
+    assert.equal(await card.locator('#r_0_0_w').inputValue(),'30');
+    assert.equal(await card.locator('#r_0_0_r').inputValue(),'11');
+    assert.equal(await card.locator('#r_0_1_w').inputValue(),'40');
+    console.log('PASS cross-plan swapped goal and standard source progression in browser');
+   }
    console.log('PASS progression history fixture: standard reference, per-set goals, missing goal, swap and single notice');
   }finally{await fixture.close();}
  }

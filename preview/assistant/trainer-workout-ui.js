@@ -7,7 +7,7 @@
   function entry(id,slot,target,completed) {
     if(!drafts.active(state))return null;
     const swapped=Number.isInteger(slot)&&state.workoutSwaps?.[slot]===id;
-    if(swapped&&target)target=window.MojaTrainerPreparation.effectivePlanTarget(state.plans?.find(p=>p.id===state.activePlan),slot,id);
+    if(swapped&&target)target=window.MojaTrainerPreparation.effectivePlanTarget(state.plans?.find(p=>p.id===state.activePlan),slot,id,state.plans);
     const result=drafts.ensure(state,id,slot,target,completed);
     const modeChanged=drafts.refreshMode(state,id,slot,target,completed);
     if(result.changed||modeChanged)save();
@@ -58,7 +58,7 @@
     if(!card||!drafts.get(state,id,slot)?.advice?.ipeVersion)return;
     const completed=Number.isInteger(slot)?planSets(id,slot):manualSetRows(id);
     const plan=state.plans?.find(p=>p.id===state.activePlan);
-    const target=Number.isInteger(slot)?window.MojaTrainerPreparation.effectivePlanTarget(plan,slot,id):null;
+    const target=Number.isInteger(slot)?window.MojaTrainerPreparation.effectivePlanTarget(plan,slot,id,state.plans):null;
     const record=drafts.ensure(state,id,slot,target,completed).entry;
     if(!record)return;
     record.rows.forEach((value,i)=>{
@@ -92,7 +92,7 @@
       record.rows.forEach((value,i)=>{
         if(completed[i]||value?.edited)return;
         if(value.weight!==0){value.weight=0;changed=true;}
-        const target=Number.isInteger(slot)?window.MojaTrainerPreparation.effectivePlanTarget(state.plans.find(p=>p.id===state.activePlan),slot,id):null;
+        const target=Number.isInteger(slot)?window.MojaTrainerPreparation.effectivePlanTarget(state.plans.find(p=>p.id===state.activePlan),slot,id,state.plans):null;
         const lower=window.MojaTimedExercise.parseDurationTarget(target?.setDetails?.[i]?.reps??target?.reps)?.minSeconds??30;
         const current=value.targetDurationSeconds;
         if(Number.isInteger(current)&&current>lower){value.targetDurationSeconds=lower;if(value.durationSeconds!=null)value.durationSeconds=lower;changed=true;}
