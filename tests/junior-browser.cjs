@@ -32,7 +32,17 @@ const server=http.createServer((req,res)=>{
   });
   const show=async()=>{
    await page.evaluate(()=>{tab('plans');showPlansPanel('hub');});
-   await page.locator('#plansHub').getByRole('button',{name:/Junior/}).click();
+   const juniorTile=page.locator('#plansHub button[onclick*="junior"]');
+   const programsTile=page.locator('#plansHub button[onclick*="programs"]');
+   for(const width of [360,1100]){
+    await page.setViewportSize({width,height:844});
+    const juniorBox=await juniorTile.boundingBox(),programsBox=await programsTile.boundingBox();
+    assert.ok(juniorBox&&programsBox);
+    assert.ok(Math.abs(juniorBox.width-programsBox.width)<1);
+    assert.ok(Math.abs(juniorBox.height-programsBox.height)<1);
+   }
+   await page.setViewportSize({width:360,height:844});
+   await juniorTile.click();
   };
   await show();
   const host=page.locator('#juniorContent');
@@ -42,8 +52,16 @@ const server=http.createServer((req,res)=>{
   await host.getByLabel('Poziom trudności').selectOption('2');
   await host.getByLabel('Poziom trudności').selectOption('0');
   await host.getByRole('button',{name:'Rozpocznij trening'}).click();
+  async function checkCrunch(){
+   await host.getByText('4. Brzuszki krótkie',{exact:true}).waitFor();
+   const graphic=host.getByRole('img',{name:'Brzuszki krótkie',exact:true});
+   await graphic.waitFor();
+   assert.match(await graphic.getAttribute('src'),/seed-95\.webp$/);
+   await page.waitForFunction(()=>{const img=document.querySelector('#juniorContent img[alt="Brzuszki krótkie"]');return img?.complete&&img.naturalWidth>0;});
+  }
   for(let i=0;i<11;i++){
    await host.locator('h3').filter({hasText:/^\d+\./}).waitFor();
+   if(i===3)await checkCrunch();
    const timer=host.getByRole('button',{name:'Uruchom timer',exact:true});
    if(await timer.count()){
     await timer.click();
@@ -74,10 +92,15 @@ const server=http.createServer((req,res)=>{
   await host.getByRole('button',{name:'Pomiń ćwiczenie'}).click();
   await host.getByRole('button',{name:'Zakończ przerwę'}).click();
   await host.getByText('2. Przysiady',{exact:true}).waitFor();
+  for(let i=0;i<2;i++){
+   await host.getByRole('button',{name:'Pomiń ćwiczenie'}).click();
+   await host.getByRole('button',{name:'Zakończ przerwę'}).click();
+  }
+  await checkCrunch();
   await host.getByRole('button',{name:'Zakończ trening bez zapisu'}).click();
   assert.equal(await page.evaluate(()=>MojaJuniorCore.historyStore(localStorage,'moja-silownia-preview-v01').list().length),1);
   assert.deepEqual(errors,[]);
-  console.log('PASS Junior mobile, timers, history, isolation, export, offline and cancellation');
+  console.log('PASS Junior full-width tile on mobile and desktop, crunch graphic online/offline, timers, history, isolation, export and cancellation');
   await context.close();
  }finally{if(browser)await browser.close();server.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
