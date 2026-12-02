@@ -51,6 +51,7 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('v'+version),target.version,{timeout:60000});
  await page.waitForFunction(async name=>!(await caches.keys()).some(k=>k.startsWith('moja-silownia-shell-')&&k!==name),target.cache);
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-preview-shell-v70-4.1.3-alpha.6')));
+ if(target.version==='4.7.1')await require('./cross-plan-browser.cjs')(browser,url,target.version);
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings})));
  const assertEdited=async()=>{const row=await page.evaluate(()=>MojaTrainerDrafts.row(state,'seed-12',null,2));assert.equal(row.weight,37.5);assert.equal(row.reps,9);assert.equal(row.rir,null);assert.equal(row.edited,true);};
  assert.deepEqual(await snapshot(),before);await assertEdited();

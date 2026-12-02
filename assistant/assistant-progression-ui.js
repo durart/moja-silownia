@@ -42,9 +42,8 @@ function livePreparation(exerciseId,options){
  const plan=state.plans?.find(item=>item.id===state.activePlan);
  const slot=options.slotIndex;
  if(!exercise||state.activePlan!==options.planId||Number.isInteger(slot)&&(!plan||String(state.workoutSwaps?.[slot]??plan.exerciseIds?.[slot])!==String(exerciseId)))return null;
- let target=Number.isInteger(slot)?plan?.targets?.[slot]:null;
- if(target&&state.workoutSwaps?.[slot])target={sets:target.sets};
- return window.MojaTrainerPreparation.prepare({sessions:state.sessions,exercise,target,planId:state.activePlan,slotIndex:slot,plan,sessionMode:state.activeSessionMode,preWorkout:state.preWorkout,activeFlag:state.activeExerciseNotes?.[exerciseId]?.flag,legacyActive:!!state.startedAt&&!window.MojaTrainerDrafts?.active(state)});
+ const target=Number.isInteger(slot)?window.MojaTrainerPreparation.effectivePlanTarget(plan,slot,exerciseId,state.plans):null;
+ return window.MojaTrainerPreparation.prepare({sessions:state.sessions,exercise,target,planId:state.activePlan,slotIndex:slot,plan,plans:state.plans,sessionMode:state.activeSessionMode,preWorkout:state.preWorkout,activeFlag:state.activeExerciseNotes?.[exerciseId]?.flag,legacyActive:!!state.startedAt&&!window.MojaTrainerDrafts?.active(state)});
 }
 function rowSignature(input){
  return JSON.stringify([...(input.closest('.hevy-set')?.querySelectorAll('input,select')||[])].map(field=>[field.id,field.value]));
@@ -58,16 +57,16 @@ function directMeta(view){
 }
 function renderIpeDetails(box,view){
  box.querySelector('.ipe-direct-summary')?.remove();
- if(!view)return;
+ box.querySelector('.ipe-details')?.remove();
+ // The primary reason already displays the notice for a blocked or empty decision.
+ if(!view||!view.items.length)return;
  const summary=document.createElement('div');summary.className='ipe-direct-summary advisor-progression-weight';
  for(const item of view.items){
   const line=document.createElement('div');
   const action={increase_weight:'Zwiększ ciężar',increase_reps:'Zwiększ powtórzenia',hold:'Utrzymaj',review:'Sprawdź'}[item.action];
   line.textContent=item.heading+' — '+action+'. '+item.previous+(item.today?' → '+item.today:'');summary.append(line);
  }
- if(!view.items.length)summary.textContent=view.notice;
  box.querySelector('strong')?.insertAdjacentElement('afterend',summary);
- box.querySelector('.ipe-details')?.remove();
  const details=document.createElement('div');details.className='ipe-details';
  const notice=document.createElement('small');notice.className='ipe-notice';notice.textContent=view.notice;details.append(notice);
  for(const item of view.items){
@@ -80,6 +79,9 @@ function renderIpeDetails(box,view){
   details.append(row);
  }
  const anchor=box.querySelector('.advisor-primary-reason');if(anchor)anchor.insertAdjacentElement('afterend',details);else box.append(details);
+}
+function historySource(result){
+ return result.historySource==='plan'?' Historia: to samo ćwiczenie w innym planie.':result.historySource==='manual'?' Historia: to samo ćwiczenie w treningu dowolnym.':'';
 }
 function makeCard(exerciseId,options={}){
  const exercise=state.exercises?.find(item=>String(item.id)===String(exerciseId));
@@ -97,7 +99,7 @@ function makeCard(exerciseId,options={}){
  const title=document.createElement('strong');title.textContent=meta.label;
  const reason=document.createElement('p');reason.className='advisor-primary-reason';reason.textContent=!result.ipeVersion&&prepared&&reasons[prepared.reason]?reasons[prepared.reason]+' '+result.reason:result.reason;
  box.append(eyebrow,title,reason);
- if(view){if(!view.items.length)reason.textContent=view.notice;renderIpeDetails(box,view);}
+ if(view){if(!view.items.length)reason.textContent=view.notice;reason.textContent+=historySource(result);renderIpeDetails(box,view);}
  if(result.action==='consider_increase'&&Number.isFinite(result.increment)&&(!prepared||prepared.reason==='progression')){
   const detail=document.createElement('small');
   detail.textContent='Ścieżka: '+({FAST_TRACK_1_SESSION:'szybka',ACCELERATED_2_SESSIONS:'przyspieszona',E1RM_TREND_CONFIRMED:'trend e1RM',REPS_TREND_CONFIRMED:'trend powtórzeń',STANDARD_3_SESSIONS:'standardowa'}[result.path]||'standardowa')+' • sugerowany skok: +'+result.increment+' kg';
@@ -203,7 +205,7 @@ function refreshAdvice(card,result,rows){
  const box=card?.querySelector('.advisor-progression');if(!box)return;
  const view=window.MojaAdaptiveExplanation?.ipeView(result,{applied:true,rows});
  const meta=view?directMeta(view):guidance(result),title=box.querySelector('strong'),reason=box.querySelector('p');
- if(title)title.textContent=meta.label;if(reason)reason.textContent=view&&!view.items.length?view.notice:result.reason;
+ if(title)title.textContent=meta.label;if(reason)reason.textContent=(view&&!view.items.length?view.notice:result.reason)+historySource(result);
  renderIpeDetails(box,view);
  for(const tone of ['progress','steady','caution','neutral'])box.classList.toggle('advisor-'+tone,tone===meta.tone);
 }

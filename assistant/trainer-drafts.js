@@ -116,7 +116,7 @@
     if (!exercise) return {entry:null,changed:false};
     const changedEquipment=equipmentChanged(existing,exercise);
     const prepared=preparation.prepare({sessions:state.sessions,exercise,target,sessionMode:state.activeSessionMode,
-      preWorkout:state.preWorkout,activeFlag:changedEquipment?'equipment':state.activeExerciseNotes?.[id]?.flag,planId:state.activePlan,slotIndex:slot,plan:assessmentPlan(state),adaptiveRecovery:state.preWorkout?.adaptiveRecovery===true,suppressProgression:!settings(state).weights||!settings(state).reps,protectedRows:protectedRows(existing,completed),manualSetCount:existing?.manualSetCount===true});
+      preWorkout:state.preWorkout,activeFlag:changedEquipment?'equipment':state.activeExerciseNotes?.[id]?.flag,planId:state.activePlan,slotIndex:slot,plan:assessmentPlan(state),plans:state.plans,adaptiveRecovery:state.preWorkout?.adaptiveRecovery===true,suppressProgression:!settings(state).weights||!settings(state).reps,protectedRows:protectedRows(existing,completed),manualSetCount:existing?.manualSetCount===true});
     const prefs=settings(state);
     if(compatible){
       // Re-evaluate untouched suggestions; no history, completed set, or manual edit is rewritten.
@@ -205,7 +205,7 @@
     if (!exercise) return false;
     const changedEquipment=equipmentChanged(entry,exercise);
     const prepared=preparation.prepare({sessions:state.sessions,exercise,target,sessionMode:state.activeSessionMode,
-      preWorkout:state.preWorkout,activeFlag:changedEquipment?'equipment':state.activeExerciseNotes?.[id]?.flag,planId:state.activePlan,slotIndex:slot,plan:assessmentPlan(state),adaptiveRecovery:state.preWorkout?.adaptiveRecovery===true,suppressProgression:!settings(state).weights||!settings(state).reps,protectedRows:protectedRows(entry,completed),manualSetCount:entry.manualSetCount===true});
+      preWorkout:state.preWorkout,activeFlag:changedEquipment?'equipment':state.activeExerciseNotes?.[id]?.flag,planId:state.activePlan,slotIndex:slot,plan:assessmentPlan(state),plans:state.plans,adaptiveRecovery:state.preWorkout?.adaptiveRecovery===true,suppressProgression:!settings(state).weights||!settings(state).reps,protectedRows:protectedRows(entry,completed),manualSetCount:entry.manualSetCount===true});
     const prefs=settings(state);
     const adaptiveResize=state.preWorkout?.adaptiveRecovery===true||entry.adaptiveResized===true;
     const desired=prefs.sets&&adaptiveResize&&!entry.manualSetCount?prepared.rows.length:entry.rows.length;

@@ -43,3 +43,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/legacy-preview"
           git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-preview"
           LEGACY_APP="$RUNNER_TEMP/legacy-preview" node tests/preview-upgrade-browser.cjs
+      - name: Verify production 4.7.0 upgrade and rollback before promotion
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          if node -e 'process.exit(require("./tests/release-expectations.json").surfaces.production.version === "4.7.1" ? 0 : 1)'; then
+            LEGACY_VERSION=4.7.0 LEGACY_APP="$RUNNER_TEMP/legacy-preview" node tests/upgrade-browser.cjs
+          fi
