@@ -58,16 +58,16 @@ function directMeta(view){
 }
 function renderIpeDetails(box,view){
  box.querySelector('.ipe-direct-summary')?.remove();
- box.querySelector('.ipe-details')?.remove();
- // The primary reason already displays the notice for a blocked or empty decision.
- if(!view||!view.items.length)return;
+ if(!view)return;
  const summary=document.createElement('div');summary.className='ipe-direct-summary advisor-progression-weight';
  for(const item of view.items){
   const line=document.createElement('div');
   const action={increase_weight:'Zwiększ ciężar',increase_reps:'Zwiększ powtórzenia',hold:'Utrzymaj',review:'Sprawdź'}[item.action];
   line.textContent=item.heading+' — '+action+'. '+item.previous+(item.today?' → '+item.today:'');summary.append(line);
  }
+ if(!view.items.length)summary.textContent=view.notice;
  box.querySelector('strong')?.insertAdjacentElement('afterend',summary);
+ box.querySelector('.ipe-details')?.remove();
  const details=document.createElement('div');details.className='ipe-details';
  const notice=document.createElement('small');notice.className='ipe-notice';notice.textContent=view.notice;details.append(notice);
  for(const item of view.items){

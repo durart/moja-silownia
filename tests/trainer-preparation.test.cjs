@@ -141,13 +141,14 @@ test('boolean and fractional RIR do not authorize progression',()=>{
 });
 
 
+const preparePreview = require('../preview/assistant/trainer-preparation.js').prepare;
 test('recovery-only exact slot does not hide a standard reference or authorize cross-plan escalation',()=>{
  const target={sets:2,reps:'8–12',rir:2};
  const indexed=(planId,weight)=>[0,1].map(i=>({...row(weight),planId,planSlotIndex:0,planSetIndex:i}));
  const dated=(days,sets,sessionMode)=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
  const sessions=[dated(1,indexed(17,40),'recovery'),dated(3,indexed(18,70),'standard')];
  const before=JSON.stringify(sessions);
- const result=prepare({exercise,target,sessions,planId:17,slotIndex:0});
+ const result=preparePreview({exercise,target,sessions,planId:17,slotIndex:0});
  assert.deepEqual(result.rows.map(r=>r.weight),[70,70]);
  assert.equal(result.advice.ipeBlock,'different_context');
  assert.equal(result.advice.action,'maintain');
@@ -160,13 +161,29 @@ test('same-slot standard IPE decision is unchanged by a lighter recovery workout
  const dated=(days,sets,sessionMode)=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
  const sessions=[dated(3,indexed(70),'standard'),dated(6,indexed(70),'standard')];
  const args={exercise,target,planId:17,slotIndex:0};
- const baseline=prepare({...args,sessions});
+ const baseline=preparePreview({...args,sessions});
  assert.equal(baseline.advice.ipeBlock,null);
  const recovery=dated(1,indexed(40).slice(0,1),'recovery');
- const actual=prepare({...args,sessions:[recovery,...sessions]});
+ const actual=preparePreview({...args,sessions:[recovery,...sessions]});
  assert.deepEqual(actual.rows,baseline.rows);
  assert.deepEqual(actual.advice.decisions,baseline.advice.decisions);
- const flagged=prepare({...args,sessions:[{...recovery,exerciseNotes:{bench:{flag:'pain'}}},...sessions]});
+ const flagged=preparePreview({...args,sessions:[{...recovery,exerciseNotes:{bench:{flag:'pain'}}},...sessions]});
  assert.equal(flagged.advice.ipeBlock,'flag');
  assert.ok(flagged.rows.every(r=>r.weight===null));
+});
+
+test('blocked IPE advice renders the notice once and clears stale detailed recommendations',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+ const explanation=require('../preview/assistant/adaptive-explanation.js');
+ const title={},primary={}; let removed=0;
+ const old={remove(){removed++;}};
+ const box={querySelector(selector){return ({strong:title,p:primary,'.ipe-direct-summary':old,'.ipe-details':old})[selector];},classList:{toggle(){}}};
+ const window={MojaAdaptiveExplanation:explanation};
+ const document={readyState:'loading',addEventListener(){},createElement(){throw Error('Blocked notice must not create duplicate elements');}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../preview/assistant/assistant-progression-ui.js'),'utf8'),{window,document});
+ const advice={ipeVersion:'ipe-1',ipeBlock:'different_context',reason:'context',decisions:[]};
+ window.MojaAdvisorProgressionUI.refreshAdvice({querySelector:()=>box},advice,[]);
+ assert.equal(title.textContent,'Progresja wstrzymana');
+ assert.equal(primary.textContent,explanation.ipeView(advice).notice);
+ assert.equal(removed,2);
 });

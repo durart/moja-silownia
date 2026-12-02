@@ -47,8 +47,6 @@
     const scoped=context.planId!=null&&Number.isInteger(context.slotIndex);
     const matches=row=>row?.exerciseId===id&&(scoped?row.planId===context.planId&&row.planSlotIndex===context.slotIndex:row.planId==null&&row.planSlotIndex==null);
     const hasExact=scoped&&source.some(s=>Array.isArray(s?.sets)&&s.sets.some(matches));
-    // Recovery-only exact rows must not hide a standard reference from another context.
-    const hasExactStandard=scoped&&source.some(s=>s.sessionMode!=='recovery'&&Array.isArray(s?.sets)&&s.sets.some(matches));
     return source
       .filter(s => typeof s?.date === 'string' && Number.isFinite(Date.parse(s.date)) && Date.parse(s.date)<=Date.now())
       .map(s => {
@@ -56,7 +54,7 @@
         if(!scoped){
           const keys=new Set(sets.map(safety.contextKey));
           if(keys.size>1||keys.has('ambiguous'))sets=[];
-        }else if(s.sessionMode==='recovery'?hasExact:hasExactStandard)sets=sets.filter(matches);
+        }else if(hasExact)sets=sets.filter(matches);
         else if (context.planId != null && Number.isInteger(context.slotIndex)) {
           const samePlan = sets.filter(row => row.planId === context.planId);
           if (samePlan.length) sets = samePlan.filter(row => row.planSlotIndex === context.slotIndex);
