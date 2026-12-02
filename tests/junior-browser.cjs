@@ -20,16 +20,19 @@ const server=http.createServer((req,res)=>{
   const context=await browser.newContext({viewport:{width:360,height:844},serviceWorkers:'allow',acceptDownloads:true});
   const page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));page.on('dialog',dialog=>dialog.accept());
-  const url='http://127.0.0.1:'+server.address().port+'/preview/';
+  const production=process.env.JUNIOR_SURFACE==='production';
+  const namespace=production?'moja-silownia-v01':'moja-silownia-preview-v01';
+  const other=production?'moja-silownia-preview-v01':'moja-silownia-v01';
+  const url='http://127.0.0.1:'+server.address().port+(production?'/':'/preview/');
   await page.goto(url);
   await page.waitForFunction(()=>window.MojaJunior&&window.MojaPrograms&&!document.querySelector('main').inert);
   await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
   await page.reload();
   await page.waitForFunction(()=>window.MojaJunior&&!document.querySelector('main').inert&&navigator.serviceWorker.controller);
-  const adult=await page.evaluate(()=>{
-   localStorage.setItem('moja-silownia-v01','production-sentinel');
+  const adult=await page.evaluate(other=>{
+   localStorage.setItem(other,'other-surface-sentinel');
    return JSON.stringify({plans:state.plans,sessions:state.sessions,active:state.active});
-  });
+  },other);
   const show=async()=>{
    await page.evaluate(()=>{tab('plans');showPlansPanel('hub');});
    const juniorTile=page.locator('#plansHub button[onclick*="junior"]');
@@ -79,8 +82,8 @@ const server=http.createServer((req,res)=>{
   }
   await host.getByText('Historia Junior zapisana.',{exact:true}).waitFor();
   assert.equal(await page.evaluate(()=>JSON.stringify({plans:state.plans,sessions:state.sessions,active:state.active})),adult);
-  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'production-sentinel');
-  const stored=await page.evaluate(()=>MojaJuniorCore.historyStore(localStorage,'moja-silownia-preview-v01').list());
+  assert.equal(await page.evaluate(other=>localStorage.getItem(other),other),'other-surface-sentinel');
+  const stored=await page.evaluate(namespace=>MojaJuniorCore.historyStore(localStorage,namespace).list(),namespace);
   assert.equal(stored.length,1);assert.equal(stored[0].completed,11);
   const download=page.waitForEvent('download');await host.getByRole('button',{name:'Eksport historii Junior (JSON)'}).click();
   assert.equal((await download).suggestedFilename(),'junior-history.json');
@@ -98,7 +101,7 @@ const server=http.createServer((req,res)=>{
   }
   await checkCrunch();
   await host.getByRole('button',{name:'Zakończ trening bez zapisu'}).click();
-  assert.equal(await page.evaluate(()=>MojaJuniorCore.historyStore(localStorage,'moja-silownia-preview-v01').list().length),1);
+  assert.equal(await page.evaluate(namespace=>MojaJuniorCore.historyStore(localStorage,namespace).list().length,namespace),1);
   assert.deepEqual(errors,[]);
   console.log('PASS Junior full-width tile on mobile and desktop, crunch graphic online/offline, timers, history, isolation, export and cancellation');
   await context.close();
