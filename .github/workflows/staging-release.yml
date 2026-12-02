@@ -31,6 +31,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify Junior browser and offline isolation
         run: node tests/junior-browser.cjs
+      - name: Verify production Junior when promoted
+        run: |
+          if node -e 'process.exit(require("./tests/release-expectations.json").assetVersions.production["modules/junior-core.js"] ? 0 : 1)'; then
+            JUNIOR_SURFACE=production node tests/junior-browser.cjs
+          fi
       - name: Verify preview upgrade and rollback against the previous preview
         run: |
           mkdir -p "$RUNNER_TEMP/legacy-preview"
