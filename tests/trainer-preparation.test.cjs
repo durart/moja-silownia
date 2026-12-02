@@ -139,3 +139,150 @@ test('boolean and fractional RIR do not authorize progression',()=>{
   assert.equal(make([row(75,8,rir),row(75,8,rir),row(75,8,rir)],{target}).rows[0].weight,75);
  }
 });
+
+
+const preparePreview = require('../preview/assistant/trainer-preparation.js').prepare;
+test('recovery-only exact slot does not hide a standard reference or authorize cross-plan escalation',()=>{
+ const target={sets:2,reps:'8–12',rir:2};
+ const indexed=(planId,weight)=>[0,1].map(i=>({...row(weight),planId,planSlotIndex:0,planSetIndex:i}));
+ const dated=(days,sets,sessionMode)=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
+ const sessions=[dated(1,indexed(17,40),'recovery'),dated(3,indexed(18,70),'standard')];
+ const before=JSON.stringify(sessions);
+ const result=preparePreview({exercise,target,sessions,planId:17,slotIndex:0});
+ assert.deepEqual(result.rows.map(r=>r.weight),[70,70]);
+ assert.equal(result.advice.ipeBlock,'different_context');
+ assert.equal(result.advice.action,'maintain');
+ assert.equal(JSON.stringify(sessions),before);
+});
+
+test('same-slot standard IPE decision is unchanged by a lighter recovery workout',()=>{
+ const target={sets:2,reps:'8–12',rir:2};
+ const indexed=(weight)=>[0,1].map(i=>({...row(weight),planId:17,planSlotIndex:0,planSetIndex:i}));
+ const dated=(days,sets,sessionMode)=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
+ const sessions=[dated(3,indexed(70),'standard'),dated(6,indexed(70),'standard')];
+ const args={exercise,target,planId:17,slotIndex:0};
+ const baseline=preparePreview({...args,sessions});
+ assert.equal(baseline.advice.ipeBlock,null);
+ const recovery=dated(1,indexed(40).slice(0,1),'recovery');
+ const actual=preparePreview({...args,sessions:[recovery,...sessions]});
+ assert.deepEqual(actual.rows,baseline.rows);
+ assert.deepEqual(actual.advice.decisions,baseline.advice.decisions);
+ const flagged=preparePreview({...args,sessions:[{...recovery,exerciseNotes:{bench:{flag:'pain'}}},...sessions]});
+ assert.equal(flagged.advice.ipeBlock,'flag');
+ assert.ok(flagged.rows.every(r=>r.weight===null));
+});
+
+test('blocked IPE advice renders the notice once and clears stale detailed recommendations',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+ const explanation=require('../preview/assistant/adaptive-explanation.js');
+ const title={},primary={}; let removed=0;
+ const old={remove(){removed++;}};
+ const box={querySelector(selector){return ({strong:title,p:primary,'.ipe-direct-summary':old,'.ipe-details':old})[selector];},classList:{toggle(){}}};
+ const window={MojaAdaptiveExplanation:explanation};
+ const document={readyState:'loading',addEventListener(){},createElement(){throw Error('Blocked notice must not create duplicate elements');}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../preview/assistant/assistant-progression-ui.js'),'utf8'),{window,document});
+ const advice={ipeVersion:'ipe-1',ipeBlock:'different_context',reason:'context',decisions:[]};
+ window.MojaAdvisorProgressionUI.refreshAdvice({querySelector:()=>box},advice,[]);
+ assert.equal(title.textContent,'Progresja wstrzymana');
+ assert.equal(primary.textContent,explanation.ipeView(advice).notice);
+ assert.equal(removed,2);
+});
+
+test('plan goal display distinguishes explicit per-set goals, shared targets and absent targets',()=>{
+ const {repetitionGoal,effectivePlanTarget}=require('../preview/assistant/trainer-preparation.js');
+ assert.equal(repetitionGoal({sets:2,reps:'8–12'}),'8–12 powt.');
+ assert.equal(repetitionGoal({sets:2,setDetails:[{reps:'8-10'},{reps:'10-12'}]}),'8-10 / 10-12 powt. (wg serii)');
+ assert.equal(repetitionGoal({sets:2,setDetails:[{reps:'8-10'},{reps:'8-10'}]}),'8-10 powt.');
+ assert.equal(repetitionGoal({sets:2,setDetails:[{reps:'8-10'},{}]}),'8-10 / brak celu powt. (wg serii)');
+ assert.equal(repetitionGoal({sets:2,reps:'10/strona'}),'10/strona powt.');
+ assert.equal(repetitionGoal({sets:2,reps:'10/12'}),'10 / 12 powt. (wg serii)');
+ for(const target of [{sets:2},{sets:2,reps:'—'},{sets:2,reps:'0'},{sets:2,reps:'45 s'}])assert.equal(repetitionGoal(target),null);
+ const plan={exerciseIds:['bench'],targets:[{sets:2,reps:'8–12',weight:70,rir:2,setDetails:[{reps:'10',rir:2}]}]};
+ const before=JSON.stringify(plan);
+ assert.equal(effectivePlanTarget(plan,0,'bench'),plan.targets[0]);
+ assert.deepEqual(effectivePlanTarget(plan,0,'replacement'),{sets:2});
+ assert.equal(repetitionGoal(effectivePlanTarget(plan,0,'replacement')),null);
+ assert.equal(JSON.stringify(plan),before);
+});
+
+test('indexed history without a stated plan goal stays a reference, not an automatic prescription',()=>{
+ const target={sets:2};
+ const indexed=[0,1].map(i=>({...row(70,12,4),planId:17,planSlotIndex:0,planSetIndex:i}));
+ const sessions=[{date:new Date(Date.now()-86400000).toISOString(),sessionMode:'standard',sets:indexed}];
+ const result=preparePreview({exercise,target,sessions,planId:17,slotIndex:0});
+ assert.deepEqual(result.rows.map(r=>r.weight),[70,70]);
+ assert.deepEqual(result.rows.map(r=>r.reps),[12,12]);
+ assert.equal(result.advice.ipeBlock,'invalid_target');
+ assert.equal(result.advice.action,'maintain');
+});
+
+test('swap reuses only a unique explicit goal of the identical exercise, without weights or notes',()=>{
+ const {effectivePlanTarget,repetitionGoal}=require('../preview/assistant/trainer-preparation.js');
+ const destination={id:'B',exerciseIds:['other'],targets:[{sets:2,reps:'15-20',rir:1,weight:100}]};
+ const source={id:'A',exerciseIds:['bench'],targets:[{sets:2,reps:'8-12',rir:'2',weight:55,notes:'source'}]};
+ const before=JSON.stringify([destination,source]);
+ const goal=effectivePlanTarget(destination,0,'bench',[destination,source]);
+ assert.deepEqual(goal,{sets:2,setDetails:[{reps:'8-12',rir:2},{reps:'8-12',rir:2}],goalSource:'other_plan'});
+ assert.equal(repetitionGoal(goal),'8-12 powt.');
+ assert.deepEqual(effectivePlanTarget(destination,0,'bench',[destination,source,{...source,id:'C',targets:[{sets:2,reps:'10-15',rir:2}]}]),{sets:2});
+ assert.deepEqual(effectivePlanTarget({...destination,targets:[{sets:3}]},0,'bench',[source]),{sets:3});
+ assert.equal(JSON.stringify([destination,source]),before);
+});
+test('cross-plan IPE uses the standard donor, ignores recovery and retains safety gates',()=>{
+ const api=require('../preview/assistant/trainer-preparation.js');
+ const dest={id:'B',exerciseIds:['other'],targets:[{sets:2,reps:'15-20',rir:1}]};
+ const source={id:'A',exerciseIds:['bench'],targets:[{sets:2,reps:'8-12',rir:2}]};
+ const plans=[dest,source],target=api.effectivePlanTarget(dest,0,'bench',plans);
+ const sample=(days,mode,weights,reps=[10,10],rir=4,planId='A')=>({date:new Date(Date.now()-days*86400000).toISOString(),sessionMode:mode,sets:weights.map((w,i)=>({...row(w,reps[i],rir),planId,planSlotIndex:0,planSetIndex:i}))});
+ const normal=sample(3,'standard',[60,70]), recovery=sample(1,'recovery',[30,30], [12,12],5,'B');
+ const args={exercise:{...exercise,equipmentStepKg:2.5},target,plans,planId:'B',slotIndex:0,sessions:[recovery,normal]};
+ const before=JSON.stringify(args);
+ const result=api.prepare(args);
+ assert.equal(result.advice.ipeBlock,null);
+ assert.equal(result.advice.historySource,'plan');
+ assert.equal(result.advice.action,'increase_reps');
+ assert.deepEqual(result.rows.map(r=>r.weight),[60,70]);
+ assert.equal(JSON.stringify(args),before);
+ for(const extra of [{activeFlag:'pain'},{preWorkout:{battery:10}},{sessionMode:'recovery'},{sessions:[recovery,{...normal,exerciseNotes:{bench:{flag:'equipment'}}}]},{sessions:[recovery,{...normal,sets:normal.sets.map(r=>({...r,rir:null}))}]},{sessions:[recovery,{...normal,sets:normal.sets.slice(0,1)}]},{sessions:[recovery,{...normal,sets:normal.sets.map(r=>({...r,equipment:'Hantle'}))}]},{sessions:[recovery,sample(50,'standard',[60,70])]},{sessions:[recovery,{...normal,date:'invalid'}]},{sessions:[recovery,normal,sample(2,'standard',[60],[10],4,'B')]},{sessions:[recovery,normal,{...normal}]},{target:{sets:2,reps:'10-15',rir:2}},{suppressProgression:true},{manualSetCount:true},{protectedRows:[{edited:true}]}]){
+   const blocked=api.prepare({...args,...extra});
+   assert.ok(!['increase_reps','consider_increase'].includes(blocked.advice.action),JSON.stringify(extra));
+ }
+ const below=api.prepare({...args,sessions:[recovery,sample(3,'standard',[60,70],[10,6])]});
+ assert.equal(below.advice.historySource,'plan');
+ assert.equal(below.advice.action,'review');
+ assert.deepEqual(below.rows.map(r=>r.weight),[60,70]);
+ const top=sample(3,'standard',[60,70],[12,12]);
+ assert.notEqual(api.prepare({...args,sessions:[recovery,top]}).advice.action,'consider_increase');
+ const repeated=api.prepare({...args,sessions:[recovery,top,sample(6,'standard',[60,70],[12,12])]});
+ assert.equal(repeated.advice.action,'consider_increase');
+ assert.notEqual(api.prepare({...args,exercise,sessions:[recovery,top,sample(6,'standard',[60,70],[12,12])]}).advice.action,'consider_increase');
+ const manual={...normal,sets:normal.sets.map(({planId,planSlotIndex,planSetIndex,...r})=>({...r,manualSetIndex:planSetIndex}))};
+ const fromManual=api.prepare({...args,sessions:[recovery,manual]});
+ assert.equal(fromManual.advice.historySource,'manual');
+ assert.equal(fromManual.advice.action,'increase_reps');
+ const manualTop={...manual,sets:manual.sets.map(r=>({...r,reps:12}))};
+ assert.notEqual(api.prepare({...args,sessions:[manualTop,{...manualTop,date:new Date(Date.now()-6*86400000).toISOString()}]}).advice.action,'consider_increase');
+ const free=api.prepare({...args,planId:null,slotIndex:null,target:null,sessions:[normal]});
+ assert.equal(free.advice.historySource,'plan');
+ assert.equal(free.advice.action,'increase_reps');
+ const exact=sample(4,'standard',[50,55],[10,10],4,'B');
+ const same=api.prepare({...args,sessions:[recovery,normal,exact]});
+ assert.equal(same.advice.historySource,undefined);
+ assert.deepEqual(same.rows.map(r=>r.weight),[50,55]);
+});
+
+test('cross-plan uniform load increases require both complete performances at the upper goal',()=>{
+ const api=require('../preview/assistant/trainer-preparation.js');
+ const target={sets:2,reps:'8-12',rir:2};
+ const plans=[{id:'A',exerciseIds:['bench'],targets:[target]},{id:'B',exerciseIds:['bench'],targets:[target]}];
+ const sample=(days,reps)=>({date:new Date(Date.now()-days*86400000).toISOString(),sessionMode:'standard',
+ sets:reps.map((n,i)=>({...row(60,n,4),planId:'A',planSlotIndex:0,planSetIndex:i}))});
+ const args={exercise:{...exercise,equipmentStepKg:2.5},target,plans,planId:'B',slotIndex:0};
+ const first=sample(2,[12,12]);
+ const mixed=api.prepare({...args,sessions:[first,sample(4,[12,10])]});
+ assert.deepEqual(mixed.rows.map(r=>r.weight),[60,60]);
+ assert.equal(mixed.advice.action,'maintain');
+ const confirmed=api.prepare({...args,sessions:[first,sample(4,[12,12])]});
+ assert.deepEqual(confirmed.rows.map(r=>r.weight),[62.5,62.5]);
+ assert.equal(confirmed.advice.action,'consider_increase');
+});

@@ -6,22 +6,52 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.0",
-      "cache": "moja-silownia-preview-shell-v98-4.7.0",
+      "version": "4.7.1-alpha.2",
+      "cache": "moja-silownia-preview-shell-v100-4.7.1-alpha.2",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "assistant/trainer-preparation.js": {
+      "production": "b224a5cdc46a8377a94971f7bf3f7173dcb684d1",
+      "preview": "db9c498c8d4f7cc6057e59d21c96f0f1c641408f"
+    },
+    "assistant/assistant-progression-ui.js": {
+      "production": "47e94e197044ac6b9b38a268df51c22693699934",
+      "preview": "52f81ec4503512f9624e6c5ead8f1d1a9d0d5f56"
+    },
+    "assistant/trainer-workout-ui.js": {
+      "production": "416c7c2355d15c7f67be5ce6427cc6abc3da62dd",
+      "preview": "38ccad6954c047f6cb1d68f91da214f398091aca"
+    },
+    "assistant/trainer-drafts.js": {
+      "production": "7bdd3d19b55101bed6fa04850a5ff8092571c1ea",
+      "preview": "3ad983d72cb4247c2d944a467c493b408c546baa"
+    }
+  },
   "integrity": {
-    "productionRef": "0e342174bb54b8c476ea0ce41134434be94aa336",
-    "previewRef": "0e342174bb54b8c476ea0ce41134434be94aa336",
-    "stagingBaseRef": "d333143a92cdbeeff5c1dac0d077035ff51ac567",
-    "previousReleaseRef": "d333143a92cdbeeff5c1dac0d077035ff51ac567",
-    "stagingAllowedPaths": []
+    "productionRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
+    "previewRef": "ac508580c8d051abe80f37373510a9de2b76f1b8",
+    "stagingBaseRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
+    "previousReleaseRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
+    "stagingAllowedPaths": [
+      ".github/workflows/staging-release.yml",
+      "docs/cross-plan-progression-471.md",
+      "preview/assistant/assistant-progression-ui.js",
+      "preview/assistant/trainer-drafts.js",
+      "preview/assistant/trainer-preparation.js",
+      "preview/assistant/trainer-workout-ui.js",
+      "preview/index.html",
+      "preview/sw.js",
+      "tests/intelligent-progression-release-414.test.cjs",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/release-expectations.json",
+      "tests/trainer-preparation.test.cjs"
+    ]
   },
   "previousPreview": {
-    "version": "4.7.0-alpha.2",
-    "cache": "moja-silownia-preview-shell-v97-4.7.0-alpha.2"
+    "version": "4.7.0",
+    "cache": "moja-silownia-preview-shell-v98-4.7.0"
   },
   "assetVersions": {
     "production": {
@@ -66,17 +96,17 @@
     "preview": {
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
-      "assistant/assistant-progression-ui.js": 317,
+      "assistant/assistant-progression-ui.js": 318,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 318,
+      "assistant/trainer-preparation.js": 319,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 2,
       "assistant/intelligent-progression.js": 2,
       "assistant/intelligent-progression-history.js": 2,
-      "assistant/trainer-drafts.js": 318,
-      "assistant/trainer-workout-ui.js": 317,
+      "assistant/trainer-drafts.js": 319,
+      "assistant/trainer-workout-ui.js": 318,
       "assistant/assistant-progression.css": 2,
       "modules/exercise-knowledge-data.js": 1,
       "modules/exercise-knowledge-core.js": 1,
