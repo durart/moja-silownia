@@ -14,7 +14,7 @@
   "differences": {
     "assistant/trainer-preparation.js": {
       "production": "b224a5cdc46a8377a94971f7bf3f7173dcb684d1",
-      "preview": "a531286bb747576c1f07d6e800498be53b39044e"
+      "preview": "db9c498c8d4f7cc6057e59d21c96f0f1c641408f"
     },
     "assistant/assistant-progression-ui.js": {
       "production": "47e94e197044ac6b9b38a268df51c22693699934",
@@ -31,7 +31,7 @@
   },
   "integrity": {
     "productionRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
-    "previewRef": "2bfbc408384c946c396258b7065d4f33e0a0d1e2",
+    "previewRef": "ac508580c8d051abe80f37373510a9de2b76f1b8",
     "stagingBaseRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
     "previousReleaseRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
     "stagingAllowedPaths": [
