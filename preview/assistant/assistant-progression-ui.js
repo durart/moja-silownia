@@ -42,8 +42,7 @@ function livePreparation(exerciseId,options){
  const plan=state.plans?.find(item=>item.id===state.activePlan);
  const slot=options.slotIndex;
  if(!exercise||state.activePlan!==options.planId||Number.isInteger(slot)&&(!plan||String(state.workoutSwaps?.[slot]??plan.exerciseIds?.[slot])!==String(exerciseId)))return null;
- let target=Number.isInteger(slot)?plan?.targets?.[slot]:null;
- if(target&&state.workoutSwaps?.[slot])target={sets:target.sets};
+ const target=Number.isInteger(slot)?window.MojaTrainerPreparation.effectivePlanTarget(plan,slot,exerciseId):null;
  return window.MojaTrainerPreparation.prepare({sessions:state.sessions,exercise,target,planId:state.activePlan,slotIndex:slot,plan,sessionMode:state.activeSessionMode,preWorkout:state.preWorkout,activeFlag:state.activeExerciseNotes?.[exerciseId]?.flag,legacyActive:!!state.startedAt&&!window.MojaTrainerDrafts?.active(state)});
 }
 function rowSignature(input){

@@ -32,11 +32,31 @@
     const min = integer(match[1]), max = integer(match[2] ?? match[1]);
     return min && max && min <= max ? { min, max } : null;
   }
-  function targetRange(target, index) {
+  function targetRepValue(target, index) {
     const detail = target?.setDetails?.[index];
-    if (detail?.reps != null && detail.reps !== '') return repRange(detail.reps);
+    if (detail?.reps != null && detail.reps !== '') return detail.reps;
     const list = String(target?.reps ?? '').split(/\s*[,;]\s*|\s*\/\s*(?=\d)/);
-    return repRange(list.length > 1 ? list[index] : target?.reps);
+    return list.length > 1 ? list[index] : target?.reps;
+  }
+  function targetRange(target, index) {
+    return repRange(targetRepValue(target,index));
+  }
+  function effectivePlanTarget(plan, slot, exerciseId) {
+    const target=plan?.targets?.[slot];
+    return target&&plan.exerciseIds?.[slot]!==exerciseId?{sets:target.sets}:target;
+  }
+  // Display explicit plan targets only, never infer a prescription from historical repetitions.
+  function repetitionGoal(target) {
+    const count=integer(target?.sets)??(Array.isArray(target?.setDetails)?target.setDetails.length:0);
+    const label=raw=>{
+      const range=repRange(raw);
+      return range&&range.max<=10000?String(raw).trim():null;
+    };
+    if(count<1||count>MAX_SETS)return label(target?.reps)?label(target.reps)+' powt.':null;
+    const values=Array.from({length:count},(_,i)=>label(targetRepValue(target,i)));
+    if(values.every(v=>v===null))return null;
+    if(values.every(v=>v===values[0]))return values[0]+' powt.';
+    return values.map(v=>v??'brak celu').join(' / ')+' powt. (wg serii)';
   }
   function validRows(session, id) {
     return (Array.isArray(session?.sets) ? session.sets : []).filter(row =>
@@ -215,5 +235,5 @@
     }
     return { rows, advice, safetyReason:restriction, action: advice.action, reason: assisted || recentFlag || safety.flagNeedsReview(activeFlag) ? 'review' : isRecovery ? 'recovery' : restriction==='readiness' || restriction==='broad_decline' ? 'readiness' : restriction ? 'context_review' : applied || mayIncrease || advice.action === 'consider_decrease' ? 'progression' : reference ? 'history' : 'plan' };
   }
-  return Object.freeze({ prepare, repRange, readinessCaution, isTimedExercise:exercise=>timedCore?.measurementType(exercise)==='duration' });
+  return Object.freeze({ prepare, repRange, repetitionGoal, effectivePlanTarget, readinessCaution, isTimedExercise:exercise=>timedCore?.measurementType(exercise)==='duration' });
 });

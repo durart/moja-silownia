@@ -187,3 +187,31 @@ test('blocked IPE advice renders the notice once and clears stale detailed recom
  assert.equal(primary.textContent,explanation.ipeView(advice).notice);
  assert.equal(removed,2);
 });
+
+test('plan goal display distinguishes explicit per-set goals, shared targets and absent targets',()=>{
+ const {repetitionGoal,effectivePlanTarget}=require('../preview/assistant/trainer-preparation.js');
+ assert.equal(repetitionGoal({sets:2,reps:'8–12'}),'8–12 powt.');
+ assert.equal(repetitionGoal({sets:2,setDetails:[{reps:'8-10'},{reps:'10-12'}]}),'8-10 / 10-12 powt. (wg serii)');
+ assert.equal(repetitionGoal({sets:2,setDetails:[{reps:'8-10'},{reps:'8-10'}]}),'8-10 powt.');
+ assert.equal(repetitionGoal({sets:2,setDetails:[{reps:'8-10'},{}]}),'8-10 / brak celu powt. (wg serii)');
+ assert.equal(repetitionGoal({sets:2,reps:'10/strona'}),'10/strona powt.');
+ assert.equal(repetitionGoal({sets:2,reps:'10/12'}),'10 / 12 powt. (wg serii)');
+ for(const target of [{sets:2},{sets:2,reps:'—'},{sets:2,reps:'0'},{sets:2,reps:'45 s'}])assert.equal(repetitionGoal(target),null);
+ const plan={exerciseIds:['bench'],targets:[{sets:2,reps:'8–12',weight:70,rir:2,setDetails:[{reps:'10',rir:2}]}]};
+ const before=JSON.stringify(plan);
+ assert.equal(effectivePlanTarget(plan,0,'bench'),plan.targets[0]);
+ assert.deepEqual(effectivePlanTarget(plan,0,'replacement'),{sets:2});
+ assert.equal(repetitionGoal(effectivePlanTarget(plan,0,'replacement')),null);
+ assert.equal(JSON.stringify(plan),before);
+});
+
+test('indexed history without a stated plan goal stays a reference, not an automatic prescription',()=>{
+ const target={sets:2};
+ const indexed=[0,1].map(i=>({...row(70,12,4),planId:17,planSlotIndex:0,planSetIndex:i}));
+ const sessions=[{date:new Date(Date.now()-86400000).toISOString(),sessionMode:'standard',sets:indexed}];
+ const result=preparePreview({exercise,target,sessions,planId:17,slotIndex:0});
+ assert.deepEqual(result.rows.map(r=>r.weight),[70,70]);
+ assert.deepEqual(result.rows.map(r=>r.reps),[12,12]);
+ assert.equal(result.advice.ipeBlock,'invalid_target');
+ assert.equal(result.advice.action,'maintain');
+});
