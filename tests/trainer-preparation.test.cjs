@@ -139,3 +139,34 @@ test('boolean and fractional RIR do not authorize progression',()=>{
   assert.equal(make([row(75,8,rir),row(75,8,rir),row(75,8,rir)],{target}).rows[0].weight,75);
  }
 });
+
+
+test('recovery-only exact slot does not hide a standard reference or authorize cross-plan escalation',()=>{
+ const target={sets:2,reps:'8–12',rir:2};
+ const indexed=(planId,weight)=>[0,1].map(i=>({...row(weight),planId,planSlotIndex:0,planSetIndex:i}));
+ const dated=(days,sets,sessionMode)=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
+ const sessions=[dated(1,indexed(17,40),'recovery'),dated(3,indexed(18,70),'standard')];
+ const before=JSON.stringify(sessions);
+ const result=prepare({exercise,target,sessions,planId:17,slotIndex:0});
+ assert.deepEqual(result.rows.map(r=>r.weight),[70,70]);
+ assert.equal(result.advice.ipeBlock,'different_context');
+ assert.equal(result.advice.action,'maintain');
+ assert.equal(JSON.stringify(sessions),before);
+});
+
+test('same-slot standard IPE decision is unchanged by a lighter recovery workout',()=>{
+ const target={sets:2,reps:'8–12',rir:2};
+ const indexed=(weight)=>[0,1].map(i=>({...row(weight),planId:17,planSlotIndex:0,planSetIndex:i}));
+ const dated=(days,sets,sessionMode)=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
+ const sessions=[dated(3,indexed(70),'standard'),dated(6,indexed(70),'standard')];
+ const args={exercise,target,planId:17,slotIndex:0};
+ const baseline=prepare({...args,sessions});
+ assert.equal(baseline.advice.ipeBlock,null);
+ const recovery=dated(1,indexed(40).slice(0,1),'recovery');
+ const actual=prepare({...args,sessions:[recovery,...sessions]});
+ assert.deepEqual(actual.rows,baseline.rows);
+ assert.deepEqual(actual.advice.decisions,baseline.advice.decisions);
+ const flagged=prepare({...args,sessions:[{...recovery,exerciseNotes:{bench:{flag:'pain'}}},...sessions]});
+ assert.equal(flagged.advice.ipeBlock,'flag');
+ assert.ok(flagged.rows.every(r=>r.weight===null));
+});
