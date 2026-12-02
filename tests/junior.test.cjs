@@ -81,11 +81,21 @@ test('A storage failure cannot report success',()=>{
 test('Both new modules are wired and cached exclusively in preview',()=>{
  const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
  const html=read('preview/index.html'),sw=read('preview/sw.js');
- for(const name of ['junior-core.js','junior-ui.js']){
-  const asset='./modules/'+name+'?v=1';
+ for(const [name,version] of [['junior-core.js',1],['junior-ui.js',2]]){
+  const asset='./modules/'+name+'?v='+version;
   assert.ok(html.includes(asset)&&sw.includes(asset));
   assert.ok(!read('index.html').includes(asset)&&!read('sw.js').includes(asset));
  }
  assert.ok(html.includes("showPlansPanel('junior')"));
  assert.ok(!read('index.html').includes("showPlansPanel('junior')"));
+});
+
+test('Junior uses the full-width programs tile and cached floor crunch art',()=>{
+ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+ const html=read('preview/index.html'),sw=read('preview/sw.js'),ui=read('preview/modules/junior-ui.js');
+ assert.ok(html.includes("class=\"plans-hub-tile programs-hub-tile\" onclick=\"showPlansPanel('junior')\""));
+ assert.match(read('preview/styles/programs.css'),/\.programs-hub-tile\{grid-column:1\/-1\}/);
+ assert.ok(ui.includes("step.id==='cali-33'?'seed-95':step.id"));
+ assert.ok(sw.includes('./assets/graphics-r6/seed-95.webp'));
+ assert.ok(fs.statSync(path.join(__dirname,'../preview/assets/graphics-r6/seed-95.webp')).size>0);
 });
