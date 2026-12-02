@@ -6,32 +6,39 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.1-alpha.1",
-      "cache": "moja-silownia-preview-shell-v99-4.7.1-alpha.1",
+      "version": "4.7.1-alpha.2",
+      "cache": "moja-silownia-preview-shell-v100-4.7.1-alpha.2",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {
     "assistant/trainer-preparation.js": {
       "production": "b224a5cdc46a8377a94971f7bf3f7173dcb684d1",
-      "preview": "ab9f9ae5eb5dcfbecb2a9ad9fe4c6fa93dc7bb6e"
+      "preview": "a531286bb747576c1f07d6e800498be53b39044e"
     },
     "assistant/assistant-progression-ui.js": {
       "production": "47e94e197044ac6b9b38a268df51c22693699934",
-      "preview": "afff72ecc987b72d567090687759e10a02b68b52"
+      "preview": "52f81ec4503512f9624e6c5ead8f1d1a9d0d5f56"
     },
     "assistant/trainer-workout-ui.js": {
       "production": "416c7c2355d15c7f67be5ce6427cc6abc3da62dd",
-      "preview": "d3d563d80bf29abd00f55f55386e96bb2d0ecc06"
+      "preview": "38ccad6954c047f6cb1d68f91da214f398091aca"
+    },
+    "assistant/trainer-drafts.js": {
+      "production": "7bdd3d19b55101bed6fa04850a5ff8092571c1ea",
+      "preview": "3ad983d72cb4247c2d944a467c493b408c546baa"
     }
   },
   "integrity": {
     "productionRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
-    "previewRef": "be8e93ea24e1cc10706887b7cc4a7d832ebdf2f9",
+    "previewRef": "2bfbc408384c946c396258b7065d4f33e0a0d1e2",
     "stagingBaseRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
     "previousReleaseRef": "7b8527ae432db25377caa23cdb971b0a6d7a6168",
     "stagingAllowedPaths": [
+      ".github/workflows/staging-release.yml",
+      "docs/cross-plan-progression-471.md",
       "preview/assistant/assistant-progression-ui.js",
+      "preview/assistant/trainer-drafts.js",
       "preview/assistant/trainer-preparation.js",
       "preview/assistant/trainer-workout-ui.js",
       "preview/index.html",
@@ -98,7 +105,7 @@
       "assistant/adaptive-explanation.js": 2,
       "assistant/intelligent-progression.js": 2,
       "assistant/intelligent-progression-history.js": 2,
-      "assistant/trainer-drafts.js": 318,
+      "assistant/trainer-drafts.js": 319,
       "assistant/trainer-workout-ui.js": 318,
       "assistant/assistant-progression.css": 2,
       "modules/exercise-knowledge-data.js": 1,
