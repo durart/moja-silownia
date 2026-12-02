@@ -143,7 +143,10 @@
     if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
     const scoped=planId!=null&&Number.isInteger(slotIndex);
     // A free workout may reuse a unique explicit plan goal only without indexed manual history.
-    if(!scoped&&!target&&Array.isArray(plans)&&Array.isArray(sessions)&&!sessions.some(s=>s?.sessionMode!=='recovery'&&Array.isArray(s?.sets)&&s.sets.some(r=>r?.exerciseId===exercise.id&&safety.rowContext(r)==='manual')))target=planGoal(plans,exercise.id);
+    if(!scoped&&!target&&Array.isArray(plans)&&Array.isArray(sessions)){
+      const standardRows=sessions.filter(s=>s?.sessionMode!=='recovery'&&Array.isArray(s?.sets)).flatMap(s=>s.sets.filter(r=>r?.exerciseId===exercise.id));
+      if(standardRows.some(r=>safety.rowContext(r)==='plan')&&!standardRows.some(r=>safety.rowContext(r)==='manual'))target=planGoal(plans,exercise.id);
+    }
     const history = historyFor(sessions, exercise.id, {planId, slotIndex});
     const standard = history.filter(s => s.sessionMode !== 'recovery');
     // Reference rows may come from another workout; they do not authorize load progression.
