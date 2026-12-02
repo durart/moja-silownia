@@ -44,6 +44,17 @@ const server=http.createServer((req,res)=>{
   localStorage.setItem('moja-silownia-v01','upgrade-sentinel');
   return JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings}));
  });
+ const juniorUpgrade=previous.version.startsWith('4.7.')&&target.version.startsWith('4.7.');
+ const juniorNamespace='moja-silownia-preview-v01';
+ const juniorBefore=await page.evaluate(({enabled,namespace})=>{
+  if(!enabled)return [];
+  const store=MojaJuniorCore.historyStore(localStorage,namespace);
+  store.save({version:1,id:'12345678-1234-1234-1234-123456789abc',level:0,date:'2026-01-01T10:00:00.000Z',completed:11,total:11});
+  return store.list();
+ },{enabled:juniorUpgrade,namespace:juniorNamespace});
+ const assertJunior=async expected=>{
+  if(juniorUpgrade)assert.deepEqual(await page.evaluate(namespace=>MojaJuniorCore.historyStore(localStorage,namespace).list(),juniorNamespace),expected);
+ };
  const download=page.waitForEvent('download');await page.evaluate(()=>exportData());const backup=await download;const backupPath=await backup.path();assert.ok(fs.statSync(backupPath).size>0);
  await page.evaluate(async()=>{await caches.open('moja-silownia-shell-v64-4.1.1');});
  if(process.env.ADI_FAILED_PRECACHE==='1'||process.env.PCE_FINAL_FAILED_PRECACHE==='1'||process.env.PCE4_FAILED_PRECACHE==='1'||process.env.PCE3_FAILED_PRECACHE==='1'||process.env.PCE2_FAILED_PRECACHE==='1'||process.env.PCE_FAILED_PRECACHE==='1'||process.env.KB_FAILED_PRECACHE==='1'||process.env.IMS_FAILED_PRECACHE==='1'||process.env.ATV_FAILED_PRECACHE==='1'||process.env.IPO_FAILED_PRECACHE==='1'){
@@ -86,7 +97,7 @@ const server=http.createServer((req,res)=>{
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings})));
  const assertEdited=async()=>{const row=await page.evaluate(()=>MojaTrainerDrafts.row(state,'seed-12',null,2));assert.equal(row.weight,37.5);assert.equal(row.reps,9);assert.equal(row.rir,null);assert.equal(row.edited,true);};
- assert.deepEqual(await snapshot(),before);await assertEdited();
+ assert.deepEqual(await snapshot(),before);await assertEdited();await assertJunior(juniorBefore);
  const mapped=await page.evaluate(()=>({group:state.exercises.find(ex=>ex.id==='seed-12').group,roles:muscleRoles(state.sessions.find(s=>s.id==='upgrade-history')),scores:sessionImpulse(state.sessions.find(s=>s.id==='upgrade-history'))}));
  assert.equal(mapped.group,'Łydki');assert.deepEqual(mapped.roles,{'Łydki':1});assert.ok(mapped.scores['Łydki']>0);assert.equal(mapped.scores.Nogi,undefined);
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),before);await assertEdited();
@@ -119,6 +130,14 @@ const server=http.createServer((req,res)=>{
  }
  if(require('./release-expectations.json').assetVersions.preview['modules/coach-core.js']){await page.evaluate(()=>tab('dashboard'));await page.locator('#coach-analyze').click();assert.ok(await page.locator('#coach-output li').count()>0);assert.deepEqual(await snapshot(),before);}
  if(['4.6.1-alpha.4','4.6.1'].includes(target.version))assert.equal(await page.evaluate(()=>typeof MojaStorageRecovery.persistVerified),'function','Verified policy must survive backup module import and offline reload');
+ await assertJunior(juniorBefore);
+ const juniorUpdated=await page.evaluate(({enabled,namespace})=>{
+  if(!enabled)return [];
+  const store=MojaJuniorCore.historyStore(localStorage,namespace);
+  store.save({version:1,id:'22345678-1234-1234-1234-123456789abc',level:1,date:'2026-01-02T10:00:00.000Z',completed:22,total:22});
+  return store.list();
+ },{enabled:juniorUpgrade,namespace:juniorNamespace});
+ if(juniorUpgrade)assert.equal(juniorUpdated.length,juniorBefore.length+1);
  console.log('Preview '+previous.version+' to '+target.version+' upgrade, backup import, offline and isolation PASS');
  const updated=await page.evaluate(()=>{
   state.active.push({...state.active[0],weight:42.5,reps:7,rir:0,manualSetIndex:1,at:new Date().toISOString()});
@@ -140,15 +159,20 @@ const server=http.createServer((req,res)=>{
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),updated);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-v01')),'upgrade-sentinel');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
- if(/^4\.[3456]\./.test(previous.version)){assert.equal(await page.locator('#imsReport').count(),1);await page.waitForFunction(()=>!!window.MojaMuscleStimulus);}
+ if(/^4\.[34567]\./.test(previous.version)){assert.equal(await page.locator('#imsReport').count(),1);await page.waitForFunction(()=>!!window.MojaMuscleStimulus);}
  else if(require('./release-expectations.json').assetVersions.preview['modules/muscle-stimulus-core.js']){assert.equal(await page.locator('#imsReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaMuscleStimulus),'undefined');}
- if(/^4\.[456]\./.test(previous.version)){assert.equal(await page.locator('#atvReport').count(),1);await page.waitForFunction(()=>!!window.MojaAdaptiveVolume);}
+ if(/^4\.[4567]\./.test(previous.version)){assert.equal(await page.locator('#atvReport').count(),1);await page.waitForFunction(()=>!!window.MojaAdaptiveVolume);}
  else if(previous.version==='4.3.0'&&require('./release-expectations.json').assetVersions.preview['modules/adaptive-volume-core.js']){assert.equal(await page.locator('#atvReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaAdaptiveVolume),'undefined');}
- if(/^4\.[56]\./.test(previous.version)){assert.equal(await page.locator('#ipoReport').count(),1);await page.waitForFunction(()=>!!window.MojaPlanOptimizer);}
+ if(/^4\.[567]\./.test(previous.version)){assert.equal(await page.locator('#ipoReport').count(),1);await page.waitForFunction(()=>!!window.MojaPlanOptimizer);}
  else if(require('./release-expectations.json').assetVersions.preview['modules/plan-optimizer-core.js']){assert.equal(await page.locator('#ipoReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaPlanOptimizer),'undefined');}
  if(previous.version==='4.5.0'&&require('./release-expectations.json').assetVersions.preview['modules/coach-core.js']){assert.equal(await page.locator('#coachReport').count(),0);assert.equal(await page.evaluate(()=>typeof window.MojaCoach),'undefined');}
  if(previous.version==='4.6.0-alpha.2'&&require('./release-expectations.json').assetVersions.preview['modules/coach-context-safety.js']){assert.equal(await page.evaluate(()=>typeof window.MojaCoachContextSafety),'undefined');assert.equal(await page.locator('#coachReport').count(),1);}
  if(previous.version==='4.6.0-alpha.3'&&require('./release-expectations.json').surfaces.preview.version==='4.6.0-alpha.4')assert.equal(await page.evaluate(()=>window.MojaCoach?.VERSION),3);
+ if(juniorUpgrade){
+  await assertJunior(juniorUpdated);
+  await page.waitForFunction(()=>!!window.MojaJunior&&!!window.MojaJuniorCore&&!!window.MojaCoach);
+  console.log('PASS Junior history survives upgrade, adult backup import and offline rollback');
+ }
  console.log('Preview rollback to '+previous.version+' with candidate-created data, offline and isolation PASS');
  }finally{await browser.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);process.exitCode=1;});
