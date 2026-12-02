@@ -23,7 +23,8 @@
       "preview/sw.js",
       "tests/junior.test.cjs",
       "tests/junior-browser.cjs",
-      "tests/release-expectations.json"
+      "tests/release-expectations.json",
+      "tests/preview-upgrade-browser.cjs"
     ]
   },
   "previousPreview": {
