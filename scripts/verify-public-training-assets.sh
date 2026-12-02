@@ -14,9 +14,10 @@ for prefix in '' 'preview/'; do
   mapfile -t assistant < <(git ls-tree -r --name-only "$ref" -- "${prefix}assistant/" | grep -E '\.(js|css)$')
   [[ "${#assistant[@]}" -ge 21 ]]
   for file in "${assistant[@]}"; do assets+=("${file#"$prefix"}"); done
-  for candidate in modules/muscle-stimulus-groups.js modules/muscle-stimulus-core.js modules/muscle-stimulus-ui.js styles/muscle-stimulus.css modules/adaptive-volume-core.js modules/adaptive-volume-ui.js styles/adaptive-volume.css modules/plan-optimizer-core.js modules/plan-optimizer-ui.js styles/plan-optimizer.css modules/coach-core.js modules/coach-ui.js styles/coach.css modules/analysis-sessions.js modules/coach-context-safety.js modules/storage-writer.js modules/storage-recovery.js modules/state-storage.js modules/bootstrap.js backup/backup-core.mjs backup/backup-local.mjs; do
+  for candidate in modules/muscle-stimulus-groups.js modules/muscle-stimulus-core.js modules/muscle-stimulus-ui.js styles/muscle-stimulus.css modules/adaptive-volume-core.js modules/adaptive-volume-ui.js styles/adaptive-volume.css modules/plan-optimizer-core.js modules/plan-optimizer-ui.js styles/plan-optimizer.css modules/coach-core.js modules/coach-ui.js styles/coach.css modules/analysis-sessions.js modules/coach-context-safety.js modules/storage-writer.js modules/storage-recovery.js modules/state-storage.js modules/bootstrap.js backup/backup-core.mjs backup/backup-local.mjs modules/junior-core.js modules/junior-ui.js; do
     if git cat-file -e "$ref:$prefix$candidate" 2>/dev/null; then assets+=("$candidate"); fi
   done
+  if git cat-file -e "$ref:${prefix}modules/junior-core.js" 2>/dev/null; then assets+=(assets/graphics-r6/seed-95.webp); fi
   count=0
   for asset in "${assets[@]}"; do
     expected="$prefix$asset"
@@ -31,6 +32,13 @@ for prefix in '' 'preview/'; do
       curl -fsSL --max-time 25 "$base$expected?v=2" -o "$tmp/versioned"
       cmp "$tmp/expected" "$tmp/versioned"
       echo "PASS public versioned storage asset: $expected?v=2"
+    fi
+    if [[ "$asset" == modules/junior-core.js || "$asset" == modules/junior-ui.js ]]; then
+      version=1
+      [[ "$asset" == modules/junior-ui.js ]] && version=2
+      curl -fsSL --max-time 25 "$base$expected?v=$version" -o "$tmp/versioned"
+      cmp "$tmp/expected" "$tmp/versioned"
+      echo "PASS public versioned Junior asset: $expected?v=$version"
     fi
     echo "PASS public asset: $expected"
     count=$((count+1))
