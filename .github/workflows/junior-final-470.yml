@@ -37,8 +37,10 @@ jobs:
       - name: Verify exact candidate archive
         run: |
           mkdir "$RUNNER_TEMP/exact-candidate"
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/exact-candidate"
-          node -e 'const {verifyArchive}=require("./scripts/verify-staging-release.cjs");console.log("Verified archive entries:",verifyArchive(process.cwd(),process.env.GITHUB_SHA,process.env.RUNNER_TEMP+"/exact-candidate"))'
+          export REVIEWED_SHA="${{ github.event.pull_request.head.sha }}"
+          test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
+          git archive "$REVIEWED_SHA" | tar -x -C "$RUNNER_TEMP/exact-candidate"
+          node -e 'const {verifyArchive}=require("./scripts/verify-staging-release.cjs");console.log("Verified archive entries:",verifyArchive(process.cwd(),process.env.REVIEWED_SHA,process.env.RUNNER_TEMP+"/exact-candidate"))'
   public-baseline:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
