@@ -118,10 +118,11 @@
     card.append(button('Zakończ przerwę',()=>act({type:'skipRest'}),'secondary'));
    }else{
     card.append(create('h3',step.number+'. '+step.name+(step.side?' — '+step.side+' noga':'')));
-    if(!['junior-balance','cali-33'].includes(step.id)){
-     const image=create('img');image.src='./assets/graphics-r6/'+step.id+'.webp';image.alt=step.name;
+    if(step.id!=='junior-balance'){
+     const graphicId=step.id==='cali-33'?'seed-95':step.id;
+     const image=create('img');image.src=root.ExerciseGraphics.exerciseGraphic(graphicId);image.alt=step.name;
      image.style.cssText='display:block;width:100%;max-width:220px;max-height:180px;object-fit:contain;margin:8px auto';
-     image.addEventListener('error',()=>image.remove());card.append(image);
+     image.addEventListener('error',()=>{if(step.id==='cali-33')image.replaceWith(diagram(step));else image.remove();});card.append(image);
     }else card.append(diagram(step));
     card.append(create('p',step.note));
     card.append(create('p','Cel: '+step.target+(step.type==='duration'?' s':' powt.')+(step.perSide&&step.type==='reps'?' na stronę':'')));
