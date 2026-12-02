@@ -1,0 +1,108 @@
+name: Junior 4.7.0 final release gate
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'modules/junior-core.js'
+      - 'modules/junior-ui.js'
+      - '.github/workflows/junior-final-470.yml'
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm accepted runtime and exact promotion
+        run: |
+          set -euo pipefail
+          node scripts/verify-staging-release.cjs
+          git diff --exit-code d333143a92cdbeeff5c1dac0d077035ff51ac567 HEAD -- . ':!index.html' ':!sw.js' ':!modules/junior-core.js' ':!modules/junior-ui.js' ':!preview/index.html' ':!preview/sw.js' ':!tests' ':!docs' ':!scripts' ':!.github/workflows'
+          for asset in modules/junior-core.js modules/junior-ui.js; do
+            git show d333143a92cdbeeff5c1dac0d077035ff51ac567:preview/$asset >/tmp/accepted-junior
+            cmp /tmp/accepted-junior "$asset"
+            cmp /tmp/accepted-junior "preview/$asset"
+          done
+          node --check modules/junior-core.js
+          node --check modules/junior-ui.js
+          node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.js tests/*.test.cjs
+      - name: Verify exact candidate archive
+        run: |
+          mkdir "$RUNNER_TEMP/exact-candidate"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/exact-candidate"
+          node -e 'const {verifyArchive}=require("./scripts/verify-staging-release.cjs");console.log("Verified archive entries:",verifyArchive(process.cwd(),process.env.GITHUB_SHA,process.env.RUNNER_TEMP+"/exact-candidate"))'
+  public-baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - run: bash scripts/verify-public-training-assets.sh d333143a92cdbeeff5c1dac0d077035ff51ac567
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Verify production update, rollback and Junior history recovery
+        run: |
+          mkdir "$RUNNER_TEMP/accepted-baseline"
+          git archive d333143a92cdbeeff5c1dac0d077035ff51ac567 | tar -x -C "$RUNNER_TEMP/accepted-baseline"
+          LEGACY_APP="$RUNNER_TEMP/accepted-baseline" LEGACY_VERSION=4.6.1 node tests/upgrade-browser.cjs
+      - name: Verify Junior on both surfaces and adult program regression
+        run: |
+          node tests/junior-browser.cjs
+          JUNIOR_SURFACE=production node tests/junior-browser.cjs
+          node tests/calisthenics-programs-browser.cjs
+          TEST_RELEASE_ROOT=1 node tests/calisthenics-programs-browser.cjs
+  adult-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Adult analytics and storage regression on both surfaces
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/junior-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          ADI_EXPECT=final node tests/architecture-integrity-browser.cjs
+          node tests/storage-integrity-aud-browser.cjs
+          AUD_SURFACE=production node tests/storage-integrity-aud-browser.cjs
+          node tests/storage-recovery-browser.cjs
+          node tests/personal-coach-browser-460.cjs
+          PCE_SURFACE=production node tests/personal-coach-browser-460.cjs
+          node tests/ipe-414-final-browser.cjs
+          IPE_SURFACE=production node tests/ipe-414-final-browser.cjs
+          node tests/plan-optimizer-browser-450.cjs
+          IPO_SURFACE=production node tests/plan-optimizer-browser-450.cjs
+          node tests/adaptive-volume-browser-440.cjs
+          ATV_SURFACE=production node tests/adaptive-volume-browser-440.cjs
+          node tests/ims-ui-browser-430.cjs
+          IMS_SURFACE=production node tests/ims-ui-browser-430.cjs
