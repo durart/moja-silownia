@@ -76,7 +76,7 @@
     // Do not skip an invalid observation or an existing exact context for an easier progression.
     if(attempts.some(s=>!Number.isFinite(Date.parse(s.date))||s.sessionMode!=null&&s.sessionMode!=='standard'))return null;
     const exact=r=>scoped?r.planId===planId&&r.planSlotIndex===slotIndex:safety.rowContext(r)==='manual';
-    if(attempts.some(s=>s.sets.some(r=>r?.exerciseId===exerciseId&&exact(r))))return null;
+    if(scoped&&attempts.some(s=>s.sets.some(r=>r?.exerciseId===exerciseId&&exact(r))))return null;
     const dated=attempts.filter(s=>Date.parse(s.date)<=Date.now()).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     const latest=dated[0];
     if(!latest||dated.slice(1).some(s=>Date.parse(s.date)===Date.parse(latest.date)))return null;
@@ -88,7 +88,14 @@
     const donors=plans.filter(p=>p?.id===row.planId);
     if(donors.length!==1)return null;
     const donor=donors[0];
-    if(donor.exerciseIds?.[row.planSlotIndex]!==exerciseId)return null;
+    // A saved substitution identifies the exercise through its actual rows, not
+    // through the current exercise or goal configured at the donor plan slot.
+    if(donor.exerciseIds?.[row.planSlotIndex]!==exerciseId){
+      if(!donor.exerciseIds?.[row.planSlotIndex])return null;
+      const goal=planGoal(plans,exerciseId,target.sets);
+      return goal&&JSON.stringify(transferableGoal(goal))===JSON.stringify(transferableGoal(target))
+        ?{planId:row.planId,slotIndex:row.planSlotIndex,kind,swapped:true}:null;
+    }
     const goal=transferableGoal(donor.targets?.[row.planSlotIndex]);
     if(!goal||JSON.stringify(goal)!==JSON.stringify(transferableGoal(target)))return null;
     return {planId:row.planId,slotIndex:row.planSlotIndex,kind};
@@ -142,12 +149,14 @@
     if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
     if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
     const scoped=planId!=null&&Number.isInteger(slotIndex);
-    // A free workout may reuse a unique explicit plan goal only without indexed manual history.
-    if(!scoped&&!target&&Array.isArray(plans)&&Array.isArray(sessions)){
-      const standardRows=sessions.filter(s=>s?.sessionMode!=='recovery'&&Array.isArray(s?.sets)).flatMap(s=>s.sets.filter(r=>r?.exerciseId===exercise.id));
-      if(standardRows.some(r=>safety.rowContext(r)==='plan')&&!standardRows.some(r=>safety.rowContext(r)==='manual'))target=planGoal(plans,exercise.id);
-    }
-    const history = historyFor(sessions, exercise.id, {planId, slotIndex});
+    const allHistory=historyFor(sessions,exercise.id,{planId:null,slotIndex:null});
+    const latest=allHistory.find(s=>s.sessionMode!=='recovery');
+    const latestKind=latest?.sets?.[0]?safety.rowContext(latest.sets[0]):null;
+    if(!scoped&&!target&&latestKind==='plan')target=planGoal(plans,exercise.id,latest.sets.length);
+    // Compare newer normal free work on return to a plan. The exact IPE
+    // adapter below still validates the original rows, indices and equipment.
+    const manualReturn=scoped&&sessionMode==='standard'&&!legacyActive&&latestKind==='manual'&&!!transferableGoal(target);
+    const history = !scoped||manualReturn?allHistory:historyFor(sessions, exercise.id, {planId, slotIndex});
     const standard = history.filter(s => s.sessionMode !== 'recovery');
     // Reference rows may come from another workout; they do not authorize load progression.
     const comparable=scoped?history:safety.manualHistory(sessions,exercise.id).history;
@@ -185,7 +194,8 @@
     const currentRestriction=safety.currentBlock({exercise,sessionMode,preWorkout,activeFlag});
     const contextRestriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true});
     const referenceRestriction=!scoped&&standard.length&&comparable.length&&standard[0].date!==comparable[0].date?'different_context':null;
-    const transfer=!legacyActive&&!isRecovery&&['different_context','slot_changed'].includes(contextRestriction??referenceRestriction)
+    const transfer=manualReturn?{planId:null,slotIndex:null,kind:'manual'}:
+      !legacyActive&&!isRecovery&&['different_context','slot_changed'].includes(contextRestriction??referenceRestriction)
       &&(contextRestriction!=='slot_changed'||target?.goalSource==='other_plan')?transferContext(sessions,exercise.id,planId,slotIndex,target,plans):null;
     const restriction=recentFlag?'flag':currentRestriction??(transfer?null:contextRestriction??referenceRestriction)??(broadDecline?'broad_decline':null);
     const caution=restriction!==null;
@@ -262,7 +272,7 @@
           // Manual source has no recorded goal; explicit equipment increment is also required.
           const step=number(exercise.equipmentStepKg);
           const wantsLoad=candidate.recommendations.some(d=>d.action==='increase_weight');
-          const samples=wantsLoad&&transfer.kind==='plan'&&step>0?intelligent.collect(input).samples:[];
+          const samples=wantsLoad&&transfer.kind==='plan'&&!transfer.swapped&&step>0?intelligent.collect(input).samples:[];
           const confirmed=d=>{
             const i=targets.findIndex(t=>t.index===d.index),goal=targets[i];
             return samples.length>=2&&samples.slice(0,2).every(sample=>{
