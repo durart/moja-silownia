@@ -44,8 +44,10 @@ const server=http.createServer((req,res)=>{
   const advice=await page.evaluate(()=>window.MojaTrainerDrafts.get(state,'manual-preacher-test',null)?.advice);
   assert.equal(advice?.historySource,'plan');
   assert.equal(advice?.ipeBlock,null);
-  const fields=await card.locator('input[type=number]').evaluateAll(inputs=>inputs.map(input=>input.value));
-  assert.deepEqual(fields.slice(0,4),['36','12','45','10']);
+  for(const [suffix,expected] of [['0_w','36'],['0_r','12'],['1_w','45'],['1_r','10']]){
+   const field=card.locator('#m_manual-preacher-test_'+suffix);
+   assert.equal(await field.inputValue(),expected,'Workout field '+suffix);
+  }
   assert.equal(await page.evaluate(()=>state.sessions.length),2,'preparing a workout must not write history');
   console.log('PASS: standard free workout uses substituted same-exercise plan history; newer recovery ignored');
  }finally{
