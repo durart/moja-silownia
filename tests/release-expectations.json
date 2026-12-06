@@ -6,18 +6,32 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.1",
-      "cache": "moja-silownia-preview-shell-v101-4.7.1",
+      "version": "4.7.2-alpha.1",
+      "cache": "moja-silownia-preview-shell-v102-4.7.2-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "assistant/trainer-preparation.js": {
+      "production": "db9c498c8d4f7cc6057e59d21c96f0f1c641408f",
+      "preview": "ea61b0893d3b87af40537ffeffba508d64adf421"
+    }
+  },
   "integrity": {
-    "productionRef": "609d85543e2e5b7e5416480f6df93155e66153a0",
-    "previewRef": "609d85543e2e5b7e5416480f6df93155e66153a0",
-    "stagingBaseRef": "e79f2524eab73e5e2bf794b63ff6f8af8980cbf2",
+    "productionRef": "926d816b19f4f22c584a3a99323c0aae8ace7533",
+    "previewRef": "e07a0497e7467cab16396c62d015af0cb99baffb",
+    "stagingBaseRef": "926d816b19f4f22c584a3a99323c0aae8ace7533",
     "previousReleaseRef": "e79f2524eab73e5e2bf794b63ff6f8af8980cbf2",
-    "stagingAllowedPaths": []
+    "stagingAllowedPaths": [
+      ".github/workflows/staging-release.yml",
+      "docs/release-4.7.2-alpha.1.md",
+      "preview/assistant/trainer-preparation.js",
+      "preview/index.html",
+      "preview/sw.js",
+      "tests/manual-plan-progression-browser.cjs",
+      "tests/release-expectations.json",
+      "tests/trainer-preparation.test.cjs"
+    ]
   },
   "previousPreview": {
     "version": "4.7.1-alpha.2",
@@ -69,7 +83,7 @@
       "assistant/assistant-progression-ui.js": 318,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 319,
+      "assistant/trainer-preparation.js": 320,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 2,
