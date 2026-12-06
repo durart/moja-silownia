@@ -7,8 +7,8 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const server=http.createServer((req,res)=>{
  let file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);
+ if(file===root||file===path.join(root,'preview'))file=path.join(file,'index.html');
  if(!file.startsWith(root+path.sep)){res.writeHead(404).end();return;}
- if(file.endsWith('/preview')||file===root)file=path.join(file,'index.html');
  const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json'};
  if(!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404).end();return;}
  res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'});
@@ -20,7 +20,8 @@ const server=http.createServer((req,res)=>{
  try {
   browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  await page.goto('http://127.0.0.1:'+server.address().port+'/preview/');
+  const surface=process.env.MANUAL_PROGRESSION_SURFACE==='production'?'production':'preview';
+  await page.goto('http://127.0.0.1:'+server.address().port+(surface==='production'?'/':'/preview/'));
   await page.waitForFunction(()=>!!window.MojaTrainerWorkoutUI&&!!window.MojaSilowniaModules);
   await page.evaluate(()=>{
    const id='manual-preacher-test',other='original-slot-test', goal={sets:2,reps:'8-12',rir:1};
