@@ -286,3 +286,59 @@ test('cross-plan uniform load increases require both complete performances at th
  assert.deepEqual(confirmed.rows.map(r=>r.weight),[62.5,62.5]);
  assert.equal(confirmed.advice.action,'consider_increase');
 });
+
+test('free standard modlitewnik uses actual indexed history from a swapped plan slot',()=>{
+ const api=require('../preview/assistant/trainer-preparation.js');
+ const target={sets:2,reps:'8-12',rir:1};
+ const plans=[{id:'A',exerciseIds:['bench'],targets:[target]},
+  {id:'B',exerciseIds:['curl'],targets:[{sets:2,reps:'15-20',rir:3}]}];
+ const saved=days=>({date:new Date(Date.now()-days*86400000).toISOString(),sessionMode:'standard',
+  sets:[row(36,12,4),row(45,10,4)].map((r,i)=>({...r,planId:'B',planSlotIndex:0,planSetIndex:i}))});
+ const recovery={...saved(1),sessionMode:'recovery',sets:saved(1).sets.map(r=>({...r,weight:15}))};
+ const olderManual={...saved(6),sets:saved(6).sets.map(({planId,planSlotIndex,planSetIndex,...r})=>({...r,manualSetIndex:planSetIndex}))};
+ const args={exercise:{...exercise,equipmentStepKg:2.5},plans,sessions:[recovery,saved(2),olderManual]};
+ const snapshot=JSON.stringify(args);
+ const result=api.prepare(args);
+ assert.equal(result.advice.ipeBlock,null);
+ assert.equal(result.advice.historySource,'plan');
+ assert.equal(result.advice.action,'maintain');
+ assert.deepEqual(result.rows.map(r=>[r.weight,r.reps]),[[36,12],[45,10]]);
+ const under=saved(2);under.sets[0].reps=11;
+ assert.equal(api.prepare({...args,sessions:[recovery,under]}).advice.action,'increase_reps');
+ assert.equal(JSON.stringify(args),snapshot);
+ const destination={id:'C',exerciseIds:['curl'],targets:[{sets:2,reps:'15-20',rir:3}]};
+ const allPlans=[...plans,destination];
+ const swappedTarget=api.effectivePlanTarget(destination,0,'bench',allPlans);
+ const asSubstitute=api.prepare({...args,plans:allPlans,sessions:[recovery,under],
+  plan:destination,planId:'C',slotIndex:0,target:swappedTarget});
+ assert.equal(asSubstitute.advice.ipeBlock,null);
+ assert.equal(asSubstitute.advice.action,'increase_reps');
+ assert.deepEqual(asSubstitute.rows.map(r=>[r.weight,r.reps,r.targetRir]),[[36,12,1],[45,10,1]]);
+ for(const bad of [
+  {...saved(2),sets:saved(2).sets.map(r=>({...r,equipment:'Hantle'}))},
+  {...saved(2),sets:saved(2).sets.map(r=>({...r,rir:null}))},
+  {...saved(2),sets:saved(2).sets.slice(0,1)}
+ ]) assert.ok(!['increase_reps','consider_increase'].includes(api.prepare({...args,sessions:[recovery,bad]}).advice.action));
+ const topped=saved(2);topped.sets.forEach(r=>r.reps=12);
+ const repeat={...topped,date:saved(3).date};
+ assert.notEqual(api.prepare({...args,sessions:[recovery,topped,repeat]}).advice.action,'consider_increase');
+});
+
+test('returning to a plan recognizes a newer standard free workout, not a newer recovery',()=>{
+ const api=require('../preview/assistant/trainer-preparation.js');
+ const target={sets:2,reps:'8-12',rir:2};
+ const plan={id:'A',exerciseIds:['bench'],targets:[target]};
+ const d=days=>new Date(Date.now()-days*86400000).toISOString();
+ const scope=[0,1].map(i=>({...row(50,9),planId:'A',planSlotIndex:0,planSetIndex:i}));
+ const indexed=(weight)=>[0,1].map(i=>({...row(weight,10),manualSetIndex:i}));
+ const sessions=[{date:d(1),sessionMode:'recovery',sets:indexed(20)},
+  {date:d(2),sessionMode:'standard',sets:indexed(60)},{date:d(3),sessionMode:'standard',sets:scope}];
+ const args={exercise,plan,plans:[plan],target,planId:'A',slotIndex:0,sessions};
+ const result=api.prepare(args);
+ assert.equal(result.advice.historySource,'manual');
+ assert.deepEqual(result.rows.map(r=>[r.weight,r.reps]),[[60,11],[60,11]]);
+ const protectedResult=api.prepare({...args,protectedRows:[{edited:true}]});
+ assert.notEqual(protectedResult.advice.action,'increase_reps');
+ assert.notEqual(api.prepare({...args,sessionMode:'recovery'}).advice.action,'increase_reps');
+ assert.equal(api.prepare({...args,activeFlag:'equipment'}).advice.ipeBlock,'flag');
+});
