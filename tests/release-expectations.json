@@ -18,7 +18,7 @@
     },
     "assistant/assistant-progression-ui.js": {
       "production": "52f81ec4503512f9624e6c5ead8f1d1a9d0d5f56",
-      "preview": "73dac5bf877e05518c0781130190eef3afc375d2"
+      "preview": "a2569889b0789eddf966ee8acfc3b22920fb0327"
     },
     "assistant/trainer-preparation.js": {
       "production": "ea61b0893d3b87af40537ffeffba508d64adf421",
@@ -26,7 +26,7 @@
     },
     "styles/compact-workout.css": {
       "production": "69a98e99175f67c76cc4579095074be4c3fe090b",
-      "preview": "5d135e1005ebbea55efcc886686ab925ece6e06b"
+      "preview": "7a986b570a170052e3f06f514eb0fcdedec1ee7a"
     }
   },
   "integrity": {
