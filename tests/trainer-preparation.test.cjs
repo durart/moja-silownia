@@ -342,3 +342,27 @@ test('returning to a plan recognizes a newer standard free workout, not a newer 
  assert.notEqual(api.prepare({...args,sessionMode:'recovery'}).advice.action,'increase_reps');
  assert.equal(api.prepare({...args,activeFlag:'equipment'}).advice.ipeBlock,'flag');
 });
+
+test('different plan goals still show verified working sets of the same exercise',()=>{
+ const target={sets:3,reps:'6–10',rir:2};
+ const priorTarget={sets:3,reps:'8–12',rir:2};
+ const recent=(days,sets,sessionMode='standard')=>({date:new Date(Date.now()-days*86400000).toISOString(),sets,sessionMode});
+ const indexed=(planId,weight)=>[0,1,2].map(i=>({...row(weight,10,3),planId,planSlotIndex:0,planSetIndex:i}));
+ const args={exercise,target,planId:1,slotIndex:0,plans:[
+   {id:1,exerciseIds:['bench'],targets:[target]},
+   {id:2,exerciseIds:['bench'],targets:[priorTarget]}
+ ]};
+ const other=recent(3,indexed(2,70));
+ const recovery=recent(1,indexed(1,40),'recovery');
+ const result=preparePreview({...args,sessions:[recovery,other]});
+ assert.equal(result.advice.action,'maintain');
+ assert.equal(result.advice.ipeBlock,'different_context');
+ assert.deepEqual(result.rows.map(r=>r.weight),[70,70,70]);
+ assert.deepEqual(result.advice.crossPlanReference,[0,1,2].map(index=>({index,weight:70,reps:10,rir:3})));
+ const explanation=require('../preview/assistant/adaptive-explanation.js');
+ assert.match(explanation.ipeView(result.advice).notice,/Ostatnio, seria 1: 70 kg × 10/);
+ assert.equal(preparePreview({...args,sessions:[recent(43,indexed(2,70))]}).advice.crossPlanReference,undefined);
+ assert.equal(preparePreview({...args,sessions:[{...other,exerciseNotes:{bench:{flag:'equipment'}}}]}).advice.crossPlanReference,undefined);
+ assert.equal(preparePreview({...args,sessions:[recovery]}).advice.crossPlanReference,undefined);
+ assert.equal(preparePreview({...args,sessions:[recent(2,indexed(2,70).map(r=>({...r,exerciseId:'another-exercise'})))]}).advice.crossPlanReference,undefined);
+});

@@ -21,7 +21,7 @@ jobs:
       - name: Fetch reviewed immutable release references
         run: |
           set -euo pipefail
-          mapfile -t refs < <(node -e 'const p=require("./tests/release-expectations.json").integrity; for(const sha of new Set([p.productionRef,p.previewRef,p.stagingBaseRef,p.previousReleaseRef,"4c9c4594c365fdab8142ce0b47077cc86e7c845d"])) { if(!/^[a-f0-9]{40}$/.test(sha)) process.exit(1); console.log(sha); }')
+          mapfile -t refs < <(node -e 'const p=require("./tests/release-expectations.json").integrity; for(const sha of new Set([p.productionRef,p.previewRef,p.stagingBaseRef,p.previousReleaseRef,p.previousPreviewRef??p.previousReleaseRef,"4c9c4594c365fdab8142ce0b47077cc86e7c845d"])) { if(!/^[a-f0-9]{40}$/.test(sha)) process.exit(1); console.log(sha); }')
           test "${#refs[@]}" -gt 0
           for sha in "${refs[@]}"; do git fetch --no-tags --depth=1 origin "$sha"; done
       - name: Verify independent surfaces and release integrity
@@ -49,7 +49,7 @@ jobs:
       - name: Verify preview upgrade and rollback against the previous preview
         run: |
           mkdir -p "$RUNNER_TEMP/legacy-preview"
-          git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-preview"
+          git archive "$(node -p 'const i=require("./tests/release-expectations.json").integrity;i.previousPreviewRef??i.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-preview"
           LEGACY_APP="$RUNNER_TEMP/legacy-preview" node tests/preview-upgrade-browser.cjs
       - name: Verify production 4.7.1 upgrade and rollback
         if: ${{ github.event_name == 'pull_request' }}

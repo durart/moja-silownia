@@ -70,6 +70,19 @@ const server=http.createServer((req,res)=>{
   await page.locator('[data-workout-slot="1"] .ipe-direct-summary').waitFor();
   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),before);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),otherKey),'simple-other-surface-sentinel');
+  if(!production&&require('./release-surfaces.cjs').surfaces.preview.version==='4.7.4-alpha.1'){
+   await context.setOffline(false);
+   await page.evaluate(()=>{
+    state.plans.push({id:3,name:'Nowy plan',exerciseIds:['simple-incline'],targets:[{sets:3,reps:'6-10',rir:2}]});
+    state.activePlan=3;state.startedAt=new Date().toISOString();
+    MojaTrainerDrafts.initialize(state);renderPlanWorkout();
+   });
+   const copy=page.locator('[data-workout-slot="0"] .advisor-progression');
+   await copy.getByText('Punkt wyjścia z innego planu').waitFor();
+   assert.match(await copy.innerText(),/Ostatnio, seria 1: 77 kg × 10/);
+   assert.equal(await page.locator('#r_0_0_w').inputValue(),'77');
+   assert.equal(await page.locator('#r_0_0_r').inputValue(),'10');
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS mobile advisor: no history, historical flag, progression, detail, offline and isolation');
  }finally{

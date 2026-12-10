@@ -1,10 +1,12 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.3 | Aplikacja testowa: 4.7.3-alpha.1 | Aktualizacja: 10.12.2026
+Wersja dokumentacji: 2.4 | Aplikacja testowa: 4.7.4-alpha.1 | Aktualizacja: 10.12.2026
 
 [Staging](https://durart.github.io/moja-silownia/preview/)
 
 W wersji testowej karta asystenta pokazuje najpierw cel na dziś dla poszczególnych serii. Rozwiń „Pokaż uzasadnienie”, aby zobaczyć poprzedni wynik, RIR i szczegóły. Gdy nie ma podstaw do progresji, pod powodem pojawia się wskazówka, co sprawdzić. Przykładowo blokada związana ze sprzętem wskazuje datę zapisu, jeśli pochodzi z historii. Przy braku porównywalnych serii asystent pomaga ustalić punkt wyjścia, zamiast wymyślać ciężar. Reguły progresji i blokad nie zmieniły się.
+
+Jeśli cele w planach są różne, asystent liczy ostatnie wiarygodne serie robocze tego samego ćwiczenia z innego planu jako punkt wyjścia. Widoczny wynik nie oznacza automatycznej zmiany ciężaru. Uwagi o bólu, zmianie sprzętu lub technice zachowują pierwszeństwo.
 
 ## 1. Przeznaczenie
 Prywatny dziennik treningów siłowych, kalistenicznych, izometrycznych i kardio: plany, serie, ciężary, powtórzenia, czas aktywności, rekordy, progresja, obciążenie mięśni, szacowane kalorie, historia masy ciała i kopie danych.
