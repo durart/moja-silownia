@@ -20,7 +20,7 @@
   }
   return true;
  }
- function collect({sessions,exercise,planId,slotIndex,target,targets,sessionMode='standard',preWorkout,activeFlag,broadDecline=false,safetyCleared=false,now=Date.now()}={}){
+ function collect({sessions,exercise,planId,slotIndex,target,targets,sessionMode='standard',preWorkout,activeFlag,broadDecline=false,safetyCleared=false,acrossPlans=false,now=Date.now()}={}){
   const blocked=reason=>({status:'blocked',reason,samples:[]});
   if(safetyCleared!==true)return blocked('safety_block');
   if(!exercise?.id||!Array.isArray(sessions)||!Number.isFinite(now))return blocked('invalid_context');
@@ -38,12 +38,12 @@
    const expected=Array.from({length:count},(_,i)=>i).filter(i=>!observation.isWarmup(target?.setDetails?.[i]));
    if(expected.length!==indices.length||expected.some((v,i)=>v!==indices[i]))return blocked('invalid_target');
   }
-  const relevant=s=>Array.isArray(s?.sets)&&(scoped?s.sets.some(r=>r?.planId===planId):s.sets.some(r=>matches(r,exercise.id)));
+  const relevant=s=>Array.isArray(s?.sets)&&s.sets.some(r=>acrossPlans||!scoped?matches(r,exercise.id):r?.planId===planId);
   if(sessions.some(s=>relevant(s)&&s.sessionMode!=='recovery'&&!Number.isFinite(dateOf(s))))return blocked('invalid_date');
   const dated=sessions.filter(s=>Array.isArray(s?.sets)&&Number.isFinite(dateOf(s))&&dateOf(s)<=now).slice().sort((a,b)=>dateOf(b)-dateOf(a));
   const recent=dated.filter(s=>s.exerciseNotes?.[exercise.id]||s.sets.some(r=>matches(r,exercise.id))).slice(0,5);
   if(recent.some(s=>safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag)))return blocked('flag');
-  const restriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true,now});
+  const restriction=acrossPlans?null:safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true,now});
   if(restriction)return blocked(restriction);
   // Exact plan context is independent of other plans; manual context stops at a switch.
   const attempts=dated.filter(relevant).filter(s=>s.sessionMode!=='recovery');
@@ -58,13 +58,17 @@
    if(now-dateOf(s)>WINDOW){boundary='stale_history';break;}
    if(counts.get(dateOf(s))!==1){boundary='duplicate_date';break;}
    if(s.sessionMode!=null&&s.sessionMode!=='standard'){boundary='invalid_mode';break;}
-   const rows=s.sets.filter(r=>scoped?r?.planId===planId&&r.planSlotIndex===slotIndex:matches(r,exercise.id));
-   if(!rows.length||rows.some(r=>!matches(r,exercise.id)||safety.rowContext(r)!==(scoped?'plan':'manual'))){boundary='different_context';break;}
-   const key=scoped?'planSetIndex':'manualSetIndex';
-   // A warmup at a working index is a structural conflict, not a row to silently drop.
-   if(rows.some(r=>!validIndex(r[key]))||new Set(rows.map(r=>r[key])).size!==rows.length){boundary='invalid_indices';break;}
-   const working=rows.filter(r=>!observation.isWarmup(r)).slice().sort((a,b)=>a[key]-b[key]);
-   if(working.length!==indices.length||working.some((r,i)=>r[key]!==indices[i]||!validRow(r)||!sameEquipment(r,exercise))){boundary='invalid_observation';break;}
+   const rows=s.sets.filter(r=>acrossPlans||!scoped?matches(r,exercise.id):r?.planId===planId&&r.planSlotIndex===slotIndex);
+   const kind=acrossPlans?safety.rowContext(rows[0]):scoped?'plan':'manual';
+   if(!rows.length||kind==='ambiguous'||rows.some(r=>!matches(r,exercise.id)||safety.rowContext(r)!==kind)||
+      acrossPlans&&new Set(rows.map(safety.contextKey)).size!==1){boundary='different_context';break;}
+   const key=kind==='plan'?'planSetIndex':'manualSetIndex';
+   // Set order is local to the recorded attempt; warming up in another
+   // slot layout does not change the order of its working sets.
+   if(kind!=='legacy'&&(rows.some(r=>!validIndex(r[key]))||new Set(rows.map(r=>r[key])).size!==rows.length)){boundary='invalid_indices';break;}
+   const working=rows.filter(r=>!observation.isWarmup(r));
+   if(kind!=='legacy')working.sort((a,b)=>a[key]-b[key]);
+   if(working.length!==indices.length||working.some((r,i)=>(!acrossPlans&&r[key]!==indices[i])||!validRow(r)||!sameEquipment(r,exercise))){boundary='invalid_observation';break;}
    if(samples.length&&working.some((r,i)=>Number(r.weight)!==Number(samples[0][i].weight))){boundary='changed_load';break;}
    samples.push(working.map(r=>({...r})));
   }
@@ -91,5 +95,5 @@
   });
   return {...decision,recommendations,trend:trend?.status,boundary:evidence.boundary};
  }
- return Object.freeze({collect,evaluate});
+ return Object.freeze({collect,evaluate,sameEquipment});
 });

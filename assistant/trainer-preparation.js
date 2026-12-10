@@ -145,7 +145,7 @@
       .sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
   }
   const readinessCaution=safety.readinessCaution;
-  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, plans, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false, legacyActive = false} = {}) {
+  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, plans, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false, legacyActive = false, acrossPlans = globalThis.MojaExerciseWideProgression === true} = {}) {
     if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
     if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
     const scoped=planId!=null&&Number.isInteger(slotIndex);
@@ -153,18 +153,21 @@
     const latest=allHistory.find(s=>s.sessionMode!=='recovery');
     const latestKind=latest?.sets?.[0]?safety.rowContext(latest.sets[0]):null;
     if(!scoped&&!target&&latestKind==='plan')target=planGoal(plans,exercise.id,latest.sets.length);
+    const mergedHistory=acrossPlans&&sessionMode==='standard'&&!legacyActive;
     // Compare newer normal free work on return to a plan. The exact IPE
     // adapter below still validates the original rows, indices and equipment.
     const manualReturn=scoped&&sessionMode==='standard'&&!legacyActive&&latestKind==='manual'&&!!transferableGoal(target);
-    const history = !scoped||manualReturn?allHistory:historyFor(sessions, exercise.id, {planId, slotIndex});
-    const standard = history.filter(s => s.sessionMode !== 'recovery');
+    const history=mergedHistory||!scoped||manualReturn?allHistory:historyFor(sessions,exercise.id,{planId,slotIndex});
+    const standard=history.filter(s=>s.sessionMode!=='recovery');
     // Reference rows may come from another workout; they do not authorize load progression.
     const comparable=scoped?history:safety.manualHistory(sessions,exercise.id).history;
-    const evidence=scoped?history:comparable.map(s=>({...s,sets:validRows(s,exercise.id)}));
+    const evidence=mergedHistory?standard:scoped?history:comparable.map(s=>({...s,sets:validRows(s,exercise.id)}));
     const recovery = history.filter(s => s.sessionMode === 'recovery');
     const isRecovery = sessionMode === 'recovery';
     const reference = isRecovery ? (recovery[0] ?? standard[0]) : standard[0];
-    const prior = reference?.sets ?? [];
+    const prior = reference?.sets??[];
+    const mismatchedEquipment=mergedHistory&&prior.some(r=>intelligent?.sameEquipment(r,exercise)===false);
+    const workingPrior=prior.filter(r=>!warmup(r));
     const standardRows = standard[0]?.sets ?? [];
     const bodyweight = /^(?:masa ciała|ciężar własny|bodyweight|bez obciążenia)$/i.test(String(exercise.equipmentType ?? exercise.equipment ?? ''));
     const equipment = exercise.equipmentType ?? exercise.equipment;
@@ -193,12 +196,12 @@
     const recentFlag=!!flaggedSession;
     const broadDecline = plan?.id === planId && adaptive?.assessPlan({sessions,plan})?.status === 'broad_decline';
     const currentRestriction=safety.currentBlock({exercise,sessionMode,preWorkout,activeFlag});
-    const contextRestriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true});
-    const referenceRestriction=!scoped&&standard.length&&comparable.length&&standard[0].date!==comparable[0].date?'different_context':null;
-    const transfer=manualReturn?{planId:null,slotIndex:null,kind:'manual'}:
+    const contextRestriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:!mergedHistory});
+    const referenceRestriction=!mergedHistory&&!scoped&&standard.length&&comparable.length&&standard[0].date!==comparable[0].date?'different_context':null;
+    const transfer=mergedHistory?null:manualReturn?{planId:null,slotIndex:null,kind:'manual'}:
       !legacyActive&&!isRecovery&&['different_context','slot_changed'].includes(contextRestriction??referenceRestriction)
       &&(contextRestriction!=='slot_changed'||target?.goalSource==='other_plan')?transferContext(sessions,exercise.id,planId,slotIndex,target,plans):null;
-    const restriction=recentFlag?'flag':currentRestriction??(transfer?null:contextRestriction??referenceRestriction)??(broadDecline?'broad_decline':null);
+    const restriction=recentFlag?'flag':currentRestriction??(mismatchedEquipment?'equipment_review':null)??(transfer?null:contextRestriction??referenceRestriction)??(broadDecline?'broad_decline':null);
     const caution=restriction!==null;
     if(restriction)advice=safety.blockedAdvice(advice,restriction);
     const hasTimedTarget = /\b(?:s|sek\.?|sekund|min\.?|maks\.?)\s*$/i.test(String(target?.reps ?? ''));
@@ -207,7 +210,15 @@
     // Only the explicitly restored pre-draft workout UI may use the established 4.1.3 confirmation path.
     const managed=legacyActive!==true&&!assisted&&!bodyweight&&!hasTimedTarget&&!isRecovery&&indexedHistory;
     const exactReference=managed&&prior.length&&prior.every(r=>scoped?r.planId===planId&&r.planSlotIndex===slotIndex&&Number.isInteger(r.planSetIndex):safety.rowContext(r)==='manual');
-    const previousAt=i=>exactReference?prior.find(r=>r[scoped?'planSetIndex':'manualSetIndex']===i):prior[i];
+    const explicitClasses=Array.from({length:count},(_,i)=>target?.setDetails?.[i]).some(d=>d?.setType!=null||d?.type!=null);
+    const previousAt=i=>{
+      if(!mergedHistory)return exactReference?prior.find(r=>r[scoped?'planSetIndex':'manualSetIndex']===i):prior[i];
+      if(!managed||!target)return prior[i];
+      if(!explicitClasses&&prior.length===count)return prior[i];
+      if(explicitWarmup(target?.setDetails?.[i]))return prior[i]&&warmup(prior[i])?prior[i]:null;
+      const ordinal=i-Array.from({length:i},(_,j)=>target?.setDetails?.[j]).filter(explicitWarmup).length;
+      return workingPrior[ordinal];
+    };
     const mayIncrease = !managed && !isRecovery && !caution && !hasTimedTarget && advice.action === 'consider_increase' && Number.isFinite(advice.suggestedWeight) && (overall !== null || target?.reps == null || target?.reps === '');
     const rows = Array.from({length: count}, (_, i) => {
       const detail = target?.setDetails?.[i];
@@ -222,7 +233,7 @@
       if (hasTimedTarget || (detail?.reps != null && !range)) reps = null;
       if (bodyweight && kg === null) kg = 0;
       if (assisted) { kg=null; }
-      else if (recentFlag || safety.flagNeedsReview(activeFlag)) { if (!bodyweight) kg = null; }
+      else if (recentFlag || safety.flagNeedsReview(activeFlag) || mismatchedEquipment) { if (!bodyweight) kg = null; }
       else if (isRecovery && kg !== null && kg > 0) {
         const normal = weight(standardRows[i]?.weight);
         // Do not invent equipment-compatible weights when no recovery reference exists.
@@ -249,7 +260,7 @@
       if (row.setType !== 'W') return [];
       let range = targetRange(target,index);
       let rir = number(target?.setDetails?.[index]?.rir ?? target?.rir);
-      if(!target&&!scoped&&exactReference){
+      if(!target&&!scoped&&(mergedHistory?managed:exactReference)){
         const previous=previousAt(index);
         const reps=prior.filter(r=>!warmup(r)&&Number(r.weight)===Number(previous?.weight)).map(r=>integer(r.reps)).filter(n=>n!==null);
         if(reps.length){range={min:Math.min(...reps),max:Math.max(...reps)};rir=row.targetRir;}
@@ -260,7 +271,7 @@
     if(managed){
       // Strict plan/slot identity; an extra manual exercise in an active plan is still manual.
       const input={sessions,exercise,target,targets,planId:transfer?transfer.planId:scoped?planId:null,slotIndex:transfer?transfer.slotIndex:scoped?slotIndex:null,
-        sessionMode,preWorkout,activeFlag,broadDecline:!!broadDecline,safetyCleared:true,resolveUniform:true,strategy:target?.strategy};
+        sessionMode,preWorkout,activeFlag,broadDecline:!!broadDecline,safetyCleared:true,resolveUniform:true,strategy:target?.strategy,acrossPlans:mergedHistory};
       let candidate=!caution&&intelligent?intelligent.evaluate(input):null;
       if(transfer&&candidate?.status==='ready'){
         const aligned=candidate.recommendations.every(d=>{
@@ -287,6 +298,13 @@
             {...d,action:'hold',reason:transfer.kind!=='plan'||!(step>0)?'equipment_review':'confirm_target',weight:d.previous.weight,reps:d.previous.reps,tentative:false}:d)};
         }
       }
+      if(mergedHistory&&candidate?.status==='ready'&&!candidate.recommendations.every(d=>{
+        const previous=previousAt(d.index);
+        return previous&&Number(previous.weight)===d.previous.weight&&Number(previous.reps)===d.previous.reps&&observation.rir(previous.rir).value===d.previous.rir;
+      }))candidate={status:'blocked',reason:'invalid_observation',recommendations:[]};
+      const referenceRow=workingPrior[0];
+      const recordedContext=referenceRow?safety.rowContext(referenceRow):null;
+      const historySource=!mergedHistory?transfer?.kind:recordedContext==='plan'&&(!scoped||referenceRow.planId!==planId)?'plan':recordedContext==='manual'&&scoped?'manual':null;
       const block=restriction??candidate?.reason??(candidate?'':'engine_unavailable');
       const changedDraft=suppressProgression||manualSetCount||protectedRows.some((p,i)=>{
         if(!p)return false;
@@ -316,8 +334,20 @@
       const reason=changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps+(d.tentative?' (ostrożna propozycja)':'')).join(' · '):
         caution?advice.reason:suppressProgression?'Automatyczna progresja wymaga włączonego uzupełniania ciężaru i powtórzeń.':changedDraft?'Zmienił się kontekst bieżących serii. Bez dodatkowej progresji.':reasons[block]??(review?'Sprawdź wynik poza zakresem docelowym.':'Zachowuję parametry serii; brak podstaw do bezpiecznej zmiany.');
       advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
-        reason,...(transfer&&candidate?.status==='ready'?{historySource:transfer.kind}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
+        reason,...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
+    }
+    // Show trustworthy results from another plan even when the goals cannot be
+    // compared for automatic progression. Do not prescribe a heavier load.
+    if(scoped&&managed&&(mergedHistory?['different_context','invalid_observation'].includes(advice.ipeBlock)&&!caution:restriction==='different_context')&&!protectedRows.some(Boolean)&&!manualSetCount&&Date.now()-Date.parse(reference?.date)<=42*86400000&&new Set(prior.map(safety.contextKey)).size===1){
+      const samples=rows.flatMap((draft,index)=>{
+        const previous=previousAt(index);
+        if(draft.setType!=='W'||!previous||safety.rowContext(previous)!=='plan'||previous.planId===planId||
+          weight(previous.weight)===null||Number(previous.weight)<=0||
+          integer(previous.reps)===null||observation.rir(previous.rir).status!=='valid')return [];
+        return [{index,weight:Number(previous.weight),reps:Number(previous.reps),rir:Number(previous.rir)}];
+      });
+      if(samples.length)advice={...advice,crossPlanReference:samples};
     }
     if(restriction==='flag')advice={...advice,reviewSource:safety.flagNeedsReview(activeFlag)
       ?{flag:activeFlag,date:null}:{flag:flaggedSession.exerciseNotes[exercise.id].flag,date:flaggedSession.date}};

@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.3",
-      "cache": "moja-silownia-shell-v104-4.7.3",
+      "version": "4.7.4",
+      "cache": "moja-silownia-shell-v106-4.7.4",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,25 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "assistant/adaptive-explanation.js": {
-      "production": "b30783168f4e219a39f21b1a977b4b00bd031491",
-      "preview": "953c8af8f92dc9879b4924e6d7331a4433ce6e92"
-    },
-    "assistant/trainer-preparation.js": {
-      "production": "3e0f49ab5e7d85b155cfaa9df6fa5ba03cac4c28",
-      "preview": "f42e6c9958c8e414540523c1355f8317f10b3007"
-    },
-    "assistant/intelligent-progression-history.js": {
-      "production": "f808397f5ebb87edeb3bd86bf807977974514c8d",
-      "preview": "d55c918a8621c6976ef7d0023361502462c6e113"
-    }
-  },
+  "differences": {},
   "integrity": {
-    "productionRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6",
-    "previewRef": "6726babb71ee7da53f5457fe38102e6a09741554",
+    "productionRef": "b130cd1f607454d4978a830ed170a2d0fe65a95f",
+    "previewRef": "438487b40e625b520aec1e6ad6ea46e4c7db0109",
     "stagingBaseRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6",
-    "previousReleaseRef": "cc2365a776c085fb16f6c40d3df965a8d285d978",
+    "previousReleaseRef": "aa46b518480f4189150a5dded54df5c11a9bbc4b",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/assistant/intelligent-progression-history.js",
@@ -41,7 +28,16 @@
       "tests/simple-advisor-browser.cjs",
       "tests/trainer-preparation.test.cjs"
     ],
-    "previousPreviewRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6"
+    "previousPreviewRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6",
+    "productionPromotionBaseRef": "438487b40e625b520aec1e6ad6ea46e4c7db0109",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "assistant/adaptive-explanation.js",
+      "assistant/intelligent-progression-history.js",
+      "assistant/trainer-preparation.js",
+      "index.html",
+      "sw.js"
+    ]
   },
   "previousPreview": {
     "version": "4.7.4-alpha.1",
@@ -54,12 +50,12 @@
       "assistant/assistant-progression-ui.js": 319,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 321,
+      "assistant/trainer-preparation.js": 323,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
-      "assistant/adaptive-explanation.js": 3,
+      "assistant/adaptive-explanation.js": 4,
       "assistant/intelligent-progression.js": 2,
-      "assistant/intelligent-progression-history.js": 2,
+      "assistant/intelligent-progression-history.js": 3,
       "assistant/trainer-drafts.js": 319,
       "assistant/trainer-workout-ui.js": 318,
       "assistant/assistant-progression.css": 2,
