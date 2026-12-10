@@ -106,6 +106,13 @@
     if(advice?.ipeVersion!=='ipe-1')return null;
     const restriction=block??advice.ipeBlock;
     if(restriction){
+      if(restriction==='different_context'){
+        const source=(Array.isArray(advice.crossPlanReference)?advice.crossPlanReference:[]).find(r=>
+          numberIn(r?.index,0,29,true)&&numberIn(r.weight,0.001,10000)&&numberIn(r.reps,1,10000,true)&&numberIn(r.rir,0,5,true));
+        if(source)return {heading:'Punkt wyjścia z innego planu',
+          notice:'Ostatnio, seria '+(source.index+1)+': '+source.weight+' kg × '+source.reps+' (RIR '+source.rir+'). Odnieś ciężar do celu z tego planu; nie dokładam go automatycznie.',
+          tone:'neutral',items:[]};
+      }
       const specific=restriction==='flag'?reviewHint(advice.reviewSource):null;
       return {...(specific??{heading:'Nie zwiększaj obciążenia',notice:owns(blockMessages,restriction)?blockMessages[restriction]:'Sprawdź warunki treningu przed zwiększeniem obciążenia.'}),tone:'caution',items:[]};
     }

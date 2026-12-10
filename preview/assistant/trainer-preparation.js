@@ -319,6 +319,18 @@
         reason,...(transfer&&candidate?.status==='ready'?{historySource:transfer.kind}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
+    // Show trustworthy results from another plan even when the goals cannot be
+    // compared for automatic progression. Do not prescribe a heavier load.
+    if(scoped&&managed&&restriction==='different_context'&&!protectedRows.some(Boolean)&&!manualSetCount&&Date.now()-Date.parse(reference?.date)<=42*86400000&&new Set(prior.map(safety.contextKey)).size===1){
+      const samples=rows.flatMap((draft,index)=>{
+        const previous=previousAt(index);
+        if(draft.setType!=='W'||!previous||safety.rowContext(previous)!=='plan'||previous.planId===planId||
+          weight(previous.weight)===null||Number(previous.weight)<=0||
+          integer(previous.reps)===null||observation.rir(previous.rir).status!=='valid')return [];
+        return [{index,weight:Number(previous.weight),reps:Number(previous.reps),rir:Number(previous.rir)}];
+      });
+      if(samples.length)advice={...advice,crossPlanReference:samples};
+    }
     if(restriction==='flag')advice={...advice,reviewSource:safety.flagNeedsReview(activeFlag)
       ?{flag:activeFlag,date:null}:{flag:flaggedSession.exerciseNotes[exercise.id].flag,date:flaggedSession.date}};
     // Only remove a trailing working-set suffix; never shift original plan indices.
