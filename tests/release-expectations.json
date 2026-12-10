@@ -6,8 +6,8 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.4-alpha.1",
-      "cache": "moja-silownia-preview-shell-v105-4.7.4-alpha.1",
+      "version": "4.7.4-alpha.2",
+      "cache": "moja-silownia-preview-shell-v106-4.7.4-alpha.2",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
@@ -18,30 +18,34 @@
     },
     "assistant/trainer-preparation.js": {
       "production": "3e0f49ab5e7d85b155cfaa9df6fa5ba03cac4c28",
-      "preview": "7f3031086b7ab3c3a6fb683cc7e43a7d50579bf9"
+      "preview": "f42e6c9958c8e414540523c1355f8317f10b3007"
+    },
+    "assistant/intelligent-progression-history.js": {
+      "production": "f808397f5ebb87edeb3bd86bf807977974514c8d",
+      "preview": "d55c918a8621c6976ef7d0023361502462c6e113"
     }
   },
   "integrity": {
-    "productionRef": "aa46b518480f4189150a5dded54df5c11a9bbc4b",
-    "previewRef": "282c8675b519ff6d3ea7bf5ed4c504a771ac9190",
-    "stagingBaseRef": "aa46b518480f4189150a5dded54df5c11a9bbc4b",
+    "productionRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6",
+    "previewRef": "6726babb71ee7da53f5457fe38102e6a09741554",
+    "stagingBaseRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6",
     "previousReleaseRef": "cc2365a776c085fb16f6c40d3df965a8d285d978",
     "stagingAllowedPaths": [
-      ".github/workflows/staging-release.yml",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "preview/assistant/adaptive-explanation.js",
+      "preview/assistant/intelligent-progression-history.js",
       "preview/assistant/trainer-preparation.js",
       "preview/index.html",
       "preview/sw.js",
+      "tests/intelligent-progression-release-414.test.cjs",
       "tests/release-expectations.json",
       "tests/simple-advisor-browser.cjs",
       "tests/trainer-preparation.test.cjs"
     ],
-    "previousPreviewRef": "aa46b518480f4189150a5dded54df5c11a9bbc4b"
+    "previousPreviewRef": "ae6f151a72749f56a51ed15c5a62002be20d97d6"
   },
   "previousPreview": {
-    "version": "4.7.3-alpha.1",
-    "cache": "moja-silownia-preview-shell-v104-4.7.3-alpha.1"
+    "version": "4.7.4-alpha.1",
+    "cache": "moja-silownia-preview-shell-v105-4.7.4-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -89,12 +93,12 @@
       "assistant/assistant-progression-ui.js": 319,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 322,
+      "assistant/trainer-preparation.js": 323,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 4,
       "assistant/intelligent-progression.js": 2,
-      "assistant/intelligent-progression-history.js": 2,
+      "assistant/intelligent-progression-history.js": 3,
       "assistant/trainer-drafts.js": 319,
       "assistant/trainer-workout-ui.js": 318,
       "assistant/assistant-progression.css": 2,

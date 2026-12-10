@@ -366,3 +366,51 @@ test('different plan goals still show verified working sets of the same exercise
  assert.equal(preparePreview({...args,sessions:[recovery]}).advice.crossPlanReference,undefined);
  assert.equal(preparePreview({...args,sessions:[recent(2,indexed(2,70).map(r=>({...r,exerciseId:'another-exercise'})))]}).advice.crossPlanReference,undefined);
 });
+
+test('exercise-wide progression chooses weight, repetitions or hold after a free workout',()=>{
+ const exercise={id:'bench',equipment:'Sztanga',equipmentStepKg:2.5};
+ const target={sets:2,reps:'8-12',rir:2};
+ const makeSession=(days,{planId=null,weight,reps,rir,sessionMode='standard',equipment})=>({
+  date:new Date(Date.now()-days*86400000).toISOString(),sessionMode,sets:[0,1].map(i=>({
+   exerciseId:'bench',weight,reps,rir,setType:'W',...(equipment?{equipment}:{}),
+   ...(planId==null?{manualSetIndex:i}:{planId,planSlotIndex:3,planSetIndex:i})
+  }))
+ });
+ const previous=makeSession(4,{planId:1,weight:55,reps:9,rir:2});
+ const alt=makeSession(3,{planId:2,weight:60,reps:10,rir:4});
+ const recovery=makeSession(1,{planId:1,weight:80,reps:12,rir:5,sessionMode:'recovery'});
+ const run=(reps,rir,extra={})=>{
+  const sessions=[previous,alt,recovery,makeSession(2,{weight:65,reps,rir,...extra})], before=JSON.stringify(sessions);
+  const x=preparePreview({exercise,target,planId:1,slotIndex:3,acrossPlans:true,sessions});
+  assert.equal(JSON.stringify(sessions),before);
+  return x;
+ };
+ const weight=run(12,4), reps=run(10,4), hold=run(10,2);
+ assert.equal(weight.advice.action,'consider_increase');
+ assert.equal(weight.advice.historySource,'manual');
+ assert.deepEqual(weight.rows.map(r=>[r.weight,r.reps]),[[67.5,8],[67.5,8]]);
+ assert.equal(reps.advice.action,'increase_reps');
+ assert.deepEqual(reps.rows.map(r=>r.weight),[65,65]);
+ assert.ok(reps.rows.some(r=>r.reps===11));
+ assert.equal(hold.advice.action,'maintain');
+ assert.deepEqual(hold.rows.map(r=>[r.weight,r.reps]),[[65,10],[65,10]]);
+ const changed=run(12,4,{equipment:'Maszyna'});
+ assert.equal(changed.safetyReason,'equipment_review');
+ assert.ok(changed.rows.every(r=>r.weight===null));
+ const marked={...previous,exerciseNotes:{bench:{flag:'pain'}}};
+ assert.equal(preparePreview({exercise,target,planId:1,slotIndex:3,acrossPlans:true,sessions:[marked,alt,recovery]}).safetyReason,'flag');
+});
+
+test('same load repetitions from regular sessions are pooled across plans and free workouts',()=>{
+ const adapter=require('../preview/assistant/intelligent-progression-history.js');
+ const rows=(days,kind)=>({date:new Date(Date.now()-days*86400000).toISOString(),sessionMode:kind==='recovery'?'recovery':'standard',
+  sets:[0,1].map(i=>({...row(75,12,2),...(kind==='manual'?{manualSetIndex:i}:{planId:kind,planSlotIndex:0,planSetIndex:i})}))});
+ const input={sessions:[rows(4,'old'),rows(3,'different'),rows(2,'manual'),rows(1,'recovery')],
+  exercise,planId:'destination',slotIndex:0,target:{sets:2},targets:[0,1].map(index=>({index,min:8,max:12,rir:2})),safetyCleared:true,acrossPlans:true};
+ const all=adapter.collect(input);
+ assert.equal(all.status,'comparable');
+ assert.equal(all.samples.length,3);
+ assert.deepEqual(all.samples.map(rs=>rs[0].planId??'manual'),['manual','different','old']);
+ const incompatible={...input,sessions:[...input.sessions,{...rows(0.5,'recent'),sets:[{...row(100,12,4),planId:'recent',planSlotIndex:1,planSetIndex:0}]}]};
+ assert.equal(adapter.collect(incompatible).reason,'invalid_observation');
+});
