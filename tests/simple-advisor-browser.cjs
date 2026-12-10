@@ -83,6 +83,23 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#r_0_0_w').inputValue(),'77');
    assert.equal(await page.locator('#r_0_0_r').inputValue(),'10');
   }
+  if(!production&&require('./release-surfaces.cjs').surfaces.preview.version==='4.7.4-alpha.2'){
+   await context.setOffline(false);
+   await page.evaluate(()=>{
+    const date=days=>new Date(Date.now()-days*86400000).toISOString();
+    state.plans.push({id:3,name:'Nowy plan',exerciseIds:['simple-incline'],targets:[{sets:3,reps:'8-12',rir:2}]});
+    const makeRows=weight=>[0,1,2].map(manualSetIndex=>({exerciseId:'simple-incline',manualSetIndex,weight,reps:12,rir:4,setType:'W'}));
+    state.sessions.push({id:12,date:date(0.5),sessionMode:'standard',sets:makeRows(80)},
+      {id:13,date:date(0.25),sessionMode:'recovery',sets:makeRows(100)});
+    state.activePlan=3;state.startedAt=new Date().toISOString();
+    MojaTrainerDrafts.initialize(state);renderPlanWorkout();
+   });
+   const copy=page.locator('[data-workout-slot="0"] .advisor-progression');
+   await copy.getByText('Zwiększ ciężar',{exact:true}).waitFor({timeout:8000});
+   assert.match(await copy.locator('.ipe-direct-summary').innerText(),/82,5 kg × 8/);
+   assert.equal(await page.locator('#r_0_0_w').inputValue(),'82.5');
+   assert.equal(await page.locator('#r_0_0_r').inputValue(),'8');
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS mobile advisor: no history, historical flag, progression, detail, offline and isolation');
  }finally{

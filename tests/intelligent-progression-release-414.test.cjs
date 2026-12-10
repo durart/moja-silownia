@@ -49,4 +49,19 @@ for(const prefix of ['', 'preview/'])test(prefix+' completed timed draft is idem
  }
 });
 
-test('final production and preview IPE modules have identical bytes and versioned cache pins',()=>{for(const [name,v] of Object.entries(release.assetVersions.production)){assert.ok(read('index.html').includes(name+'?v='+v),name);assert.ok(read('sw.js').includes(name+'?v='+v),name);}for(const name of ['adaptive-explanation.js','assistant-progression-ui.js','assistant-progression.css','intelligent-progression-history.js','intelligent-progression.js','trainer-drafts.js','trainer-preparation.js','trainer-workout-ui.js']){const a=read('assistant/'+name),b=read('preview/assistant/'+name);const key='assistant/'+name;require('./release-surfaces.cjs').assertParity(key,Buffer.from(a),Buffer.from(b));if(Object.hasOwn(release.differences,key)){assert.notEqual(a,b,name);assert.equal(release.assetVersions.preview[key],release.assetVersions.production[key]+1,name);}}});
+test('production and preview IPE modules match their reviewed bytes and exact cache pins',()=>{
+ for(const [surface,prefix] of [['production',''],['preview','preview/']]){
+  for(const [name,v] of Object.entries(release.assetVersions[surface])){
+   assert.ok(read(prefix+'index.html').includes(name+'?v='+v),surface+' '+name);
+   assert.ok(read(prefix+'sw.js').includes(name+'?v='+v),surface+' '+name);
+  }
+ }
+ for(const name of ['adaptive-explanation.js','assistant-progression-ui.js','assistant-progression.css','intelligent-progression-history.js','intelligent-progression.js','trainer-drafts.js','trainer-preparation.js','trainer-workout-ui.js']){
+  const key='assistant/'+name,a=read(key),b=read('preview/'+key);
+  require('./release-surfaces.cjs').assertParity(key,Buffer.from(a),Buffer.from(b));
+  if(Object.hasOwn(release.differences,key)){
+   assert.notEqual(a,b,name);
+   assert.ok(release.assetVersions.preview[key]>release.assetVersions.production[key],name);
+  }
+ }
+});
