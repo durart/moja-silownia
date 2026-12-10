@@ -59,10 +59,10 @@ jobs:
             git archive 4c9c4594c365fdab8142ce0b47077cc86e7c845d | tar -x -C "$RUNNER_TEMP/legacy-production"
             LEGACY_VERSION=4.7.1 LEGACY_APP="$RUNNER_TEMP/legacy-production" node tests/upgrade-browser.cjs
           fi
-      - name: Verify production 4.7.2 upgrade and rollback
+      - name: Verify production 4.7.3 upgrade and rollback
         run: |
-          if node -e 'process.exit(require("./tests/release-expectations.json").surfaces.production.version === "4.7.3" ? 0 : 1)'; then
-            mkdir -p "$RUNNER_TEMP/legacy-production-472"
-            git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-production-472"
-            LEGACY_VERSION=4.7.2 LEGACY_APP="$RUNNER_TEMP/legacy-production-472" node tests/upgrade-browser.cjs
+          if node -e 'process.exit(require("./tests/release-expectations.json").surfaces.production.version === "4.7.4" ? 0 : 1)'; then
+            mkdir -p "$RUNNER_TEMP/legacy-production-473"
+            git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-production-473"
+            LEGACY_VERSION=4.7.3 LEGACY_APP="$RUNNER_TEMP/legacy-production-473" node tests/upgrade-browser.cjs
           fi

@@ -83,7 +83,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.locator('#r_0_0_w').inputValue(),'77');
    assert.equal(await page.locator('#r_0_0_r').inputValue(),'10');
   }
-  if(!production&&require('./release-surfaces.cjs').surfaces.preview.version==='4.7.4-alpha.2'){
+  if(require('./release-surfaces.cjs').surfaces[production?'production':'preview'].version===(production?'4.7.4':'4.7.4-alpha.2')){
    await context.setOffline(false);
    await page.evaluate(()=>{
     const date=days=>new Date(Date.now()-days*86400000).toISOString();
