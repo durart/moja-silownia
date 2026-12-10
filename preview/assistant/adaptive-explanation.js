@@ -89,10 +89,26 @@
       numberIn(d.weight,0.001,10000)&&numberIn(d.reps,1,10000,true)&&numberIn(p?.weight,0.001,10000)&&numberIn(p?.reps,1,10000,true)&&numberIn(p?.rir,0,5,true)&&
       numberIn(g?.min,1,10000,true)&&numberIn(g?.max,g.min,10000,true)&&numberIn(g?.rir,0,5,true)&&numberIn(d.observations,1,6,true);
   }
+  function reviewHint(source){
+    const labels={equipment:'Zmiana sprzętu',technique:'Uwaga o technice',pain:'Zgłoszony ból'};
+    if(!owns(labels,source?.flag))return null;
+    const date=typeof source.date==='string'&&Number.isFinite(Date.parse(source.date))
+      ?new Intl.DateTimeFormat('pl-PL',{day:'numeric',month:'long',year:'numeric'}).format(new Date(source.date)):null;
+    const when=date?'Wpis z '+date+'. ':'Oznaczenie w bieżącym treningu. ';
+    const next={
+      equipment:'Sprawdź, czy sprzęt się zgadza. Jeśli wpis jest błędny, sprawdź zapis treningu. Nie zwiększaj ciężaru na podstawie tych danych.',
+      technique:'Sprawdź technikę przed kolejną serią. Nie zwiększaj ciężaru.',
+      pain:'Jeśli ruch nadal boli, przerwij ćwiczenie. Nie zwiększaj ciężaru.'
+    };
+    return {heading:labels[source.flag],notice:when+next[source.flag]};
+  }
   function ipeView(advice,{block=null,applied=false,rows}={}){
     if(advice?.ipeVersion!=='ipe-1')return null;
     const restriction=block??advice.ipeBlock;
-    if(restriction)return {heading:'Progresja wstrzymana',tone:'caution',notice:owns(blockMessages,restriction)?blockMessages[restriction]:'Sprawdź warunki treningu przed zwiększeniem obciążenia.',items:[]};
+    if(restriction){
+      const specific=restriction==='flag'?reviewHint(advice.reviewSource):null;
+      return {...(specific??{heading:'Nie zwiększaj obciążenia',notice:owns(blockMessages,restriction)?blockMessages[restriction]:'Sprawdź warunki treningu przed zwiększeniem obciążenia.'}),tone:'caution',items:[]};
+    }
     // An absent draft is an advisory view, not an assertion that rows were filled.
     if(!applied||!Array.isArray(rows))return {heading:'Wskazówka progresji',tone:'neutral',notice:'Otwórz aktualny szkic treningu, aby zobaczyć cele odpowiadające przygotowanym seriom.',items:[]};
     const items=[];
@@ -114,6 +130,7 @@
       }
       items.push({index:d.index,action:d.action,heading:'Seria '+(d.index+1),previous:'Poprzednio: '+kg(p.weight)+' × '+p.reps+' · RIR '+p.rir,
         today:review?'':('Dziś: '+kg(d.weight)+' × '+d.reps+' · cel RIR '+g.rir+' (zakres '+range(g)+')'),
+        short:review?reasonMessages[d.reason]:kg(d.weight)+' × '+d.reps+(d.action==='increase_reps'?' (+1 powt.)':d.action==='increase_weight'?' (większy ciężar)':''),
         why:reasonMessages[d.reason],next,evidence:'Porównywalne treningi: '+d.observations+(d.tentative===true?' · ostrożna propozycja':'')});
     }
     const increased=items.filter(x=>x.action==='increase_weight'||x.action==='increase_reps');
@@ -123,5 +140,5 @@
       notice:items.length?'Zapisz rzeczywiste powtórzenia i RIR. Nie forsuj celu kosztem techniki; kolejna progresja nie jest gwarantowana.':'Brak aktualnych automatycznych celów: serie mogą być zmienione, wykonane lub wyłączone w ustawieniach.',
       items};
   }
-  return Object.freeze({explain,normalize,label,ipeView});
+  return Object.freeze({explain,normalize,label,ipeView,reviewHint});
 });

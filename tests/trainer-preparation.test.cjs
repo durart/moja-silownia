@@ -183,7 +183,7 @@ test('blocked IPE advice renders the notice once and clears stale detailed recom
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../preview/assistant/assistant-progression-ui.js'),'utf8'),{window,document});
  const advice={ipeVersion:'ipe-1',ipeBlock:'different_context',reason:'context',decisions:[]};
  window.MojaAdvisorProgressionUI.refreshAdvice({querySelector:()=>box},advice,[]);
- assert.equal(title.textContent,'Progresja wstrzymana');
+ assert.equal(title.textContent,'Nie zwiększaj obciążenia');
  assert.equal(primary.textContent,explanation.ipeView(advice).notice);
  assert.equal(removed,2);
 });
