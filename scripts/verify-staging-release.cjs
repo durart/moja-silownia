@@ -47,7 +47,11 @@ function verifyRelease(cwd,head,policy=expectations){
  const config=policy.integrity;
  const production=compareSurface(cwd,head,config.productionRef,'production');
  const preview=compareSurface(cwd,head,config.previewRef,'preview');
- if(policy.surfaces.production.version!==policy.surfaces.preview.version){
+ if(config.productionPromotionBaseRef){
+  assert.equal(config.productionPromotionBaseRef,config.previewRef,'Promotion must preserve the accepted preview');
+  const changes=changedPaths(cwd,config.productionPromotionBaseRef,head).filter(name=>!technicalPath(name));
+  assert.deepEqual(changes.sort(),[...config.productionPromotionPaths].sort(),'Unexpected promotion runtime paths');
+ }else if(policy.surfaces.production.version!==policy.surfaces.preview.version){
   assert.equal(config.productionRef,config.stagingBaseRef,'Staging must preserve reviewed production baseline');
   const changed=changedPaths(cwd,config.stagingBaseRef,head);
   const allowed=new Set(config.stagingAllowedPaths);

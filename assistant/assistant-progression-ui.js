@@ -51,8 +51,8 @@ function rowSignature(input){
 function directMeta(view){
  if(!view)return null;
  const items=view.items||[];
- if(items.some(x=>x.action==='increase_weight'))return {label:'Zwiększ ciężar — wskazane serie',tone:view.tone};
- if(items.some(x=>x.action==='increase_reps'))return {label:'Zwiększ powtórzenia — wskazane serie',tone:view.tone};
+ if(items.some(x=>x.action==='increase_weight'))return {label:'Zwiększ ciężar',tone:view.tone};
+ if(items.some(x=>x.action==='increase_reps'))return {label:'Dodaj powtórzenie',tone:view.tone};
  return {label:view.heading,tone:view.tone};
 }
 function renderIpeDetails(box,view){
@@ -63,8 +63,7 @@ function renderIpeDetails(box,view){
  const summary=document.createElement('div');summary.className='ipe-direct-summary advisor-progression-weight';
  for(const item of view.items){
   const line=document.createElement('div');
-  const action={increase_weight:'Zwiększ ciężar',increase_reps:'Zwiększ powtórzenia',hold:'Utrzymaj',review:'Sprawdź'}[item.action];
-  line.textContent=item.heading+' — '+action+'. '+item.previous+(item.today?' → '+item.today:'');summary.append(line);
+  line.textContent=item.heading+': '+item.short;summary.append(line);
  }
  box.querySelector('strong')?.insertAdjacentElement('afterend',summary);
  const details=document.createElement('div');details.className='ipe-details';
@@ -95,9 +94,15 @@ function makeCard(exerciseId,options={}){
  const view=window.MojaAdaptiveExplanation?.ipeView(result,{block,applied:!!options.prepared,rows:prepared?.rows});
  const meta=view?directMeta(view):result.ipeVersion?guidance(result):prepared&&reasons[prepared.reason]?{label:prepared.reason==='recovery'?'Trening regeneracyjny':prepared.reason==='review'?'Sprawdź obciążenie':'Przygotowanie serii',tone:prepared.reason==='review'||prepared.reason==='readiness'?'caution':'steady'}:guidance(result),box=document.createElement('section');
  box.className='advisor-progression advisor-'+meta.tone;box.setAttribute('aria-label','Wskazówka progresji treningowej');
+ const noHistory=prepared?.reason==='plan'&&!Number.isFinite(result.lastWeight)&&!Number.isFinite(result.weight);
+ const review=prepared?.reason==='review'?window.MojaAdaptiveExplanation?.reviewHint(result.reviewSource):null;
+ if(!view&&review){meta.label=review.heading;meta.tone='caution';box.className='advisor-progression advisor-caution';}
+ if(!view&&noHistory)meta.label='Ustal punkt wyjścia';
  const eyebrow=document.createElement('span');eyebrow.className='advisor-progression-overline';eyebrow.textContent='ASYSTENT · PROGRESJA';
  const title=document.createElement('strong');title.textContent=meta.label;
  const reason=document.createElement('p');reason.className='advisor-primary-reason';reason.textContent=!result.ipeVersion&&prepared&&reasons[prepared.reason]?reasons[prepared.reason]+' '+result.reason:result.reason;
+ if(!view&&review)reason.textContent=review.notice;
+ if(!view&&noHistory)reason.textContent='Brak porównywalnych serii. Jeśli plan nie podaje ciężaru, zacznij lekko, trzymaj technikę i zapisz ciężar, powtórzenia oraz zapas (RIR).';
  box.append(eyebrow,title,reason);
  if(view){if(!view.items.length)reason.textContent=view.notice;reason.textContent+=historySource(result);renderIpeDetails(box,view);}
  if(result.action==='consider_increase'&&Number.isFinite(result.increment)&&(!prepared||prepared.reason==='progression')){
@@ -113,6 +118,7 @@ function makeCard(exerciseId,options={}){
   if(!cautionToday&&prepared.reason==='progression'&&result.action==='consider_increase'&&Number.isFinite(result.suggestedWeight))summary.textContent='Propozycja zwiększenia do '+result.suggestedWeight+' kg. '+summary.textContent;
   box.append(summary);
  }
+ if((!view&&(review||noHistory))||(view&&!view.items.length))reason.classList.add('advisor-next-step');
  const ongoing=currentSession(exerciseId).filter(x=>x.setType!=='R').length;
  if(ongoing){const info=document.createElement('small');info.textContent='W bieżącym treningu zapisano już '+ongoing+' serii tego ćwiczenia. Sugestia bazuje na ostatnim zakończonym treningu.';box.append(info);}
  if(result.action==='consider_increase'&&cautionToday){const info=document.createElement('small');info.className='advisor-readiness-caution';info.textContent='Wyniki serii pozwalają rozważyć progresję, ale dzisiejszy sen lub samopoczucie sugerują ostrożność. Możesz utrzymać obecny ciężar albo zmniejszyć objętość. To nie jest medyczna ocena regeneracji.';box.append(info);}
@@ -205,7 +211,7 @@ function refreshAdvice(card,result,rows){
  const box=card?.querySelector('.advisor-progression');if(!box)return;
  const view=window.MojaAdaptiveExplanation?.ipeView(result,{applied:true,rows});
  const meta=view?directMeta(view):guidance(result),title=box.querySelector('strong'),reason=box.querySelector('p');
- if(title)title.textContent=meta.label;if(reason)reason.textContent=(view&&!view.items.length?view.notice:result.reason)+historySource(result);
+ if(title)title.textContent=meta.label;if(reason){reason.textContent=(view&&!view.items.length?view.notice:result.reason)+historySource(result);reason.classList?.toggle('advisor-next-step',!!view&&!view.items.length);}
  renderIpeDetails(box,view);
  for(const tone of ['progress','steady','caution','neutral'])box.classList.toggle('advisor-'+tone,tone===meta.tone);
 }

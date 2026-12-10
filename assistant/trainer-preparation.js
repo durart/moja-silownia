@@ -189,7 +189,8 @@
     });
     let advice = progression.suggest(evidence, exercise.id, { exercise,minReps: range.min, maxReps: range.max, equipmentType, equipmentStepKg: exercise.equipmentStepKg,
       ...(explicitRir ? {targetRir: plannedRir, expectedWorkingSets: overall && uniformTargets ? expectedWorkingSets : 0} : {}) });
-    const recentFlag = (Array.isArray(sessions) ? sessions : []).filter(s => typeof s?.date === 'string' && Number.isFinite(Date.parse(s.date)) && (s.exerciseNotes?.[exercise.id] || validRows(s,exercise.id).length)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).some(s => safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag));
+    const flaggedSession = (Array.isArray(sessions) ? sessions : []).filter(s => typeof s?.date === 'string' && Number.isFinite(Date.parse(s.date)) && (s.exerciseNotes?.[exercise.id] || validRows(s,exercise.id).length)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).find(s => safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag));
+    const recentFlag=!!flaggedSession;
     const broadDecline = plan?.id === planId && adaptive?.assessPlan({sessions,plan})?.status === 'broad_decline';
     const currentRestriction=safety.currentBlock({exercise,sessionMode,preWorkout,activeFlag});
     const contextRestriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true});
@@ -318,6 +319,8 @@
         reason,...(transfer&&candidate?.status==='ready'?{historySource:transfer.kind}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
+    if(restriction==='flag')advice={...advice,reviewSource:safety.flagNeedsReview(activeFlag)
+      ?{flag:activeFlag,date:null}:{flag:flaggedSession.exerciseNotes[exercise.id].flag,date:flaggedSession.date}};
     // Only remove a trailing working-set suffix; never shift original plan indices.
     if(adaptiveRecovery === true && isRecovery && !recentFlag && !safety.flagNeedsReview(activeFlag) && !bodyweight && !hasTimedTarget && equipmentType!=='unknown' && standardRows.length && rows.every(r=>r.weight!==null)){
       const working=rows.filter(r=>r.setType==='W').length;

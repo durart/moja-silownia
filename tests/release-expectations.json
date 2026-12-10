@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.2",
-      "cache": "moja-silownia-shell-v103-4.7.2",
+      "version": "4.7.3",
+      "cache": "moja-silownia-shell-v104-4.7.3",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,27 +11,10 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "assistant/adaptive-explanation.js": {
-      "production": "41093ddce6f85cf99152dd630074d2dc27451926",
-      "preview": "b30783168f4e219a39f21b1a977b4b00bd031491"
-    },
-    "assistant/assistant-progression-ui.js": {
-      "production": "52f81ec4503512f9624e6c5ead8f1d1a9d0d5f56",
-      "preview": "a2569889b0789eddf966ee8acfc3b22920fb0327"
-    },
-    "assistant/trainer-preparation.js": {
-      "production": "ea61b0893d3b87af40537ffeffba508d64adf421",
-      "preview": "3e0f49ab5e7d85b155cfaa9df6fa5ba03cac4c28"
-    },
-    "styles/compact-workout.css": {
-      "production": "69a98e99175f67c76cc4579095074be4c3fe090b",
-      "preview": "7a986b570a170052e3f06f514eb0fcdedec1ee7a"
-    }
-  },
+  "differences": {},
   "integrity": {
-    "productionRef": "cc2365a776c085fb16f6c40d3df965a8d285d978",
-    "previewRef": "305212029daf39d87786f561d6fd9ccad8b3dc7a",
+    "productionRef": "3281597c3861f6caba49388c5fd0a63b9fac4dc8",
+    "previewRef": "121a0823c18c7e263889fbd621601574d83aa99b",
     "stagingBaseRef": "cc2365a776c085fb16f6c40d3df965a8d285d978",
     "previousReleaseRef": "cc2365a776c085fb16f6c40d3df965a8d285d978",
     "stagingAllowedPaths": [
@@ -46,6 +29,16 @@
       "tests/release-expectations.json",
       "tests/simple-advisor-browser.cjs",
       "tests/trainer-preparation.test.cjs"
+    ],
+    "productionPromotionBaseRef": "121a0823c18c7e263889fbd621601574d83aa99b",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "assistant/adaptive-explanation.js",
+      "assistant/assistant-progression-ui.js",
+      "assistant/trainer-preparation.js",
+      "index.html",
+      "styles/compact-workout.css",
+      "sw.js"
     ]
   },
   "previousPreview": {
@@ -56,13 +49,13 @@
     "production": {
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
-      "assistant/assistant-progression-ui.js": 318,
+      "assistant/assistant-progression-ui.js": 319,
       "assistant/equipment-settings-ui.js": 201,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 320,
+      "assistant/trainer-preparation.js": 321,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
-      "assistant/adaptive-explanation.js": 2,
+      "assistant/adaptive-explanation.js": 3,
       "assistant/intelligent-progression.js": 2,
       "assistant/intelligent-progression-history.js": 2,
       "assistant/trainer-drafts.js": 319,
