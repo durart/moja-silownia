@@ -21,7 +21,7 @@ jobs:
       - name: Fetch reviewed immutable release references
         run: |
           set -euo pipefail
-          mapfile -t refs < <(node -e 'const p=require("./tests/release-expectations.json").integrity; for(const sha of new Set([p.productionRef,p.previewRef,p.stagingBaseRef,p.previousReleaseRef])) { if(!/^[a-f0-9]{40}$/.test(sha)) process.exit(1); console.log(sha); }')
+          mapfile -t refs < <(node -e 'const p=require("./tests/release-expectations.json").integrity; for(const sha of new Set([p.productionRef,p.previewRef,p.stagingBaseRef,p.previousReleaseRef,"4c9c4594c365fdab8142ce0b47077cc86e7c845d"])) { if(!/^[a-f0-9]{40}$/.test(sha)) process.exit(1); console.log(sha); }')
           test "${#refs[@]}" -gt 0
           for sha in "${refs[@]}"; do git fetch --no-tags --depth=1 origin "$sha"; done
       - name: Verify independent surfaces and release integrity
@@ -31,6 +31,8 @@ jobs:
         run: node --test tests/*.test.mjs tests/*.test.js tests/*.test.cjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
+      - name: Verify the concise mobile workout advisor in preview
+        run: node tests/simple-advisor-browser.cjs
       - name: Verify standard free workout progression in preview
         run: node tests/manual-plan-progression-browser.cjs
       - name: Verify standard free workout progression in production
@@ -51,5 +53,7 @@ jobs:
         if: ${{ github.event_name == 'pull_request' }}
         run: |
           if node -e 'process.exit(require("./tests/release-expectations.json").surfaces.production.version === "4.7.2" ? 0 : 1)'; then
-            LEGACY_VERSION=4.7.1 LEGACY_APP="$RUNNER_TEMP/legacy-preview" node tests/upgrade-browser.cjs
+            mkdir -p "$RUNNER_TEMP/legacy-production"
+            git archive 4c9c4594c365fdab8142ce0b47077cc86e7c845d | tar -x -C "$RUNNER_TEMP/legacy-production"
+            LEGACY_VERSION=4.7.1 LEGACY_APP="$RUNNER_TEMP/legacy-production" node tests/upgrade-browser.cjs
           fi
