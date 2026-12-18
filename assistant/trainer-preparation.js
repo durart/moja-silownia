@@ -144,10 +144,8 @@
       .filter(s => s.sets.some(row => !warmup(row)))
       .sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
   }
-  const readinessCaution=safety.readinessCaution;
-  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, plans, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false, legacyActive = false, acrossPlans = globalThis.MojaExerciseWideProgression === true} = {}) {
-    if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
-    if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
+  // The chosen equipment/plan determines the evidence before any recommendation is made.
+  function collectPreparationEvidence({sessions,exercise,target,sessionMode,planId,slotIndex,plans,legacyActive,acrossPlans}) {
     const scoped=planId!=null&&Number.isInteger(slotIndex);
     const mergedHistory=acrossPlans&&sessionMode==='standard'&&!legacyActive;
     const matchedSessions=mergedHistory?safety.equipmentHistory(sessions,exercise):sessions;
@@ -170,6 +168,23 @@
     const mismatchedEquipment=mergedHistory&&!prior.length&&historyFor(sessions,exercise.id,{planId:null,slotIndex:null}).some(s=>s.sessionMode!=='recovery');
     const workingPrior=prior.filter(r=>!warmup(r));
     const standardRows = standard[0]?.sets ?? [];
+    return {target,scoped,mergedHistory,matchedSessions,manualReturn,standard,comparable,evidence,recovery,isRecovery,
+      reference,prior,mismatchedEquipment,workingPrior,standardRows};
+  }
+  // Format the decided result; presentation never chooses a weight or repetition target.
+  function describeManagedDecision({changes,caution,blockedReason,suppressProgression,changedDraft,block,review}) {
+    const reasons={invalid_target:'Ustal zakres powtórzeń i docelowy RIR każdej serii.',reference_only:'Historia jest tylko punktem odniesienia.',invalid_observation:'Brak kompletnych wiarygodnych danych serii.',stale_history:'Ostatnie wykonanie jest starsze niż 42 dni.',duplicate_date:'Niejednoznaczna data treningu.',invalid_date:'Nieprawidłowa data w historii.',different_context:'Historia pochodzi z innego kontekstu.',incomplete_slot:'Brakuje kompletu serii.',invalid_indices:'Niejednoznaczne indeksy serii.',invalid_structure:'Struktura obciążeń nie odpowiada strategii.',engine_unavailable:'Silnik progresji jest niedostępny.'};
+    return changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps+(d.tentative?' (ostrożna propozycja)':'')).join(' · '):
+        caution?blockedReason:suppressProgression?'Automatyczna progresja wymaga włączonego uzupełniania ciężaru i powtórzeń.':changedDraft?'Zmienił się kontekst bieżących serii. Bez dodatkowej progresji.':reasons[block]??(review?'Sprawdź wynik poza zakresem docelowym.':'Zachowuję parametry serii; brak podstaw do bezpiecznej zmiany.');
+  }
+  const readinessCaution=safety.readinessCaution;
+  function prepare({sessions, exercise, target = null, sessionMode = 'standard', preWorkout, activeFlag, planId, slotIndex, plan, plans, adaptiveRecovery = false, protectedRows = [], manualSetCount = false, suppressProgression = false, legacyActive = false, acrossPlans = globalThis.MojaExerciseWideProgression === true} = {}) {
+    if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
+    if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
+    const evidenceContext=collectPreparationEvidence({sessions,exercise,target,sessionMode,planId,slotIndex,plans,legacyActive,acrossPlans});
+    target=evidenceContext.target;
+    const {scoped,mergedHistory,matchedSessions,manualReturn,standard,comparable,evidence,recovery,isRecovery,
+      reference,prior,mismatchedEquipment,workingPrior,standardRows}=evidenceContext;
     const bodyweight = /^(?:masa ciała|ciężar własny|bodyweight|bez obciążenia)$/i.test(String(exercise.equipmentType ?? exercise.equipment ?? ''));
     const equipment = exercise.equipmentType ?? exercise.equipment;
     const assisted=observation.isAssistedLoad(exercise);
@@ -331,9 +346,7 @@
       const {weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate}=advice;
       const changes=decisions.filter(d=>d.action.startsWith('increase_'));
       const review=decisions.some(d=>d.action==='review');
-      const reasons={invalid_target:'Ustal zakres powtórzeń i docelowy RIR każdej serii.',reference_only:'Historia jest tylko punktem odniesienia.',invalid_observation:'Brak kompletnych wiarygodnych danych serii.',stale_history:'Ostatnie wykonanie jest starsze niż 42 dni.',duplicate_date:'Niejednoznaczna data treningu.',invalid_date:'Nieprawidłowa data w historii.',different_context:'Historia pochodzi z innego kontekstu.',incomplete_slot:'Brakuje kompletu serii.',invalid_indices:'Niejednoznaczne indeksy serii.',invalid_structure:'Struktura obciążeń nie odpowiada strategii.',engine_unavailable:'Silnik progresji jest niedostępny.'};
-      const reason=changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps+(d.tentative?' (ostrożna propozycja)':'')).join(' · '):
-        caution?advice.reason:suppressProgression?'Automatyczna progresja wymaga włączonego uzupełniania ciężaru i powtórzeń.':changedDraft?'Zmienił się kontekst bieżących serii. Bez dodatkowej progresji.':reasons[block]??(review?'Sprawdź wynik poza zakresem docelowym.':'Zachowuję parametry serii; brak podstaw do bezpiecznej zmiany.');
+      const reason=describeManagedDecision({changes,caution,blockedReason:advice.reason,suppressProgression,changedDraft,block,review});
       const referenceRows=block==='different_set_count'&&!changedDraft&&!caution?workingPrior.filter(r=>
         observation.isTrustedWorking(r)&&Number(r.weight)>0&&integer(r.reps)!==null&&observation.rir(r.rir).status==='valid'
       ).map(r=>({weight:Number(r.weight),reps:Number(r.reps),rir:observation.rir(r.rir).value})):[];
