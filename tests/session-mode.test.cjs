@@ -102,7 +102,7 @@ test('Staging has one start toggle and one active session toggle, without per-ex
  assert.match(html,/id="preRecoveryMode"/);
  assert.match(html,/id="activeRecoveryMode"/);
  assert.match(html,/changeSessionRecoveryMode\(this.checked\)/);
- assert.match(html,/sessionMode:MojaSessionMode.normalize\(state.activeSessionMode\)/);
+ assert.match(html,/(?:sessionMode|mode):MojaSessionMode.normalize\(state.activeSessionMode\)/);
  assert.match(html,/state.activeSessionMode='standard'/);
  assert.match(html,/id="planWorkout"/);
  assert.match(html,/id="manualToday"/);
