@@ -111,12 +111,14 @@
         const source=(Array.isArray(advice.equipmentReference)?advice.equipmentReference:[]).filter(r=>
           numberIn(r?.weight,0.001,10000)&&numberIn(r.reps,1,10000,true)&&numberIn(r.rir,0,5,true));
         const baseline=Array.isArray(advice.equipmentBaseline)?advice.equipmentBaseline:[];
+        const goals=Array.isArray(advice.equipmentTargets)?advice.equipmentTargets:[];
         const items=applied&&Array.isArray(rows)?rows.flatMap((row,index)=>{
           if(row?.setType!=='W'||row.edited||!numberIn(row.reps,1,10000,true)||!numberIn(row.targetRir,0,5,true))return [];
           const verified=baseline.some(b=>b?.index===index&&b.weight===row.weight&&b.reps===row.reps&&b.rir===row.targetRir&&
             source.some(r=>r.weight===b.weight&&r.reps>=b.reps&&r.rir>=b.rir));
           const heading='Seria '+(index+1);
-          const target=row.reps+' powt. · RIR '+row.targetRir;
+          const goal=goals.find(g=>g?.index===index&&numberIn(g.min,1,10000,true)&&numberIn(g.max,g.min,10000,true));
+          const target=(goal?range(goal)+' powt. · ':'')+'RIR '+row.targetRir;
           return [{index,heading,action:'hold',verified,short:verified?kg(row.weight)+' × '+row.reps+' · RIR '+row.targetRir:
             'Dobierz ciężar · '+target}];
         }):[];

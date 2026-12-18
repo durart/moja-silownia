@@ -54,5 +54,5 @@ test('different counts without an in-range sample give a concrete target but no 
  const view=explanation.ipeView(a.advice,{applied:true,rows:a.rows});
  assert.equal(a.advice.ipeBlock,'different_set_count');
  assert.equal(view.items.length,2);
- assert.ok(view.items.every(x=>!x.verified&&x.short.includes('Dobierz ciężar')&&!x.short.includes('kg')));
+ assert.ok(view.items.every(x=>!x.verified&&x.short.includes('Dobierz ciężar · 12–20 powt.')&&!x.short.includes('kg')));
 });

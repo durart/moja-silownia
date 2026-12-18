@@ -350,7 +350,7 @@
         }
       }
       advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
-        reason,...(referenceRows.length?{equipmentReference:referenceRows,equipmentBaseline}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
+        reason,...(referenceRows.length?{equipmentReference:referenceRows,equipmentBaseline,equipmentTargets:targets}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
     // Show trustworthy results from another plan even when the goals cannot be
