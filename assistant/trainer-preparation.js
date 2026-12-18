@@ -149,11 +149,12 @@
     if (!exercise?.id) return { rows: [], reason: 'missing_exercise' };
     if (timedCore?.measurementType(exercise)==='duration') return timed.prepare({sessions,exercise,target,sessionMode,activeFlag,planId,slotIndex,cautionToday:readinessCaution(preWorkout)});
     const scoped=planId!=null&&Number.isInteger(slotIndex);
-    const allHistory=historyFor(sessions,exercise.id,{planId:null,slotIndex:null});
+    const mergedHistory=acrossPlans&&sessionMode==='standard'&&!legacyActive;
+    const matchedSessions=mergedHistory?safety.equipmentHistory(sessions,exercise):sessions;
+    const allHistory=historyFor(matchedSessions,exercise.id,{planId:null,slotIndex:null});
     const latest=allHistory.find(s=>s.sessionMode!=='recovery');
     const latestKind=latest?.sets?.[0]?safety.rowContext(latest.sets[0]):null;
     if(!scoped&&!target&&latestKind==='plan')target=planGoal(plans,exercise.id,latest.sets.length);
-    const mergedHistory=acrossPlans&&sessionMode==='standard'&&!legacyActive;
     // Compare newer normal free work on return to a plan. The exact IPE
     // adapter below still validates the original rows, indices and equipment.
     const manualReturn=scoped&&sessionMode==='standard'&&!legacyActive&&latestKind==='manual'&&!!transferableGoal(target);
@@ -166,7 +167,7 @@
     const isRecovery = sessionMode === 'recovery';
     const reference = isRecovery ? (recovery[0] ?? standard[0]) : standard[0];
     const prior = reference?.sets??[];
-    const mismatchedEquipment=mergedHistory&&prior.some(r=>intelligent?.sameEquipment(r,exercise)===false);
+    const mismatchedEquipment=mergedHistory&&!prior.length&&historyFor(sessions,exercise.id,{planId:null,slotIndex:null}).some(s=>s.sessionMode!=='recovery');
     const workingPrior=prior.filter(r=>!warmup(r));
     const standardRows = standard[0]?.sets ?? [];
     const bodyweight = /^(?:masa ciała|ciężar własny|bodyweight|bez obciążenia)$/i.test(String(exercise.equipmentType ?? exercise.equipment ?? ''));
@@ -192,11 +193,11 @@
     });
     let advice = progression.suggest(evidence, exercise.id, { exercise,minReps: range.min, maxReps: range.max, equipmentType, equipmentStepKg: exercise.equipmentStepKg,
       ...(explicitRir ? {targetRir: plannedRir, expectedWorkingSets: overall && uniformTargets ? expectedWorkingSets : 0} : {}) });
-    const flaggedSession = (Array.isArray(sessions) ? sessions : []).filter(s => typeof s?.date === 'string' && Number.isFinite(Date.parse(s.date)) && (s.exerciseNotes?.[exercise.id] || validRows(s,exercise.id).length)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).find(s => safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag));
+    const flaggedSession = mergedHistory?safety.recentFlaggedSession(matchedSessions,exercise.id):(Array.isArray(sessions) ? sessions : []).filter(s => typeof s?.date === 'string' && Number.isFinite(Date.parse(s.date)) && (s.exerciseNotes?.[exercise.id] || validRows(s,exercise.id).length)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).find(s => safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag));
     const recentFlag=!!flaggedSession;
     const broadDecline = plan?.id === planId && adaptive?.assessPlan({sessions,plan})?.status === 'broad_decline';
     const currentRestriction=safety.currentBlock({exercise,sessionMode,preWorkout,activeFlag});
-    const contextRestriction=safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:!mergedHistory});
+    const contextRestriction=safety.historyBlock({sessions:matchedSessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:!mergedHistory});
     const referenceRestriction=!mergedHistory&&!scoped&&standard.length&&comparable.length&&standard[0].date!==comparable[0].date?'different_context':null;
     const transfer=mergedHistory?null:manualReturn?{planId:null,slotIndex:null,kind:'manual'}:
       !legacyActive&&!isRecovery&&['different_context','slot_changed'].includes(contextRestriction??referenceRestriction)
@@ -333,8 +334,21 @@
       const reasons={invalid_target:'Ustal zakres powtórzeń i docelowy RIR każdej serii.',reference_only:'Historia jest tylko punktem odniesienia.',invalid_observation:'Brak kompletnych wiarygodnych danych serii.',stale_history:'Ostatnie wykonanie jest starsze niż 42 dni.',duplicate_date:'Niejednoznaczna data treningu.',invalid_date:'Nieprawidłowa data w historii.',different_context:'Historia pochodzi z innego kontekstu.',incomplete_slot:'Brakuje kompletu serii.',invalid_indices:'Niejednoznaczne indeksy serii.',invalid_structure:'Struktura obciążeń nie odpowiada strategii.',engine_unavailable:'Silnik progresji jest niedostępny.'};
       const reason=changes.length?changes.map(d=>'Seria '+(d.index+1)+': '+d.weight+' kg × '+d.reps+(d.tentative?' (ostrożna propozycja)':'')).join(' · '):
         caution?advice.reason:suppressProgression?'Automatyczna progresja wymaga włączonego uzupełniania ciężaru i powtórzeń.':changedDraft?'Zmienił się kontekst bieżących serii. Bez dodatkowej progresji.':reasons[block]??(review?'Sprawdź wynik poza zakresem docelowym.':'Zachowuję parametry serii; brak podstaw do bezpiecznej zmiany.');
+      const referenceRows=block==='different_set_count'&&!changedDraft&&!caution?workingPrior.filter(r=>
+        observation.isTrustedWorking(r)&&Number(r.weight)>0&&integer(r.reps)!==null&&observation.rir(r.rir).status==='valid'
+      ).map(r=>({weight:Number(r.weight),reps:Number(r.reps),rir:observation.rir(r.rir).value})):[];
+      if(referenceRows.length&&uniformTargets&&explicitRir){
+        const baseline=referenceRows.filter(r=>r.reps>=range.min&&r.reps<=range.max&&r.rir>=plannedRir)
+          .sort((a,b)=>a.weight-b.weight||Math.abs(a.rir-plannedRir)-Math.abs(b.rir-plannedRir))[0];
+        if(baseline)for(let i=0;i<rows.length;i++){
+          const detail=target?.setDetails?.[i];
+          if(rows[i].setType==='W'&&number(detail?.weight)===null&&number(target?.weight)===null&&Number.isFinite(baseline.weight)){
+            rows[i]={...rows[i],weight:baseline.weight,reps:range.min};
+          }
+        }
+      }
       advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
-        reason,...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
+        reason,...(referenceRows.length?{equipmentReference:referenceRows}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
     // Show trustworthy results from another plan even when the goals cannot be

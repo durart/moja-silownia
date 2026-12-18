@@ -12,7 +12,48 @@
   return (sleep!==null&&sleep<6)||(battery!==null&&battery<30)||(score!==null&&score<50)||
    /^(bad|poor|low|slabo|słabo|zle|źle|tired|1|2)$/i.test(String(pre?.feeling??''));
  }
- const equipmentContext=exercise=>JSON.stringify([exercise?.id??null,exercise?.equipmentType??null,exercise?.equipment??null,exercise?.equipmentStepKg??null,exercise?.resistanceKind??null,exercise?.weightConvention??null]);
+ const equipmentContext=exercise=>JSON.stringify([exercise?.id??null,exercise?.equipmentType??null,exercise?.equipment??null,exercise?.equipmentStepKg??null,exercise?.resistanceKind??null,exercise?.weightConvention??null,...(exercise?.equipmentLabel?[exercise.equipmentLabel]:[])]);
+ const typeAliases={Sztanga:'barbell',Hantle:'dumbbell',Maszyna:'machine_stack',Wyciąg:'machine_stack'};
+ const equipmentIdentity=exercise=>{
+  const type=exercise?.equipmentType||exercise?.equipment||'';
+  return JSON.stringify([typeAliases[type]??type,String(exercise?.equipmentLabel??'').trim().normalize('NFC').toLowerCase(),exercise?.resistanceKind??null,exercise?.weightConvention??null]);
+ };
+ const equipmentChangedAt=e=>Date.parse(e?.equipmentChangedAt??'');
+ function sameEquipment(row,exercise){
+  if(row.equipmentIdentity!=null)return row.equipmentIdentity===equipmentIdentity(exercise);
+  // A legacy row is usable only if no known equipment switch came after it.
+  if(Number.isFinite(equipmentChangedAt(exercise)))return false;
+  if(row.equipmentContext!=null&&row.equipmentContext!==equipmentContext(exercise))return false;
+  return ['equipmentType','equipment','equipmentStepKg','resistanceKind','weightConvention'].every(f=>row[f]==null||String(row[f])===String(exercise[f]));
+ }
+ function equipmentHistory(sessions,exercise,now=Date.now()){
+  const id=exercise?.id;
+  const source=Array.isArray(sessions)?sessions:[];
+  let boundary=-Infinity;
+  // Old unlabelled observations cannot cross a recorded switch; positively
+  // identified observations can be matched even when returning to old equipment.
+  for(const s of standardHistory(source,now)){
+   const rows=s.sets.filter(r=>matches(r,id));
+   if(s.exerciseNotes?.[id]?.flag==='equipment'||rows.some(r=>!sameEquipment(r,exercise)))boundary=Math.max(boundary,Date.parse(s.date));
+  }
+  return source.flatMap(s=>{
+   if(!Array.isArray(s?.sets))return [s];
+   const when=Date.parse(s.date);
+   const belongs=r=>sameEquipment(r,exercise)&&(r.equipmentIdentity!=null||!(when<boundary));
+   const rows=s.sets.filter(r=>matches(r,id));
+   // Never turn a mixed-equipment attempt into a shorter valid attempt.
+   const sets=rows.length&&rows.some(r=>!belongs(r))?s.sets.filter(r=>!matches(r,id)):s.sets;
+   return [{...s,sets}];
+  });
+ }
+ function recentFlaggedSession(sessions,id,now=Date.now()){
+  const eligible=standardHistory(sessions,now).filter(s=>s.exerciseNotes?.[id]||s.sets.some(r=>matches(r,id))).slice(0,5);
+  const old=eligible.find((s,i)=>{
+   const flag=s.exerciseNotes?.[id]?.flag;
+   return flagNeedsReview(flag)&&(flag!=='equipment'||!eligible.slice(0,i).some(n=>n.sets.some(r=>matches(r,id)&&observation.isTrustedWorking(r))));
+  });
+  return old??null;
+ }
  function currentBlock({exercise,sessionMode='standard',preWorkout,activeFlag}={}){
   if(flagNeedsReview(activeFlag))return 'flag';
   if(observation.isAssistedLoad(exercise))return 'assisted';
@@ -99,5 +140,5 @@
   };
   return {...advice,action:reason==='flag'||reason==='assisted'?'review':'maintain',suggestedWeight:null,reason:descriptions[reason]??'Brak podstaw do automatycznej zmiany obciążenia.',safetyReason:reason};
  }
- return Object.freeze({flagNeedsReview,readinessCaution,equipmentContext,currentBlock,historyBlock,blockedAdvice,rowContext,contextKey,manualHistory});
+ return Object.freeze({flagNeedsReview,readinessCaution,equipmentContext,equipmentIdentity,sameEquipment,equipmentHistory,recentFlaggedSession,currentBlock,historyBlock,blockedAdvice,rowContext,contextKey,manualHistory});
 });
