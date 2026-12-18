@@ -20,6 +20,12 @@ test('3 to 2: complete same-equipment history becomes a reference, not a missing
  assert.deepEqual(a.advice.equipmentReference.at(-1),{weight:73,reps:12,rir:1});
  assert.deepEqual(a.rows.map(r=>[r.weight,r.reps]),[[73,12],[73,12]]);
  assert.match(explanation.ipeView(a.advice).notice,/73 kg × 12 \(RIR 1\)/);
+ const view=explanation.ipeView(a.advice,{applied:true,rows:a.rows});
+ assert.equal(view.heading,'Zacznij od sprawdzonego ciężaru');
+ assert.deepEqual(view.items.map(item=>item.short),['73 kg × 12 · RIR 1','73 kg × 12 · RIR 1']);
+ assert.deepEqual(explanation.ipeView(a.advice,{applied:true,rows:a.rows.map((r,i)=>i===0?{...r,edited:true}:r)}).items.map(x=>x.index),[1]);
+ assert.equal(explanation.ipeView(a.advice,{applied:true,rows:a.rows.map(r=>({...r,weight:null}))}).items.every(x=>!x.verified),true);
+ assert.equal(explanation.ipeView(a.advice,{applied:true,rows:a.rows,block:'flag'}).items.length,0);
  assert.equal(a.advice.suggestedWeight,null);
  assert.equal(safety.recentFlaggedSession([legacy,old],'raise'),null);
 });
@@ -41,4 +47,12 @@ test('same machine identity survives changing the increment; active and recent p
  for(const a of [prepare([good],current,{activeFlag:'equipment'}),prepare([good,attempts(2,current,two,{raise:{flag:'pain'}})])]){
   assert.equal(a.advice.ipeBlock,'flag');assert.deepEqual(a.rows.map(r=>r.weight),[null,null]);
  }
+});
+
+test('different counts without an in-range sample give a concrete target but no invented load',()=>{
+ const a=prepare([attempts(2,current,[[73,8,1],[82,8,0],[73,11,0]])]);
+ const view=explanation.ipeView(a.advice,{applied:true,rows:a.rows});
+ assert.equal(a.advice.ipeBlock,'different_set_count');
+ assert.equal(view.items.length,2);
+ assert.ok(view.items.every(x=>!x.verified&&x.short.includes('Dobierz ciężar')&&!x.short.includes('kg')));
 });

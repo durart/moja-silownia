@@ -66,6 +66,7 @@ function renderIpeDetails(box,view){
   line.textContent=item.heading+': '+item.short;summary.append(line);
  }
  box.querySelector('strong')?.insertAdjacentElement('afterend',summary);
+ if(view.items.every(item=>Object.hasOwn(item,'verified')))return;
  const details=document.createElement('div');details.className='ipe-details';
  const notice=document.createElement('small');notice.className='ipe-notice';notice.textContent=view.notice;details.append(notice);
  for(const item of view.items){
@@ -104,7 +105,7 @@ function makeCard(exerciseId,options={}){
  if(!view&&review)reason.textContent=review.notice;
  if(!view&&noHistory)reason.textContent='Brak porównywalnych serii. Jeśli plan nie podaje ciężaru, zacznij lekko, trzymaj technikę i zapisz ciężar, powtórzenia oraz zapas (RIR).';
  box.append(eyebrow,title,reason);
- if(view){if(!view.items.length)reason.textContent=view.notice;reason.textContent+=historySource(result);renderIpeDetails(box,view);}
+ if(view){if(!view.items.length||result.ipeBlock==='different_set_count')reason.textContent=view.notice;reason.textContent+=historySource(result);renderIpeDetails(box,view);}
  if(result.action==='consider_increase'&&Number.isFinite(result.increment)&&(!prepared||prepared.reason==='progression')){
   const detail=document.createElement('small');
   detail.textContent='Ścieżka: '+({FAST_TRACK_1_SESSION:'szybka',ACCELERATED_2_SESSIONS:'przyspieszona',E1RM_TREND_CONFIRMED:'trend e1RM',REPS_TREND_CONFIRMED:'trend powtórzeń',STANDARD_3_SESSIONS:'standardowa'}[result.path]||'standardowa')+' • sugerowany skok: +'+result.increment+' kg';
@@ -211,7 +212,7 @@ function refreshAdvice(card,result,rows){
  const box=card?.querySelector('.advisor-progression');if(!box)return;
  const view=window.MojaAdaptiveExplanation?.ipeView(result,{applied:true,rows});
  const meta=view?directMeta(view):guidance(result),title=box.querySelector('strong'),reason=box.querySelector('p');
- if(title)title.textContent=meta.label;if(reason){reason.textContent=(view&&!view.items.length?view.notice:result.reason)+historySource(result);reason.classList?.toggle('advisor-next-step',!!view&&!view.items.length);}
+ if(title)title.textContent=meta.label;if(reason){reason.textContent=(view&&(!view.items.length||result.ipeBlock==='different_set_count')?view.notice:result.reason)+historySource(result);reason.classList?.toggle('advisor-next-step',!!view&&!view.items.length);}
  renderIpeDetails(box,view);
  for(const tone of ['progress','steady','caution','neutral'])box.classList.toggle('advisor-'+tone,tone===meta.tone);
 }

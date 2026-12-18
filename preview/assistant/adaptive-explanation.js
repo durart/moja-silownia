@@ -43,6 +43,7 @@
     broad_decline:'Wyniki kilku ćwiczeń słabną. Oceń regenerację przed zwiększeniem ciężaru.',
     invalid_mode:'Sprawdź tryb treningu przed doborem obciążenia.',
     invalid_target:'Ustal zakres powtórzeń i docelowy RIR każdej serii. Nie zwiększam ciężaru na podstawie przypadkowego celu.',
+    equipment_review:'To inny albo niepotwierdzony sprzęt. Wybierz lekki ciężar na pierwszą serię i zapisz rzeczywisty wynik.',
     reference_only:'Poprzedni ciężar jest tylko punktem odniesienia. Zapisz serię w tym samym kontekście i jej rzeczywisty RIR.',
     different_context:'Historia pochodzi z innego planu, ćwiczenia lub układu serii. Zapisz nowe wykonanie w tym kontekście.',
     slot_changed:'Ćwiczenie w tej pozycji planu zostało pominięte lub zmienione. Zapisz jego aktualne wykonanie.',
@@ -108,11 +109,23 @@
     if(restriction){
       if(restriction==='different_set_count'){
         const source=(Array.isArray(advice.equipmentReference)?advice.equipmentReference:[]).filter(r=>
-          numberIn(r.weight,0.001,10000)&&numberIn(r.reps,1,10000,true)&&numberIn(r.rir,0,5,true));
-        return {heading:'Punkt odniesienia z tego samego sprzętu',
+          numberIn(r?.weight,0.001,10000)&&numberIn(r.reps,1,10000,true)&&numberIn(r.rir,0,5,true));
+        const baseline=Array.isArray(advice.equipmentBaseline)?advice.equipmentBaseline:[];
+        const items=applied&&Array.isArray(rows)?rows.flatMap((row,index)=>{
+          if(row?.setType!=='W'||row.edited||!numberIn(row.reps,1,10000,true)||!numberIn(row.targetRir,0,5,true))return [];
+          const verified=baseline.some(b=>b?.index===index&&b.weight===row.weight&&b.reps===row.reps&&b.rir===row.targetRir&&
+            source.some(r=>r.weight===b.weight&&r.reps>=b.reps&&r.rir>=b.rir));
+          const heading='Seria '+(index+1);
+          const target=row.reps+' powt. · RIR '+row.targetRir;
+          return [{index,heading,action:'hold',verified,short:verified?kg(row.weight)+' × '+row.reps+' · RIR '+row.targetRir:
+            'Dobierz ciężar · '+target}];
+        }):[];
+        const verified=items.some(item=>item.verified);
+        return {heading:verified?'Zacznij od sprawdzonego ciężaru':'Dobierz ciężar bez zwiększania',
           notice:(source.length?'Ostatnie serie robocze: '+source.map(r=>kg(r.weight)+' × '+r.reps+' (RIR '+r.rir+')').join(' · ')+'. ':'')+
-            'Liczba serii jest inna niż dziś, więc nie zwiększam automatycznie ciężaru.',
-          tone:'neutral',items:[]};
+            'Liczba serii jest inna niż dziś. '+(verified?'Nie zwiększaj ciężaru. Zapisz rzeczywiste powtórzenia i RIR.':
+              'Jeśli nie masz sprawdzonego ciężaru dla dzisiejszego celu, zacznij lekko.'),
+          tone:verified?'progress':'neutral',items};
       }
       if(restriction==='different_context'){
         const source=(Array.isArray(advice.crossPlanReference)?advice.crossPlanReference:[]).find(r=>
