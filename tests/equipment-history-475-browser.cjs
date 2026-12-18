@@ -37,24 +37,19 @@ const server=http.createServer((req,res)=>{
   const original=await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans}));
   const card=page.locator('[data-workout-slot="0"]');
   const summary=card.locator('.ipe-direct-summary');
-  if(!production){
-   await summary.waitFor();
-   assert.deepEqual(await summary.locator('div').allTextContents(),['Seria 1: 73 kg × 12 · RIR 1','Seria 2: 73 kg × 12 · RIR 1']);
-   assert.equal(await card.locator('.advisor-primary-reason').isVisible(),false);
-   await card.locator('.compact-advisor-toggle').click();
-   assert.match(await card.locator('.advisor-primary-reason').innerText(),/73 kg × 12 \(RIR 1\)/);
-   await card.locator('.compact-advisor-toggle').click();
-  } else {
-   await card.locator('.advisor-next-step').waitFor();
-   assert.match(await card.locator('.advisor-next-step').innerText(),/73 kg × 12 \(RIR 1\)/);
-  }
+  await summary.waitFor();
+  assert.deepEqual(await summary.locator('div').allTextContents(),['Seria 1: 73 kg × 12 · RIR 1','Seria 2: 73 kg × 12 · RIR 1']);
+  assert.equal(await card.locator('.advisor-primary-reason').isVisible(),false);
+  await card.locator('.compact-advisor-toggle').click();
+  assert.match(await card.locator('.advisor-primary-reason').innerText(),/73 kg × 12 \(RIR 1\)/);
+  await card.locator('.compact-advisor-toggle').click();
   assert.equal(await card.locator('.exercise-note-warning').count(),0);
   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['73','73']);
   await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
   await page.reload();await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await context.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded'});
-  const ready=production?card.locator('.advisor-next-step'):summary;
+  const ready=summary;
   await ready.waitFor();
   assert.match(await ready.innerText(),/73 kg × 12/);
   await context.setOffline(false);

@@ -337,6 +337,7 @@
       const referenceRows=block==='different_set_count'&&!changedDraft&&!caution?workingPrior.filter(r=>
         observation.isTrustedWorking(r)&&Number(r.weight)>0&&integer(r.reps)!==null&&observation.rir(r.rir).status==='valid'
       ).map(r=>({weight:Number(r.weight),reps:Number(r.reps),rir:observation.rir(r.rir).value})):[];
+      const equipmentBaseline=[];
       if(referenceRows.length&&uniformTargets&&explicitRir){
         const baseline=referenceRows.filter(r=>r.reps>=range.min&&r.reps<=range.max&&r.rir>=plannedRir)
           .sort((a,b)=>a.weight-b.weight||Math.abs(a.rir-plannedRir)-Math.abs(b.rir-plannedRir))[0];
@@ -344,11 +345,12 @@
           const detail=target?.setDetails?.[i];
           if(rows[i].setType==='W'&&number(detail?.weight)===null&&number(target?.weight)===null&&Number.isFinite(baseline.weight)){
             rows[i]={...rows[i],weight:baseline.weight,reps:range.min};
+            equipmentBaseline.push({index:i,weight:baseline.weight,reps:range.min,rir:plannedRir});
           }
         }
       }
       advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
-        reason,...(referenceRows.length?{equipmentReference:referenceRows}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
+        reason,...(referenceRows.length?{equipmentReference:referenceRows,equipmentBaseline,equipmentTargets:targets}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
     // Show trustworthy results from another plan even when the goals cannot be
