@@ -94,7 +94,7 @@ test('staging remains isolated and production v2 retains profile v1.9', () => {
   const sw = read('preview/sw.js');
   const production = read('index.html');
   assert.match(preview, /moja-silownia-preview-v01/);
-  assert.match(preview, /window\.MojaSilowniaModules\?\.stateStorage\?\.key===key/);
+  assert.match(preview, /createWorkoutPersistence\(\{\s*locks:navigator\.locks,storage:localStorage,key,seeds/);
   assert.match(read('preview/modules/bootstrap.js'), /key:'moja-silownia-preview-v01'/);
   assert.match(preview, /id="profileContent"/);
   assert.match(preview, /profile-core\.js\?v=190/);
