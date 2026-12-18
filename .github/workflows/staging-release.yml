@@ -28,7 +28,7 @@ jobs:
         run: node scripts/verify-staging-release.cjs
       - run: node --test tests/staging-release.test.cjs tests/calisthenics-programs.test.cjs tests/musclemap-hybrid.test.cjs tests/junior.test.cjs
       - name: Full domain regression
-        run: node --test tests/*.test.mjs tests/*.test.js tests/*.test.cjs
+        run: node --test --test-concurrency=1 tests/*.test.mjs tests/*.test.js tests/*.test.cjs
       - name: Run real preview workout logic against plan-extras regressions
         run: GYM_PLAN_EXTRAS_SURFACE=preview node --test tests/plan-extras.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
@@ -37,6 +37,16 @@ jobs:
         run: |
           node tests/workout-finish-browser.cjs
           if test -f modules/workout-session.js; then WORKOUT_FINISH_SURFACE=production node tests/workout-finish-browser.cjs; fi
+      - name: Verify backup recovery and storage isolation across tabs
+        shell: bash
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >"$RUNNER_TEMP/storage-server.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          ADI_EXPECT=final node tests/architecture-integrity-browser.cjs
+          node tests/storage-recovery-browser.cjs
+          node tests/storage-integrity-aud-browser.cjs
+          AUD_SURFACE=production node tests/storage-integrity-aud-browser.cjs
       - name: Verify starting and resuming a planned or free workout
         run: node tests/workout-start-browser.cjs
       - name: Verify starting and resuming workouts on production

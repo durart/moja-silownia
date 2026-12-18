@@ -6,39 +6,40 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.11-alpha.1",
-      "cache": "moja-silownia-preview-shell-v113-4.7.11-alpha.1",
+      "version": "4.7.12-alpha.1",
+      "cache": "moja-silownia-preview-shell-v114-4.7.12-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "modules/storage-writer.js": {
+      "production": "8535b53e70b9eaadf5fd17d1c1f6fb828a428274",
+      "preview": "154c9ba0905a6c1be8ae7dd411a8a1f9d97e1a5a"
+    }
+  },
   "integrity": {
-    "productionRef": "2c2cf42c4818a14367afec6049ccd025573c0323",
-    "previewRef": "8cdb0938d2b3364f21aaa73baa7fe56f45d864ce",
-    "stagingBaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
-    "previousReleaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
-    "previousPreviewRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
+    "productionRef": "c042051ba61907b18e119b13694305958a438b07",
+    "previewRef": "f0a07378c0de5f1b7d5a00e96d5e13a982a4fb3b",
+    "stagingBaseRef": "c042051ba61907b18e119b13694305958a438b07",
+    "previousReleaseRef": "c042051ba61907b18e119b13694305958a438b07",
+    "previousPreviewRef": "c042051ba61907b18e119b13694305958a438b07",
     "stagingAllowedPaths": [
-      "preview/assistant/trainer-preparation.js",
+      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/index.html",
       "preview/sw.js",
-      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "preview/modules/storage-writer.js",
+      ".github/workflows/staging-release.yml",
+      "docs/storage-persistence-refactor.md",
+      "tests/es-modules-stage2.test.mjs",
+      "tests/user-profile.test.mjs",
+      "tests/architecture-integrity.test.cjs",
       "tests/release-expectations.json",
-      "tests/simple-advisor-browser.cjs",
-      "docs/refaktoring-02-podpowiedzi.md",
-      "tests/trainer-evidence-parity.test.cjs"
-    ],
-    "productionPromotionBaseRef": "8cdb0938d2b3364f21aaa73baa7fe56f45d864ce",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "assistant/trainer-preparation.js",
-      "index.html",
-      "sw.js"
+      "tests/storage-recovery-guard.test.mjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.10-alpha.1",
-    "cache": "moja-silownia-preview-shell-v112-4.7.10-alpha.1"
+    "version": "4.7.11-alpha.1",
+    "cache": "moja-silownia-preview-shell-v113-4.7.11-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -125,7 +126,8 @@
       "assistant/recommendation-safety.js": 3,
       "modules/exercise-notes-ui.js": 311,
       "modules/workout-start.js": 1,
-      "modules/workout-session.js": 1
+      "modules/workout-session.js": 1,
+      "modules/storage-writer.js": 3
     }
   }
 }

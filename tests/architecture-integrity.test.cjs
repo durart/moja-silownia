@@ -44,7 +44,46 @@ test('final release writer parity and environment-specific precache',()=>{
  const read=name=>fs.readFileSync(path.join(__dirname,'..',name));
  assert.deepEqual(read('modules/storage-writer.js'),read('preview/modules/storage-writer.js'));
  for(const prefix of ['', 'preview/']){
-  assert.ok(read(prefix+'index.html').toString().includes('./modules/storage-writer.js?v=2'));
-  assert.ok(read(prefix+'sw.js').toString().includes('./modules/storage-writer.js?v=2'));
+  const surface=prefix?'preview':'production';
+  const url='./'+require('./release-surfaces.cjs').assetUrl(surface,'modules/storage-writer.js',2);
+  assert.ok(read(prefix+'index.html').toString().includes(url));
+  assert.ok(read(prefix+'sw.js').toString().includes(url));
  }
+});
+
+test('workout persistence keeps one serialized snapshot and exact verified backup',()=>{
+ vm.runInContext(fs.readFileSync(path.join(__dirname,'../preview/modules/storage-recovery.js'),'utf8'),ctx);
+ const {storage,locks}=fixture(),key='workout';
+ const initial={exercises:[],active:[],sessions:[{id:'one'}]};
+ const next={...initial,active:[{exerciseId:'fixture',reps:8}]};
+ const recovered={...initial,sessions:[{id:'two'}]};
+ storage.setItem(key,JSON.stringify(initial));
+ const app=ctx.MojaStorageWriter.createWorkoutPersistence({storage,locks,key,seeds:[]});
+ assert.equal(app.snapshot.source,'primary');
+ app.writer.start(()=>{});
+ assert.equal(app.save(next),true);
+ assert.equal(storage.getItem(key),JSON.stringify(next));
+ assert.equal(storage.getItem(key+'-previous-valid'),JSON.stringify(initial));
+ storage.setItem(key,JSON.stringify(recovered));
+ assert.throws(()=>app.save(initial),/Storage changed/);
+ assert.equal(storage.getItem(key),JSON.stringify(recovered));
+ assert.equal(storage.getItem(key+'-previous-valid'),JSON.stringify(initial));
+ app.writer.close();
+});
+
+test('ordinary save cannot bypass explicit recovery from an unreadable primary',()=>{
+ const {storage,locks}=fixture(),key='damaged';
+ const valid=JSON.stringify({exercises:[],active:[],sessions:[{id:'kept'}]});
+ storage.setItem(key,'{broken');
+ storage.setItem(key+'-previous-valid',valid);
+ const app=ctx.MojaStorageWriter.createWorkoutPersistence({storage,locks,key,seeds:[]});
+ assert.equal(app.snapshot.source,'backup');
+ assert.equal(app.snapshot.blocked,true);
+ app.writer.start(()=>{});
+ assert.throws(()=>app.save(app.snapshot.state),/Storage recovery required/);
+ assert.equal(storage.getItem(key),'{broken');
+ assert.equal(app.restore(),true);
+ assert.equal(storage.getItem(key),valid);
+ assert.deepEqual(JSON.parse(storage.getItem(key+'-recovery-original')),{primary:'{broken',backup:valid});
+ app.writer.close();
 });
