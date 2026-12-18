@@ -142,3 +142,11 @@ jobs:
             git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-production-4710"
             LEGACY_VERSION=4.7.10 LEGACY_APP="$RUNNER_TEMP/legacy-production-4710" node tests/upgrade-browser.cjs
           fi
+      - name: Verify production 4.7.11 upgrade and rollback
+        shell: bash
+        run: |
+          if node -e 'process.exit(require("./tests/release-expectations.json").surfaces.production.version === "4.7.12" ? 0 : 1)'; then
+            mkdir -p "$RUNNER_TEMP/legacy-production-4711"
+            git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-production-4711"
+            LEGACY_VERSION=4.7.11 LEGACY_APP="$RUNNER_TEMP/legacy-production-4711" node tests/upgrade-browser.cjs
+          fi

@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.11",
-      "cache": "moja-silownia-shell-v113-4.7.11",
+      "version": "4.7.12",
+      "cache": "moja-silownia-shell-v114-4.7.12",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,17 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "modules/storage-writer.js": {
-      "production": "8535b53e70b9eaadf5fd17d1c1f6fb828a428274",
-      "preview": "154c9ba0905a6c1be8ae7dd411a8a1f9d97e1a5a"
-    }
-  },
+  "differences": {},
   "integrity": {
-    "productionRef": "c042051ba61907b18e119b13694305958a438b07",
-    "previewRef": "f0a07378c0de5f1b7d5a00e96d5e13a982a4fb3b",
+    "productionRef": "d5ca85beb3229eb3b0cf05566068ab6a981c1cda",
+    "previewRef": "5d53a1e34a69ed6997beb55908e06502648b4c5d",
     "stagingBaseRef": "c042051ba61907b18e119b13694305958a438b07",
-    "previousReleaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
+    "previousReleaseRef": "c042051ba61907b18e119b13694305958a438b07",
     "previousPreviewRef": "c042051ba61907b18e119b13694305958a438b07",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
@@ -35,6 +30,13 @@
       "tests/architecture-integrity.test.cjs",
       "tests/release-expectations.json",
       "tests/storage-recovery-guard.test.mjs"
+    ],
+    "productionPromotionBaseRef": "5d53a1e34a69ed6997beb55908e06502648b4c5d",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "index.html",
+      "sw.js",
+      "modules/storage-writer.js"
     ]
   },
   "previousPreview": {
@@ -83,7 +85,8 @@
       "assistant/recommendation-safety.js": 3,
       "modules/exercise-notes-ui.js": 311,
       "modules/workout-start.js": 1,
-      "modules/workout-session.js": 1
+      "modules/workout-session.js": 1,
+      "modules/storage-writer.js": 3
     },
     "preview": {
       "muscle-fatigue-core.js": 8,
