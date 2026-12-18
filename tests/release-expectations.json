@@ -6,41 +6,36 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.9-alpha.1",
-      "cache": "moja-silownia-preview-shell-v111-4.7.9-alpha.1",
+      "version": "4.7.10-alpha.1",
+      "cache": "moja-silownia-preview-shell-v112-4.7.10-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "e347f4a27433be238e94fbb27c9ba18c43257fde",
-    "previewRef": "6b6b3b98e0262299dae2b380bc6f480983a990e0",
-    "stagingBaseRef": "0efb31dc4d36033d135d552fc40539dda0511452",
+    "productionRef": "8d2f3b34948efab8ef2a2a7e2b16e21e6909b86a",
+    "previewRef": "260193df1cca51d2c29841dbb98f6e97e1637d82",
+    "stagingBaseRef": "8d2f3b34948efab8ef2a2a7e2b16e21e6909b86a",
     "previousReleaseRef": "6b6b3b98e0262299dae2b380bc6f480983a990e0",
-    "previousPreviewRef": "0efb31dc4d36033d135d552fc40539dda0511452",
+    "previousPreviewRef": "8d2f3b34948efab8ef2a2a7e2b16e21e6909b86a",
     "stagingAllowedPaths": [
       ".github/workflows/staging-release.yml",
-      "docs/refaktoryzacja-start-treningu.md",
-      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "preview/index.html",
-      "preview/modules/workout-start.js",
-      "preview/sw.js",
+      "docs/refaktoring-01-podsumowanie.md",
+      "tests/plan-extras.test.mjs",
       "tests/release-expectations.json",
       "tests/simple-advisor-browser.cjs",
-      "tests/workout-start-browser.cjs",
-      "tests/workout-start.test.cjs"
-    ],
-    "productionPromotionBaseRef": "6b6b3b98e0262299dae2b380bc6f480983a990e0",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "index.html",
-      "modules/workout-start.js",
-      "sw.js"
+      "tests/workout-finish-browser.cjs",
+      "tests/workout-session.test.cjs",
+      "preview/index.html",
+      "preview/sw.js",
+      "preview/modules/workout-session.js",
+      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "tests/session-mode.test.cjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.8-alpha.1",
-    "cache": "moja-silownia-preview-shell-v110-4.7.8-alpha.1"
+    "version": "4.7.9-alpha.1",
+    "cache": "moja-silownia-preview-shell-v111-4.7.9-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -125,7 +120,8 @@
       "modules/junior-ui.js": 2,
       "assistant/recommendation-safety.js": 3,
       "modules/exercise-notes-ui.js": 311,
-      "modules/workout-start.js": 1
+      "modules/workout-start.js": 1,
+      "modules/workout-session.js": 1
     }
   }
 }

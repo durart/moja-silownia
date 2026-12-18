@@ -67,6 +67,7 @@ function setup(){
  }
  vm.runInContext(readFileSync(asset('modules/cardio-workout.js'),'utf8'),ctx);
  vm.runInContext(readFileSync(asset('modules/workout-selectors.js'),'utf8'),ctx);
+ if(html.includes('workout-session.js?v=1'))vm.runInContext(readFileSync(asset('modules/workout-session.js'),'utf8'),ctx);
  vm.runInContext(code+'\nthis.api={normalizePlanExtraIds,planExtraStatus,addPlanExtraExercise,removePlanExtraExercise,renderPlanExtraExercises,saveManualRow,removeManualRow,detachPlanExtrasToManual,finishWorkout,togglePlanRow,savePlanRow,planSets,manualSetRows,toggleManualRow};',ctx);
  return {get state(){return ctx.state},store,calls,elements,api:ctx.api};
 }
