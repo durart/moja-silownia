@@ -4,7 +4,10 @@ const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
 const {chromium}=require('playwright');
-const root=path.join(__dirname,'..','preview');
+const production=process.env.WORKOUT_START_SURFACE==='production';
+const root=path.join(__dirname,'..',production?'':'preview');
+const key=production?'moja-silownia-v01':'moja-silownia-preview-v01';
+const otherKey=production?'moja-silownia-preview-v01':'moja-silownia-v01';
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1').pathname;
@@ -24,15 +27,14 @@ const server=http.createServer((req,res)=>{
    page.setDefaultTimeout(12000);
    page.on('pageerror',err=>errors.push(err.message));
    page.on('dialog',dialog=>dialog.dismiss());
-   await page.addInitScript(()=>{
-    const key='moja-silownia-preview-v01';
+   await page.addInitScript(({key,otherKey})=>{
     if(localStorage.getItem(key))return;
     const exercise={id:'start-test-ex',name:'Wiosłowanie testowe',group:'Plecy',equipment:'Maszyna'};
     const plan={id:'start-test-plan',name:'Testowy plan B',exerciseIds:[exercise.id],targets:[{sets:2,reps:'8-12',rir:2}]};
     const history={id:'start-test-history',date:'2026-10-18T10:00:00.000Z',sets:[{exerciseId:exercise.id,weight:25,reps:9,rir:2,setType:'W'}]};
     localStorage.setItem(key,JSON.stringify({exercises:[exercise],plans:[plan],sessions:[history],active:[]}));
-    localStorage.setItem('moja-silownia-v01','production-untouched');
-   });
+    localStorage.setItem(otherKey,'other-surface-untouched');
+   },{key,otherKey});
    await page.goto('http://127.0.0.1:'+server.address().port+'/');
    const ready=()=>page.waitForFunction(()=>window.MojaWorkoutStart&&storageWriter.ready()&&!document.querySelector('main').inert);
    await ready();
@@ -49,12 +51,12 @@ const server=http.createServer((req,res)=>{
     await page.locator('#preWorkout').waitFor();
    };
    const submit=page.locator('#preWorkout [onclick="confirmWorkoutStart()"]');
-   const status=()=>page.evaluate(()=>({
+   const status=()=>page.evaluate(otherKey=>({
     pending:state.pendingWorkout??null,plan:state.activePlan??null,manual:!!state.manualStarted,
     startedAt:state.startedAt??null,mode:state.activeSessionMode,battery:state.preWorkout?.battery,
     sleep:state.preWorkout?.sleepHours,history:state.sessions.map(s=>s.id),active:state.active.length,
-    production:localStorage.getItem('moja-silownia-v01')
-   }));
+    otherSurface:localStorage.getItem(otherKey)
+   }),otherKey);
    await open();
    await page.locator('#preWorkout [onclick="cancelWorkoutStart()"]').click();
    await page.locator('#preWorkout').waitFor({state:'hidden'});
@@ -81,7 +83,7 @@ const server=http.createServer((req,res)=>{
    const started=await status();
    assert.deepEqual(started,{
     pending:null,plan:manual?null:'start-test-plan',manual,startedAt:started.startedAt,
-    mode:manual?'standard':'recovery',battery:73,sleep:7.5,history:['start-test-history'],active:0,production:'production-untouched'
+    mode:manual?'standard':'recovery',battery:73,sleep:7.5,history:['start-test-history'],active:0,otherSurface:'other-surface-untouched'
    });
    assert.ok(Number.isFinite(Date.parse(started.startedAt)));
    await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
@@ -96,7 +98,7 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);
    await context.close();
   }
-  console.log('PASS: planned and free start, form cancellation, invalid input, write failure, recovery mode, online/offline resume and isolated production data');
+  console.log('PASS ('+(production?'production':'preview')+'): planned and free start, form cancellation, invalid input, write failure, recovery mode, online/offline resume and other surface untouched');
  }finally{
   await browser?.close();
   server.closeAllConnections();

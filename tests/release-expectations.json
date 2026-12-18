@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.8",
-      "cache": "moja-silownia-shell-v110-4.7.8",
+      "version": "4.7.9",
+      "cache": "moja-silownia-shell-v111-4.7.9",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -13,10 +13,10 @@
   },
   "differences": {},
   "integrity": {
-    "productionRef": "0efb31dc4d36033d135d552fc40539dda0511452",
-    "previewRef": "f8a7368598adc09263eb63f8268b12806f67b43c",
+    "productionRef": "e347f4a27433be238e94fbb27c9ba18c43257fde",
+    "previewRef": "6b6b3b98e0262299dae2b380bc6f480983a990e0",
     "stagingBaseRef": "0efb31dc4d36033d135d552fc40539dda0511452",
-    "previousReleaseRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
+    "previousReleaseRef": "6b6b3b98e0262299dae2b380bc6f480983a990e0",
     "previousPreviewRef": "0efb31dc4d36033d135d552fc40539dda0511452",
     "stagingAllowedPaths": [
       ".github/workflows/staging-release.yml",
@@ -29,6 +29,13 @@
       "tests/simple-advisor-browser.cjs",
       "tests/workout-start-browser.cjs",
       "tests/workout-start.test.cjs"
+    ],
+    "productionPromotionBaseRef": "6b6b3b98e0262299dae2b380bc6f480983a990e0",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "index.html",
+      "modules/workout-start.js",
+      "sw.js"
     ]
   },
   "previousPreview": {
@@ -75,7 +82,8 @@
       "modules/junior-core.js": 1,
       "modules/junior-ui.js": 2,
       "assistant/recommendation-safety.js": 3,
-      "modules/exercise-notes-ui.js": 311
+      "modules/exercise-notes-ui.js": 311,
+      "modules/workout-start.js": 1
     },
     "preview": {
       "muscle-fatigue-core.js": 8,

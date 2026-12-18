@@ -35,6 +35,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify starting and resuming a planned or free workout
         run: node tests/workout-start-browser.cjs
+      - name: Verify starting and resuming workouts on production
+        run: WORKOUT_START_SURFACE=production node tests/workout-start-browser.cjs
       - name: Verify positions of recorded sets after an offline reload
         run: node tests/workout-set-layout-browser.cjs
       - name: Verify production positions of recorded sets after an offline reload
@@ -101,4 +103,12 @@ jobs:
             mkdir -p "$RUNNER_TEMP/legacy-production-477"
             git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-production-477"
             LEGACY_VERSION=4.7.7 LEGACY_APP="$RUNNER_TEMP/legacy-production-477" node tests/upgrade-browser.cjs
+          fi
+      - name: Verify production 4.7.8 upgrade and rollback
+        shell: bash
+        run: |
+          if node -e 'process.exit(require("./tests/release-expectations.json").surfaces.production.version === "4.7.9" ? 0 : 1)'; then
+            mkdir -p "$RUNNER_TEMP/legacy-production-478"
+            git archive "$(node -p 'require("./tests/release-expectations.json").integrity.previousReleaseRef')" | tar -x -C "$RUNNER_TEMP/legacy-production-478"
+            LEGACY_VERSION=4.7.8 LEGACY_APP="$RUNNER_TEMP/legacy-production-478" node tests/upgrade-browser.cjs
           fi
