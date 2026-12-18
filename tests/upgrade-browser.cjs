@@ -48,8 +48,11 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(async name=> (await caches.keys()).includes(name),target.cache,{timeout:60000});
  await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r?.waiting;},{},{timeout:60000});
  await page.close();page=await context.newPage();await page.goto(url);
- await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('v'+version),target.version,{timeout:60000});
  await page.waitForFunction(async name=>!(await caches.keys()).some(k=>k.startsWith('moja-silownia-shell-')&&k!==name),target.cache);
+ // The first window closes the old worker's clients but can open during activation.
+ await page.waitForFunction(async()=> (await navigator.serviceWorker.getRegistration())?.active?.state==='activated');
+ await page.close();page=await context.newPage();await page.goto(url);
+ await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('v'+version),target.version,{timeout:60000});
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-preview-shell-v70-4.1.3-alpha.6')));
  if(['4.7.1','4.7.2','4.7.3'].includes(target.version))await require('./cross-plan-browser.cjs')(browser,url,target.version);
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings})));

@@ -92,8 +92,11 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(async name=> (await caches.keys()).includes(name),target.cache,{timeout:60000});
  await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r?.waiting;},{},{timeout:60000});
  await page.close();page=await context.newPage();await page.goto(url);
- await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('TEST v'+version),target.version,{timeout:60000});
  await page.waitForFunction(async name=>!(await caches.keys()).some(k=>k.startsWith('moja-silownia-preview-shell-')&&k!==name),target.cache);
+ // The first window closes the old worker's clients but can open during activation.
+ await page.waitForFunction(async()=> (await navigator.serviceWorker.getRegistration())?.active?.state==='activated');
+ await page.close();page=await context.newPage();await page.goto(url);
+ await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('TEST v'+version),target.version,{timeout:60000});
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-shell-v64-4.1.1')));
 
  if(/^4\.7\.1(?:-alpha\.[12])?$/.test(target.version))await require('./cross-plan-browser.cjs')(browser,url,target.version);

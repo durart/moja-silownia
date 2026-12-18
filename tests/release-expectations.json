@@ -25,7 +25,9 @@
       ".github/workflows/staging-release.yml",
       "scripts/test-production-upgrade.sh",
       "docs/refaktoring-05-publikacja.md",
-      "tests/release-expectations.json"
+      "tests/release-expectations.json",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/upgrade-browser.cjs"
     ]
   },
   "previousPreview": {
