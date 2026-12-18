@@ -8,7 +8,6 @@ const surface=preview?'../preview/':'../';
 const asset=file=>new URL(surface+file,import.meta.url);
 const html=readFileSync(asset('index.html'),'utf8');
 const css=readFileSync(asset('sport-performance.css'),'utf8');
-const workoutSelectors=preview?null:await import('../modules/workout-selectors.js');
 const script=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), m=>m[1]).find(source=>source.includes('function commitWorkoutMutation('));
 assert.ok(script,'Missing inline JavaScript');
 function fragment(from,to){
@@ -38,7 +37,7 @@ function setup(){
  };
  const store={value:null,fail:false},calls={messages:[],timer:0,history:0,confirm:true},elements={};
  const ctx={
-  state,workoutSelectors,structuredClone,manualDrafts:{},planExtraInputDrafts:{},restOptions:[30,90,120],
+  state,structuredClone,manualDrafts:{},planExtraInputDrafts:{},restOptions:[30,90,120],
   window:{matchMedia:()=>({matches:false})},
   document:{addEventListener:()=>{},querySelectorAll:()=>[],getElementById:id=>elements[id]||null},
   note:message=>calls.messages.push(message),confirm:()=>calls.confirm,
@@ -67,7 +66,7 @@ function setup(){
   ctx.window[global]=ctx[global];
  }
  vm.runInContext(readFileSync(asset('modules/cardio-workout.js'),'utf8'),ctx);
- if(preview)vm.runInContext(readFileSync(asset('modules/workout-selectors.js'),'utf8'),ctx);
+ vm.runInContext(readFileSync(asset('modules/workout-selectors.js'),'utf8'),ctx);
  vm.runInContext(code+'\nthis.api={normalizePlanExtraIds,planExtraStatus,addPlanExtraExercise,removePlanExtraExercise,renderPlanExtraExercises,saveManualRow,removeManualRow,detachPlanExtrasToManual,finishWorkout,togglePlanRow,savePlanRow,planSets,manualSetRows,toggleManualRow};',ctx);
  return {get state(){return ctx.state},store,calls,elements,api:ctx.api};
 }
