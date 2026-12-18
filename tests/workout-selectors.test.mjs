@@ -25,6 +25,8 @@ test('reports missing exercise safely when catalog is unavailable', () => {
 
 test('both shipped entrypoints share the same pure selector contract', () => {
   const cases = [
+    ['selectPlanSetRows', [[{exerciseId:'bench', weight:20},{exerciseId:'bench', planSlotIndex:1, planSetIndex:2}], 'bench', 1, 'plan', ['row','bench']]],
+    ['selectManualSetRows', [[{exerciseId:'bench', weight:20},{exerciseId:'bench', manualSetIndex:2}], 'bench']],
     ['selectLastSets', [[null, {sets: []}, {sets: [{exerciseId: 'bench', weight: 20}]}, {sets: [{exerciseId: 'bench', weight: 30}]}], 'bench']],
     ['normalizeExtraExerciseIds', [['bench','row','bench','unknown',42], [null,{id:'bench'},{id:'row'}]]],
     ['selectEffectivePlanExerciseIds', [{exerciseIds:['bench','row','curl']}, [1], {0:'press',1:'squat'}]],
@@ -47,7 +49,7 @@ test('each surface loads its approved selectors synchronously and caches that UR
   for (const root of ['../','../preview/']){
     const read = file=>readFile(new URL(root+file,import.meta.url),'utf8');
     const [html, worker] = await Promise.all([read('index.html'),read('sw.js')]);
-    const url = './modules/workout-selectors.js?v='+(root==='../preview/'?3:2);
+    const url = './modules/workout-selectors.js?v=3';
     const src = '<script src="'+url+'"></script>';
     assert.equal(html.split(src).length,2,root);
     assert.ok(html.indexOf(src)<html.indexOf('const recoverySnapshot='),root);

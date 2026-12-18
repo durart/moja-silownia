@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.7",
-      "cache": "moja-silownia-shell-v109-4.7.7",
+      "version": "4.7.8",
+      "cache": "moja-silownia-shell-v110-4.7.8",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,17 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "modules/workout-selectors.js": {
-      "production": "ad1cfd439e63438e77fff464a80784b876bd1c0e",
-      "preview": "c533d8c1e45c5ddf38f3ceebe7e5c3c16134d870"
-    }
-  },
+  "differences": {},
   "integrity": {
-    "productionRef": "a8fd6e80016159db780922471ec9872575965b16",
-    "previewRef": "d5a06eb0bf864a80035bfc6964dfce43ee162d64",
+    "productionRef": "6835ecd2a1192c5df6f943b91135b629367ac3ab",
+    "previewRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
     "stagingBaseRef": "a8fd6e80016159db780922471ec9872575965b16",
-    "previousReleaseRef": "2487f8df18c0d8ef8592bd4eba975c8997ec6fc5",
+    "previousReleaseRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
     "previousPreviewRef": "a8fd6e80016159db780922471ec9872575965b16",
     "stagingAllowedPaths": [
       ".github/workflows/staging-release.yml",
@@ -34,6 +29,13 @@
       "tests/simple-advisor-browser.cjs",
       "tests/workout-selectors.test.mjs",
       "tests/workout-set-layout-browser.cjs"
+    ],
+    "productionPromotionBaseRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "index.html",
+      "modules/workout-selectors.js",
+      "sw.js"
     ]
   },
   "previousPreview": {
