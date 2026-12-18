@@ -6,42 +6,30 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.12-alpha.1",
-      "cache": "moja-silownia-preview-shell-v114-4.7.12-alpha.1",
+      "version": "4.7.13-alpha.1",
+      "cache": "moja-silownia-preview-shell-v115-4.7.13-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "d5ca85beb3229eb3b0cf05566068ab6a981c1cda",
-    "previewRef": "5d53a1e34a69ed6997beb55908e06502648b4c5d",
-    "stagingBaseRef": "c042051ba61907b18e119b13694305958a438b07",
+    "productionRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
+    "previewRef": "70424831a2335d24c3c5628a8b7366cfea83616b",
+    "stagingBaseRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
     "previousReleaseRef": "c042051ba61907b18e119b13694305958a438b07",
-    "previousPreviewRef": "c042051ba61907b18e119b13694305958a438b07",
+    "previousPreviewRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/index.html",
       "preview/sw.js",
-      "preview/modules/storage-writer.js",
-      ".github/workflows/staging-release.yml",
-      "docs/storage-persistence-refactor.md",
-      "tests/es-modules-stage2.test.mjs",
-      "tests/user-profile.test.mjs",
-      "tests/architecture-integrity.test.cjs",
-      "tests/release-expectations.json",
-      "tests/storage-recovery-guard.test.mjs"
-    ],
-    "productionPromotionBaseRef": "5d53a1e34a69ed6997beb55908e06502648b4c5d",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "index.html",
-      "sw.js",
-      "modules/storage-writer.js"
+      "docs/offline-shell-refactor.md",
+      "tests/offline-shell.test.cjs",
+      "tests/release-expectations.json"
     ]
   },
   "previousPreview": {
-    "version": "4.7.11-alpha.1",
-    "cache": "moja-silownia-preview-shell-v113-4.7.11-alpha.1"
+    "version": "4.7.12-alpha.1",
+    "cache": "moja-silownia-preview-shell-v114-4.7.12-alpha.1"
   },
   "assetVersions": {
     "production": {
