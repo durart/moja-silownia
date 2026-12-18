@@ -29,10 +29,12 @@ test('readiness keeps explicit session mode and only updates weight when supplie
  const data=Object.freeze({weight:97.5,sleepHours:7});
  assert.deepEqual(start.readiness(data,'recovery'),{preWorkout:data,activeSessionMode:'recovery',bodyWeight:97.5,pendingWorkout:null});
 });
-test('preview loads and caches the start module without adding it to production',()=>{
+test('both surfaces load and cache the same start module',()=>{
  const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
  const url='./modules/workout-start.js?v=1';
- assert.ok(read('preview/index.html').includes('<script src="'+url+'"></script>'));
- assert.ok(read('preview/sw.js').includes("'"+url+"'"));
- assert.ok(!read('index.html').includes(url));
+ for(const prefix of ['', 'preview/']){
+  assert.ok(read(prefix+'index.html').includes('<script src="'+url+'"></script>'));
+  assert.ok(read(prefix+'sw.js').includes("'"+url+"'"));
+ }
+ assert.equal(read('modules/workout-start.js'),read('preview/modules/workout-start.js'));
 });
