@@ -108,8 +108,10 @@ const server=http.createServer((req,res)=>{
  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,{},{timeout:60000});
  await page.close();page=await context.newPage();await page.goto(url);
  await page.waitForFunction(async ({name,candidate})=>(await caches.keys()).includes(name)&&!(await caches.keys()).includes(candidate),{name:rollbackCache,candidate:target.cache},{timeout:60000});
- await page.evaluate(async()=>{await navigator.serviceWorker.ready;});
- await page.reload();
+ // A window opened during activation may still be controlled by the outgoing worker.
+ // Once cache cleanup completes, open a fresh client to test the activated release.
+ await page.waitForFunction(async()=> (await navigator.serviceWorker.getRegistration())?.active?.state==='activated');
+ await page.close();page=await context.newPage();await page.goto(url);
  await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('v'+version),previous.version,{timeout:60000});
  await page.waitForFunction(async ({name,candidate})=>(await caches.keys()).includes(name)&&!(await caches.keys()).includes(candidate),{name:rollbackCache,candidate:target.cache});
  assert.deepEqual(await snapshot(),updated);await assertEdited();
