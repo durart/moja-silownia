@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.10",
-      "cache": "moja-silownia-shell-v112-4.7.10",
+      "version": "4.7.11",
+      "cache": "moja-silownia-shell-v113-4.7.11",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,17 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "assistant/trainer-preparation.js": {
-      "production": "418a9e18f13bd7f7873e7579fb3585805b5942ab",
-      "preview": "432eeff6ec0a302065672fa180e2f75006afe3a4"
-    }
-  },
+  "differences": {},
   "integrity": {
-    "productionRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
-    "previewRef": "b54e4fb267633c469ece8869a31955a4d6ad3e36",
+    "productionRef": "2c2cf42c4818a14367afec6049ccd025573c0323",
+    "previewRef": "8cdb0938d2b3364f21aaa73baa7fe56f45d864ce",
     "stagingBaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
-    "previousReleaseRef": "8076e56d09374efd755189040c617bec3bb71740",
+    "previousReleaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
     "previousPreviewRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
     "stagingAllowedPaths": [
       "preview/assistant/trainer-preparation.js",
@@ -32,6 +27,13 @@
       "tests/simple-advisor-browser.cjs",
       "docs/refaktoring-02-podpowiedzi.md",
       "tests/trainer-evidence-parity.test.cjs"
+    ],
+    "productionPromotionBaseRef": "8cdb0938d2b3364f21aaa73baa7fe56f45d864ce",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "assistant/trainer-preparation.js",
+      "index.html",
+      "sw.js"
     ]
   },
   "previousPreview": {
@@ -45,7 +47,7 @@
       "assistant/assistant-progression-ui.js": 320,
       "assistant/equipment-settings-ui.js": 202,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 325,
+      "assistant/trainer-preparation.js": 326,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 6,
