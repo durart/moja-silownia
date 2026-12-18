@@ -6,41 +6,34 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.8-alpha.1",
-      "cache": "moja-silownia-preview-shell-v110-4.7.8-alpha.1",
+      "version": "4.7.9-alpha.1",
+      "cache": "moja-silownia-preview-shell-v111-4.7.9-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "6835ecd2a1192c5df6f943b91135b629367ac3ab",
-    "previewRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
-    "stagingBaseRef": "a8fd6e80016159db780922471ec9872575965b16",
+    "productionRef": "0efb31dc4d36033d135d552fc40539dda0511452",
+    "previewRef": "f8a7368598adc09263eb63f8268b12806f67b43c",
+    "stagingBaseRef": "0efb31dc4d36033d135d552fc40539dda0511452",
     "previousReleaseRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
-    "previousPreviewRef": "a8fd6e80016159db780922471ec9872575965b16",
+    "previousPreviewRef": "0efb31dc4d36033d135d552fc40539dda0511452",
     "stagingAllowedPaths": [
       ".github/workflows/staging-release.yml",
-      "docs/refaktoryzacja-etap-2-serie.md",
+      "docs/refaktoryzacja-start-treningu.md",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/index.html",
-      "preview/modules/workout-selectors.js",
+      "preview/modules/workout-start.js",
       "preview/sw.js",
       "tests/release-expectations.json",
       "tests/simple-advisor-browser.cjs",
-      "tests/workout-selectors.test.mjs",
-      "tests/workout-set-layout-browser.cjs"
-    ],
-    "productionPromotionBaseRef": "dedbb3cdc78260065db4eba73df8b228e1f13119",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "index.html",
-      "modules/workout-selectors.js",
-      "sw.js"
+      "tests/workout-start-browser.cjs",
+      "tests/workout-start.test.cjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.7-alpha.1",
-    "cache": "moja-silownia-preview-shell-v109-4.7.7-alpha.1"
+    "version": "4.7.8-alpha.1",
+    "cache": "moja-silownia-preview-shell-v110-4.7.8-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -123,7 +116,8 @@
       "modules/junior-core.js": 1,
       "modules/junior-ui.js": 2,
       "assistant/recommendation-safety.js": 3,
-      "modules/exercise-notes-ui.js": 311
+      "modules/exercise-notes-ui.js": 311,
+      "modules/workout-start.js": 1
     }
   }
 }
