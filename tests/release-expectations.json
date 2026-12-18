@@ -6,36 +6,34 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.13-alpha.1",
-      "cache": "moja-silownia-preview-shell-v115-4.7.13-alpha.1",
+      "version": "4.7.14-alpha.1",
+      "cache": "moja-silownia-preview-shell-v116-4.7.14-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "377c8ecde73ff08d2e6fe274002c78280ff66c01",
-    "previewRef": "9cfadd777aaec3b55013f484a42bec83a44b5836",
-    "stagingBaseRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
+    "productionRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
+    "previewRef": "a61520bcdb45999c953a6f12e366e202097b1f63",
+    "stagingBaseRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
     "previousReleaseRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
-    "previousPreviewRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
+    "previousPreviewRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/index.html",
       "preview/sw.js",
-      "docs/offline-shell-refactor.md",
-      "tests/offline-shell.test.cjs",
-      "tests/release-expectations.json"
-    ],
-    "productionPromotionBaseRef": "9cfadd777aaec3b55013f484a42bec83a44b5836",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "index.html",
-      "sw.js"
+      ".github/workflows/staging-release.yml",
+      "scripts/test-production-upgrade.sh",
+      "docs/refaktoring-05-publikacja.md",
+      "tests/release-expectations.json",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/upgrade-browser.cjs",
+      "tests/open-activated-app.cjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.12-alpha.1",
-    "cache": "moja-silownia-preview-shell-v114-4.7.12-alpha.1"
+    "version": "4.7.13-alpha.1",
+    "cache": "moja-silownia-preview-shell-v115-4.7.13-alpha.1"
   },
   "assetVersions": {
     "production": {

@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const release=require('./release-surfaces.cjs');
+const openActivatedApp=require('./open-activated-app.cjs');
 const previous={version:process.env.LEGACY_VERSION||'4.1.1'};
 const target=release.surfaces.production;
 const legacy=path.resolve(process.env.LEGACY_APP),candidate=path.resolve(__dirname,'..');
@@ -47,9 +48,7 @@ const server=http.createServer((req,res)=>{
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update();});
  await page.waitForFunction(async name=> (await caches.keys()).includes(name),target.cache,{timeout:60000});
  await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r?.waiting;},{},{timeout:60000});
- await page.close();page=await context.newPage();await page.goto(url);
- await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('v'+version),target.version,{timeout:60000});
- await page.waitForFunction(async name=>!(await caches.keys()).some(k=>k.startsWith('moja-silownia-shell-')&&k!==name),target.cache);
+ page=await openActivatedApp(page,url,'v'+target.version,target.cache,'moja-silownia-shell-');
  assert.ok(await page.evaluate(async()=> (await caches.keys()).includes('moja-silownia-preview-shell-v70-4.1.3-alpha.6')));
  if(['4.7.1','4.7.2','4.7.3'].includes(target.version))await require('./cross-plan-browser.cjs')(browser,url,target.version);
  const snapshot=()=>page.evaluate(()=>JSON.parse(JSON.stringify({startedAt:state.startedAt,active:state.active,sessions:state.sessions,plans:state.plans,trainerSettings:state.trainerSettings})));
@@ -106,14 +105,7 @@ const server=http.createServer((req,res)=>{
  root=legacy;rollback=true;
  await page.evaluate(async()=>{const r=await navigator.serviceWorker.ready;await r.update();});
  await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting,{},{timeout:60000});
- await page.close();page=await context.newPage();await page.goto(url);
- await page.waitForFunction(async ({name,candidate})=>(await caches.keys()).includes(name)&&!(await caches.keys()).includes(candidate),{name:rollbackCache,candidate:target.cache},{timeout:60000});
- // A window opened during activation may still be controlled by the outgoing worker.
- // Once cache cleanup completes, open a fresh client to test the activated release.
- await page.waitForFunction(async()=> (await navigator.serviceWorker.getRegistration())?.active?.state==='activated');
- await page.close();page=await context.newPage();await page.goto(url);
- await page.waitForFunction(version=>navigator.serviceWorker.controller!==null&&document.title.includes('v'+version),previous.version,{timeout:60000});
- await page.waitForFunction(async ({name,candidate})=>(await caches.keys()).includes(name)&&!(await caches.keys()).includes(candidate),{name:rollbackCache,candidate:target.cache});
+ page=await openActivatedApp(page,url,'v'+previous.version,rollbackCache,'moja-silownia-shell-');
  assert.deepEqual(await snapshot(),updated);await assertEdited();
  await context.setOffline(true);await page.reload();assert.deepEqual(await snapshot(),updated);await assertEdited();
  assert.equal(await page.evaluate(()=>localStorage.getItem('moja-silownia-preview-v01')),'upgrade-sentinel');
