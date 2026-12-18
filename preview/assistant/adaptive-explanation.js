@@ -106,6 +106,14 @@
     if(advice?.ipeVersion!=='ipe-1')return null;
     const restriction=block??advice.ipeBlock;
     if(restriction){
+      if(restriction==='different_set_count'){
+        const source=(Array.isArray(advice.equipmentReference)?advice.equipmentReference:[]).filter(r=>
+          numberIn(r.weight,0.001,10000)&&numberIn(r.reps,1,10000,true)&&numberIn(r.rir,0,5,true));
+        return {heading:'Punkt odniesienia z tego samego sprzętu',
+          notice:(source.length?'Ostatnie serie robocze: '+source.map(r=>kg(r.weight)+' × '+r.reps+' (RIR '+r.rir+')').join(' · ')+'. ':'')+
+            'Liczba serii jest inna niż dziś, więc nie zwiększam automatycznie ciężaru.',
+          tone:'neutral',items:[]};
+      }
       if(restriction==='different_context'){
         const source=(Array.isArray(advice.crossPlanReference)?advice.crossPlanReference:[]).find(r=>
           numberIn(r?.index,0,29,true)&&numberIn(r.weight,0.001,10000)&&numberIn(r.reps,1,10000,true)&&numberIn(r.rir,0,5,true));

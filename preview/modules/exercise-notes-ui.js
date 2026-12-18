@@ -6,11 +6,16 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&am
 function currentNotes() {
   return state.activeExerciseNotes && typeof state.activeExerciseNotes === 'object' ? state.activeExerciseNotes : {};
 }
-function previousNote(id) {
+function previousNote(id, forWarning = false) {
+  let newerWorking = false;
   for (const session of state.sessions || []) {
     if (!session.sets?.some(set => String(set.exerciseId) === String(id))) continue;
     const note = getExerciseNote(session.exerciseNotes, id);
-    if (note.text.trim() || note.flag !== 'none') return note;
+    if (note.text.trim() || note.flag !== 'none') {
+      if (!forWarning || note.flag !== 'equipment' || !newerWorking) return note;
+      continue;
+    }
+    if (session.sessionMode !== 'recovery' && session.sets.some(r=>String(r.exerciseId)===id&&window.MojaSetObservation?.isTrustedWorking(r))) newerWorking = true;
   }
   return null;
 }
@@ -92,7 +97,7 @@ function updateProgressionWarning(card, id) {
   const advisor = card?.querySelector('.advisor-progression');
   if (!advisor) return;
   const current = getExerciseNote(currentNotes(), id);
-  const prior = previousNote(id);
+  const prior = previousNote(id, true);
   const currentConstraint = progressionNoteConstraint(current);
   const priorConstraint = progressionNoteConstraint(prior);
   const constraint = !currentConstraint.allowIncrease ? currentConstraint : priorConstraint;

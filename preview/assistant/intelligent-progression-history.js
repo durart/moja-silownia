@@ -13,13 +13,7 @@
  const dateOf=s=>typeof s?.date==='string'?Date.parse(s.date):NaN;
  const validIndex=i=>Number.isSafeInteger(i)&&i>=0&&i<30;
  const validRow=r=>observation.isTrustedWorking(r)&&observation.validRepetitions(r)&&Number(r.weight)>0&&Number(r.reps)<=10000&&observation.rir(r.rir).status==='valid'&&!observation.isAssistedLoad(r);
- function sameEquipment(row,exercise){
-  if(row.equipmentContext!=null&&row.equipmentContext!==safety.equipmentContext(exercise))return false;
-  for(const field of ['equipmentType','equipment','equipmentStepKg','resistanceKind','weightConvention']){
-   if(row[field]!=null&&(exercise[field]==null||String(row[field])!==String(exercise[field])))return false;
-  }
-  return true;
- }
+ const sameEquipment=safety.sameEquipment;
  function collect({sessions,exercise,planId,slotIndex,target,targets,sessionMode='standard',preWorkout,activeFlag,broadDecline=false,safetyCleared=false,acrossPlans=false,now=Date.now()}={}){
   const blocked=reason=>({status:'blocked',reason,samples:[]});
   if(safetyCleared!==true)return blocked('safety_block');
@@ -38,11 +32,12 @@
    const expected=Array.from({length:count},(_,i)=>i).filter(i=>!observation.isWarmup(target?.setDetails?.[i]));
    if(expected.length!==indices.length||expected.some((v,i)=>v!==indices[i]))return blocked('invalid_target');
   }
+  if(acrossPlans)sessions=safety.equipmentHistory(sessions,exercise,now);
   const relevant=s=>Array.isArray(s?.sets)&&s.sets.some(r=>acrossPlans||!scoped?matches(r,exercise.id):r?.planId===planId);
   if(sessions.some(s=>relevant(s)&&s.sessionMode!=='recovery'&&!Number.isFinite(dateOf(s))))return blocked('invalid_date');
   const dated=sessions.filter(s=>Array.isArray(s?.sets)&&Number.isFinite(dateOf(s))&&dateOf(s)<=now).slice().sort((a,b)=>dateOf(b)-dateOf(a));
   const recent=dated.filter(s=>s.exerciseNotes?.[exercise.id]||s.sets.some(r=>matches(r,exercise.id))).slice(0,5);
-  if(recent.some(s=>safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag)))return blocked('flag');
+  if(acrossPlans?safety.recentFlaggedSession(sessions,exercise.id,now):recent.some(s=>safety.flagNeedsReview(s.exerciseNotes?.[exercise.id]?.flag)))return blocked('flag');
   const restriction=acrossPlans?null:safety.historyBlock({sessions,exerciseId:exercise.id,planId,slotIndex,target,strictContext:true,now});
   if(restriction)return blocked(restriction);
   // Exact plan context is independent of other plans; manual context stops at a switch.
@@ -68,7 +63,8 @@
    if(kind!=='legacy'&&(rows.some(r=>!validIndex(r[key]))||new Set(rows.map(r=>r[key])).size!==rows.length)){boundary='invalid_indices';break;}
    const working=rows.filter(r=>!observation.isWarmup(r));
    if(kind!=='legacy')working.sort((a,b)=>a[key]-b[key]);
-   if(working.length!==indices.length||working.some((r,i)=>(!acrossPlans&&r[key]!==indices[i])||!validRow(r)||!sameEquipment(r,exercise))){boundary='invalid_observation';break;}
+   if(!working.length||working.some(r=>!validRow(r)||!sameEquipment(r,exercise))){boundary='invalid_observation';break;}
+   if(working.length!==indices.length||!acrossPlans&&working.some((r,i)=>r[key]!==indices[i])){boundary=acrossPlans?'different_set_count':'invalid_observation';break;}
    if(samples.length&&working.some((r,i)=>Number(r.weight)!==Number(samples[0][i].weight))){boundary='changed_load';break;}
    samples.push(working.map(r=>({...r})));
   }
