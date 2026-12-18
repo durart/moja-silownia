@@ -27,7 +27,8 @@
       "docs/refaktoring-05-publikacja.md",
       "tests/release-expectations.json",
       "tests/preview-upgrade-browser.cjs",
-      "tests/upgrade-browser.cjs"
+      "tests/upgrade-browser.cjs",
+      "tests/open-activated-app.cjs"
     ]
   },
   "previousPreview": {
