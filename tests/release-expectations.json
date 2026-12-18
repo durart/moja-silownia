@@ -6,44 +6,34 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.6-alpha.1",
-      "cache": "moja-silownia-preview-shell-v108-4.7.6-alpha.1",
+      "version": "4.7.7-alpha.1",
+      "cache": "moja-silownia-preview-shell-v109-4.7.7-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
   "differences": {},
   "integrity": {
-    "productionRef": "84f5f984655aff7f931e21676c6dcf51512eca6b",
-    "previewRef": "bd242e5530080a779f17c2ff98aa4d24f2fc073f",
-    "stagingBaseRef": "c25a8b9be5734d3bef6a29ee8854637b40abfffd",
+    "productionRef": "975f9936a3d52515109975e9091c4969126a46d4",
+    "previewRef": "27108832297e13304172e89a03e368ed175ee8ed",
+    "stagingBaseRef": "975f9936a3d52515109975e9091c4969126a46d4",
     "previousReleaseRef": "bd242e5530080a779f17c2ff98aa4d24f2fc073f",
-    "previousPreviewRef": "c25a8b9be5734d3bef6a29ee8854637b40abfffd",
+    "previousPreviewRef": "975f9936a3d52515109975e9091c4969126a46d4",
     "stagingAllowedPaths": [
       ".github/workflows/staging-release.yml",
+      "docs/refaktoryzacja-4.7.7.md",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "preview/assistant/adaptive-explanation.js",
-      "preview/assistant/assistant-progression-ui.js",
-      "preview/assistant/trainer-preparation.js",
       "preview/index.html",
+      "preview/modules/workout-selectors.js",
       "preview/sw.js",
-      "tests/equipment-history-475-browser.cjs",
-      "tests/equipment-history-475.test.cjs",
+      "tests/plan-extras.test.mjs",
       "tests/release-expectations.json",
-      "tests/simple-advisor-browser.cjs"
-    ],
-    "productionPromotionBaseRef": "bd242e5530080a779f17c2ff98aa4d24f2fc073f",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "assistant/adaptive-explanation.js",
-      "assistant/assistant-progression-ui.js",
-      "assistant/trainer-preparation.js",
-      "index.html",
-      "sw.js"
+      "tests/simple-advisor-browser.cjs",
+      "tests/workout-selectors.test.mjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.5-alpha.1",
-    "cache": "moja-silownia-preview-shell-v107-4.7.5-alpha.1"
+    "version": "4.7.6-alpha.1",
+    "cache": "moja-silownia-preview-shell-v108-4.7.6-alpha.1"
   },
   "assetVersions": {
     "production": {

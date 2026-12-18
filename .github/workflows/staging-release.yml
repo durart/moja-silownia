@@ -29,6 +29,8 @@ jobs:
       - run: node --test tests/staging-release.test.cjs tests/calisthenics-programs.test.cjs tests/musclemap-hybrid.test.cjs tests/junior.test.cjs
       - name: Full domain regression
         run: node --test tests/*.test.mjs tests/*.test.js tests/*.test.cjs
+      - name: Run real preview workout logic against plan-extras regressions
+        run: GYM_PLAN_EXTRAS_SURFACE=preview node --test tests/plan-extras.test.mjs
       - run: npm install --no-save --package-lock=false playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - name: Verify direct set targets with different set counts
