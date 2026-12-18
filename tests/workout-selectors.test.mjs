@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import test from 'node:test';
 
-const source = await readFile(new URL('../modules/workout-selectors.js', import.meta.url), 'utf8');
-const selectors = await import('data:text/javascript;charset=utf-8,' + encodeURIComponent(source));
+const require = createRequire(import.meta.url);
+const selectors = require('../modules/workout-selectors.js');
 
 test('returns last completed sets and ignores malformed history entries', () => {
   const sessions = [null, { sets: null }, { sets: [{ exerciseId: 'bench', reps: 8 }] }];
@@ -21,9 +22,8 @@ test('reports missing exercise safely when catalog is unavailable', () => {
   assert.equal(selectors.selectPlanExtraStatus('bench', null, [], [], []), 'no-plan');
 });
 
-test('preview classic entrypoint preserves the production selector contract', async () => {
-  const {createRequire} = await import('node:module');
-  const preview = createRequire(import.meta.url)('../preview/modules/workout-selectors.js');
+test('both shipped entrypoints share the same pure selector contract', () => {
+  const preview = require('../preview/modules/workout-selectors.js');
   const cases = [
     ['selectLastSets', [[null, {sets: []}, {sets: [{exerciseId: 'bench', weight: 20}]}, {sets: [{exerciseId: 'bench', weight: 30}]}], 'bench']],
     ['normalizeExtraExerciseIds', [['bench','row','bench','unknown',42], [null,{id:'bench'},{id:'row'}]]],
@@ -41,4 +41,18 @@ test('preview classic entrypoint preserves the production selector contract', as
     assert.deepEqual(preview[name](...args),selectors[name](...args),name);
     assert.deepEqual(args,snapshot,name+' must not change its inputs');
   }
+});
+
+test('both surfaces load the shared selectors synchronously and cache the same URL', async () => {
+  for (const root of ['../','../preview/']){
+    const read = file=>readFile(new URL(root+file,import.meta.url),'utf8');
+    const [html, worker] = await Promise.all([read('index.html'),read('sw.js')]);
+    const src = '<script src="./modules/workout-selectors.js?v=2"></script>';
+    assert.equal(html.split(src).length,2,root);
+    assert.ok(html.indexOf(src)<html.indexOf('const recoverySnapshot='),root);
+    assert.ok(worker.includes("'./modules/workout-selectors.js?v=2'"),root);
+    assert.ok(!html.includes("import('./modules/workout-selectors"),root);
+  }
+  assert.equal(await readFile(new URL('../modules/workout-selectors.js',import.meta.url),'utf8'),
+    await readFile(new URL('../preview/modules/workout-selectors.js',import.meta.url),'utf8'));
 });
