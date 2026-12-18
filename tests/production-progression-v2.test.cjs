@@ -18,7 +18,7 @@ test('release 2.1 retains progression assets in executable order', () => {
     'assistant/session-mode.js?v=200',
     'assistant/assistant-core.js?v=200',
     'assistant/assistant-progression.js?v=203',
-    'assistant/equipment-settings-ui.js?v=201',
+    release.assetUrl('production','assistant/equipment-settings-ui.js',201),
     release.assetUrl('production','assistant/assistant-progression-ui.js',315)
   ];
   for (const script of scripts) {
@@ -28,7 +28,7 @@ test('release 2.1 retains progression assets in executable order', () => {
   assert.ok(index.indexOf('assistant/session-mode.js?v=200') < index.indexOf("const key='moja-silownia-v01'"));
   assert.ok(index.indexOf('assistant/assistant-core.js?v=200') < index.indexOf('assistant/assistant-ui.js?v=1'));
   assert.ok(index.indexOf('assistant/assistant-progression.js?v=203') < index.indexOf(release.assetUrl('production','assistant/assistant-progression-ui.js',315)));
-  assert.ok(index.indexOf('assistant/equipment-settings-ui.js?v=201') < index.indexOf(release.assetUrl('production','assistant/assistant-progression-ui.js',315)));
+  assert.ok(index.indexOf(release.assetUrl('production','assistant/equipment-settings-ui.js',201)) < index.indexOf(release.assetUrl('production','assistant/assistant-progression-ui.js',315)));
 });
 
 test('data key and profile 1.9 remain unchanged while 2.0 gets a new PWA shell', () => {

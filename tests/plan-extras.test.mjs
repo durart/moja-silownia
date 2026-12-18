@@ -53,6 +53,8 @@ function setup(){
  // Browser loads profile-core.js before the inline workout logic; mirror that dependency in VM tests.
  vm.runInContext(readFileSync(new URL('../profile-core.js',import.meta.url),'utf8'),ctx);
  vm.runInContext(readFileSync(new URL('../assistant/session-mode.js',import.meta.url),'utf8'),ctx);
+ for(const path of ['../modules/set-observation.js','../assistant/recommendation-safety.js'])vm.runInContext(readFileSync(new URL(path,import.meta.url),'utf8'),ctx);
+ ctx.window.MojaRecommendationSafety=ctx.MojaRecommendationSafety;
  for(const module of ['timed-exercise-core.js','timed-workout-ui.js']) vm.runInContext(readFileSync(new URL('../modules/'+module,import.meta.url),'utf8'),ctx);
  ctx.window.MojaTimedExercise=ctx.MojaTimedExercise;ctx.window.MojaTimedWorkoutUI=ctx.MojaTimedWorkoutUI;
  vm.runInContext(readFileSync(new URL('../modules/timed-workout-integration.js',import.meta.url),'utf8'),ctx);

@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
-const production=false;
+const production=process.env.GYM_EQUIPMENT_SURFACE==='production';
 const stateKey=production?'moja-silownia-v01':'moja-silownia-preview-v01';
 const otherKey=production?'moja-silownia-preview-v01':'moja-silownia-v01';
 const server=http.createServer((req,res)=>{
@@ -31,7 +31,7 @@ const server=http.createServer((req,res)=>{
     sessions:[{id:1,date:date(2),sets:rows([[73,8,5],[82,8,4],[73,12,1]],1)},{id:2,date:date(20),sets:rows([[73,8,5],[77,8,3]],2),exerciseNotes:{[exercise.id]:{flag:'equipment'}}}],active:[]}));
    if(!localStorage.getItem(otherKey))localStorage.setItem(otherKey,'production-sentinel');
   },{stateKey,otherKey});
-  await page.goto('http://127.0.0.1:'+server.address().port+'/preview/');
+  await page.goto('http://127.0.0.1:'+server.address().port+(production?'/':'/preview/'));
   await page.waitForFunction(()=>!!window.MojaAdvisorProgressionUI&&!!document.getElementById('compactWorkoutDock'));
   await page.evaluate(()=>{startPlan(1);confirmWorkoutStart();});
   const original=await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans}));
@@ -56,6 +56,6 @@ const server=http.createServer((req,res)=>{
   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),original);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),otherKey),'production-sentinel');
   assert.deepEqual(errors,[]);
-  console.log('PASS: mobile preview, equipment switch, 3-to-2 history, offline, storage isolation');
+  console.log('PASS: mobile '+(production?'production':'preview')+', equipment switch, 3-to-2 history, offline, storage isolation');
  } finally {await browser?.close();server.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
