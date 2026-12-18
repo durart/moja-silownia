@@ -21,7 +21,7 @@
     "productionRef": "c042051ba61907b18e119b13694305958a438b07",
     "previewRef": "f0a07378c0de5f1b7d5a00e96d5e13a982a4fb3b",
     "stagingBaseRef": "c042051ba61907b18e119b13694305958a438b07",
-    "previousReleaseRef": "c042051ba61907b18e119b13694305958a438b07",
+    "previousReleaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
     "previousPreviewRef": "c042051ba61907b18e119b13694305958a438b07",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
