@@ -18,16 +18,16 @@
     },
     "assistant/adaptive-explanation.js": {
       "production": "41e4dc8084c75454095ffefc815f45ba9ed82f07",
-      "preview": "05bad2e8e80da965d304529018e71f9092791182"
+      "preview": "c352e30d42767daf11a8f8b5ed0c30e4b62dde51"
     },
     "assistant/trainer-preparation.js": {
       "production": "532069fdc226648ed251b4599fba073784c0df05",
-      "preview": "54a51a995142b65ef0d47d1f84d6d226934195c7"
+      "preview": "418a9e18f13bd7f7873e7579fb3585805b5942ab"
     }
   },
   "integrity": {
     "productionRef": "c25a8b9be5734d3bef6a29ee8854637b40abfffd",
-    "previewRef": "e94f141931dcc34ee73d69f333c9a775669bb306",
+    "previewRef": "44431a5fc406e561d8a740d2177ff139fbdbfbab",
     "stagingBaseRef": "c25a8b9be5734d3bef6a29ee8854637b40abfffd",
     "previousReleaseRef": "c25a8b9be5734d3bef6a29ee8854637b40abfffd",
     "previousPreviewRef": "c25a8b9be5734d3bef6a29ee8854637b40abfffd",
