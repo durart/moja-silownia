@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.13",
-      "cache": "moja-silownia-shell-v115-4.7.13",
+      "version": "4.7.14",
+      "cache": "moja-silownia-shell-v116-4.7.14",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -13,10 +13,10 @@
   },
   "differences": {},
   "integrity": {
-    "productionRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
-    "previewRef": "a61520bcdb45999c953a6f12e366e202097b1f63",
+    "productionRef": "f585ce518602c5079d0896f2beecafa8c7e78517",
+    "previewRef": "dd226935664cca42c273bcde0f9f82df1b1b936a",
     "stagingBaseRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
-    "previousReleaseRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
+    "previousReleaseRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
     "previousPreviewRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
@@ -29,6 +29,12 @@
       "tests/preview-upgrade-browser.cjs",
       "tests/upgrade-browser.cjs",
       "tests/open-activated-app.cjs"
+    ],
+    "productionPromotionBaseRef": "dd226935664cca42c273bcde0f9f82df1b1b936a",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "index.html",
+      "sw.js"
     ]
   },
   "previousPreview": {
