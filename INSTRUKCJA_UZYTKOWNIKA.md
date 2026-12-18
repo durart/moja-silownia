@@ -1,14 +1,14 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.6 | Aplikacja: 4.7.5 | Aktualizacja: 18.12.2026
+Wersja dokumentacji: 2.7 | Aplikacja: 4.7.6 | Aktualizacja: 18.12.2026
 
 ### Dobór historii po zmianie sprzętu
+W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**. Wpisz odrębną nazwę dla każdej maszyny tego samego typu i używaj tej samej nazwy, kiedy do niej wrócisz. Nowe serie są zapisywane z oznaczeniem użytego sprzętu; starsze zapisy nie są zmieniane. Po zmianie aplikacja może skorzystać z wyników na tym samym oznaczonym sprzęcie nawet z innego planu. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii karta pokazuje cel każdej aktualnej serii od razu, bez rozwijania uzasadnienia. Używa sprawdzonego ciężaru z tego samego sprzętu, jeśli odpowiada dzisiejszemu celowi. Jeśli brakuje podstaw, wskazuje ręczny dobór ciężaru zamiast zgadywać kilogramy. Poprzednie wyniki są pod „Pokaż uzasadnienie”. Nie zwiększa automatycznie ciężaru i nie zmienia zapisanej historii.
 
-W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**. Wpisz odrębną nazwę dla każdej maszyny tego samego typu i używaj tej samej nazwy, kiedy do niej wrócisz. Nowe serie są zapisywane z oznaczeniem użytego sprzętu; starsze zapisy nie są zmieniane. Po zmianie aplikacja może skorzystać z wyników na tym samym oznaczonym sprzęcie nawet z innego planu. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii podpowiedź pokazuje ostatnie serie jako punkt odniesienia, bez automatycznego zwiększania ciężaru.
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
 
-Karta asystenta pokazuje najpierw cel na dziś dla poszczególnych serii. Rozwiń „Pokaż uzasadnienie”, aby zobaczyć poprzedni wynik, RIR i szczegóły. Gdy nie ma podstaw do progresji, pod powodem pojawia się wskazówka, co sprawdzić. Przykładowo blokada związana ze sprzętem wskazuje datę zapisu, jeśli pochodzi z historii. Przy braku porównywalnych serii asystent pomaga ustalić punkt wyjścia, zamiast wymyślać ciężar.
+Karta asystenta pokazuje najpierw cel na dziś dla poszczególnych serii. Rozwiń „Pokaż uzasadnienie”, aby zobaczyć poprzedni wynik, RIR i szczegóły. Gdy nie ma podstaw do progresji, pod powodem pojawia się wskazówka, co sprawdzić. Przykładowo blokada związana ze sprzętem wskazuje datę zapisu, jeśli pochodzi z historii. Przy braku porównywalnych serii asystent pomaga ustalić punkt wyjścia, zamiast wymyślać ciężar. Reguły progresji i blokad nie zmieniły się.
 
 Asystent analizuje serie robocze tego samego ćwiczenia niezależnie od planu: z treningu planowego, dowolnego lub jako zamiennik. Regeneracyjne serie nie są podstawą progresji. W odniesieniu do bieżącego celu może polecić więcej powtórzeń, kolejny ciężar albo pozostanie przy obecnym. Różne warianty ćwiczenia i potwierdzona zmiana sprzętu nie są porównywane; gdy serii nie można dopasować, asystent nie zgaduje podwyżki.
 
