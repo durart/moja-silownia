@@ -48,7 +48,7 @@ test('one recovery toggle at start and one during workout; session mode saved at
   assert.equal(index.split('id="activeRecoveryMode"').length - 1, 1);
   assert.match(index, /changeSessionRecoveryMode\(this.checked\)/);
   assert.match(index, /state\.activeSessionMode=MojaSessionMode\.normalize\(state\.activeSessionMode\)/);
-  assert.match(index, /sessionMode:MojaSessionMode\.normalize\(state\.activeSessionMode\)/);
+  assert.match(index, /(?:sessionMode|mode):MojaSessionMode\.normalize\(state\.activeSessionMode\)/);
   assert.match(index, /if\(!save\(\)\)\{\s*state\.activeSessionMode=previous/);
   assert.match(index, /state\.activeSessionMode='standard'/);
   assert.match(index, /Nieprawidłowy tryb treningu/);
