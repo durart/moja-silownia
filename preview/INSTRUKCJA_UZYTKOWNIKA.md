@@ -1,6 +1,10 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.5 | Aplikacja testowa: 4.7.4-alpha.2 | Aktualizacja: 10.12.2026
+Wersja dokumentacji: 2.6 | Aplikacja testowa: 4.7.5-alpha.1 | Aktualizacja: 18.12.2026
+
+### Dobór historii po zmianie sprzętu
+W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**. Wpisz odrębną nazwę dla każdej maszyny tego samego typu i używaj tej samej nazwy, kiedy do niej wrócisz. Nowe serie są zapisywane z oznaczeniem użytego sprzętu; starsze zapisy nie są zmieniane. Po zmianie aplikacja może skorzystać z wyników na tym samym oznaczonym sprzęcie nawet z innego planu. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii podpowiedź pokazuje ostatnie serie jako punkt odniesienia, bez automatycznego zwiększania ciężaru.
+
 
 [Staging](https://durart.github.io/moja-silownia/preview/)
 

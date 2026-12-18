@@ -52,8 +52,16 @@ function decorate(card, exercise, refresh) {
   stepLabel.append(stepInput);
   form.append(stepLabel);
 
+  const machineLabel=document.createElement('label');
+  machineLabel.textContent='Nazwa sprzętu (opcjonalna)';
+  const labelInput=document.createElement('input');
+  labelInput.type='text';labelInput.maxLength=60;
+  labelInput.placeholder='Np. maszyna przy wejściu';
+  labelInput.value=exercise.equipmentLabel??'';
+  machineLabel.append(labelInput);form.append(machineLabel);
+
   const help = document.createElement('small');
-  help.textContent = 'Przykład: jeśli stos zmienia obciążenie co 6 kg, wpisz 6. Ustawienia dotyczą tylko tego ćwiczenia; historia pozostaje bez zmian. Zmiana podczas treningu oznaczy sprzęt do ponownej weryfikacji.';
+  help.textContent = 'Przykład: jeśli stos zmienia obciążenie co 6 kg, wpisz 6. Ustawienia dotyczą tylko tego ćwiczenia; historia pozostaje bez zmian. Ten sam typ i nazwa pozwalają wrócić do historii konkretnej maszyny. Zmiana po zapisaniu serii nie zmienia sprzętu tych serii.';
   form.append(help);
 
   const saveButton = document.createElement('button');
@@ -84,11 +92,16 @@ function decorate(card, exercise, refresh) {
     }
     const original = state.exercises;
     const originalNotes=state.activeExerciseNotes;
+    const originalDraft=state.trainerWorkout;
     state.exercises = original.map(item => {
       if (String(item.id) !== String(exercise.id)) return item;
       const next = { ...item };
       if (chosenType) next.equipmentType = chosenType;
       else delete next.equipmentType;
+      const label=labelInput.value.trim().slice(0,60);
+      if(label)next.equipmentLabel=label;else delete next.equipmentLabel;
+      const engine=root.MojaRecommendationSafety;
+      if(engine&&engine.equipmentIdentity(item)!==engine.equipmentIdentity(next))next.equipmentChangedAt=new Date().toISOString();
       if (step !== null) next.equipmentStepKg = step;
       else delete next.equipmentStepKg;
       return next;
@@ -96,7 +109,19 @@ function decorate(card, exercise, refresh) {
     const nextExercise=state.exercises.find(item=>String(item.id)===String(exercise.id));
     const beforeExercise=original.find(item=>String(item.id)===String(exercise.id));
     const safety=root.MojaRecommendationSafety;
-    if(state.startedAt&&safety&&safety.equipmentContext(beforeExercise)!==safety.equipmentContext(nextExercise)){
+    const done=state.active?.some(r=>r.exerciseId===exercise.id);
+    const changed=safety&&safety.equipmentIdentity(beforeExercise)!==safety.equipmentIdentity(nextExercise);
+    if(state.startedAt&&changed&&!done&&originalDraft?.entries){
+      // An explicit switch before any logged work may use the selected equipment's
+      // history immediately. Retain manual edits and invalidate old suggestions.
+      state.trainerWorkout={...originalDraft,entries:Object.fromEntries(Object.entries(originalDraft.entries).map(([key,entry])=>{
+        if(entry.exerciseId!==exercise.id)return [key,entry];
+        const patched={...entry,equipmentContext:safety.equipmentContext(nextExercise)};
+        delete patched.equipmentChanged;delete patched.advice;
+        return [key,patched];
+      }))};
+    }
+    if(state.startedAt&&done&&changed){
       const previousNote=originalNotes?.[exercise.id];
       if(!safety.flagNeedsReview(previousNote?.flag))state.activeExerciseNotes={...originalNotes,[exercise.id]:{...previousNote,text:previousNote?.text??'',flag:'equipment'}};
     }
@@ -106,6 +131,7 @@ function decorate(card, exercise, refresh) {
     } catch (error) {
       state.exercises = original;
       state.activeExerciseNotes=originalNotes;
+      state.trainerWorkout=originalDraft;
       feedback.textContent = 'Nie udało się zapisać ustawień. Spróbuj ponownie.';
       console.warn('Exercise equipment configuration was not saved', error);
     }
