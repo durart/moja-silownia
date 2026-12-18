@@ -48,5 +48,21 @@
   }
   return Object.freeze({start,check,commit,adopt,ready,close,status:()=>status});
  }
- root.MojaStorageWriter=Object.freeze({createWriter});
+ // Both ordinary writes and explicit recovery use the same loaded snapshot and writer.
+ function createWorkoutPersistence({locks,storage,key,seeds,onBlocked,recovery=root.MojaStorageRecovery}){
+  const parse=recovery.readState;
+  const snapshot=recovery.inspect(storage,key,parse,seeds);
+  const writer=createWriter({locks,storage,key,expectedRaw:snapshot.primary,onBlocked});
+  function save(state){
+   if(snapshot.blocked)throw Error('Storage recovery required');
+   const raw=recovery.serializeState(state);
+   return writer.commit(raw,()=>recovery.persistVerified(storage,key,raw,parse));
+  }
+  function restore(){
+   writer.check();
+   return recovery.restore(storage,key,parse,snapshot);
+  }
+  return Object.freeze({snapshot,writer,save,restore});
+ }
+ root.MojaStorageWriter=Object.freeze({createWriter,createWorkoutPersistence});
 })(globalThis);
