@@ -412,5 +412,5 @@ test('same load repetitions from regular sessions are pooled across plans and fr
  assert.equal(all.samples.length,3);
  assert.deepEqual(all.samples.map(rs=>rs[0].planId??'manual'),['manual','different','old']);
  const incompatible={...input,sessions:[...input.sessions,{...rows(0.5,'recent'),sets:[{...row(100,12,4),planId:'recent',planSlotIndex:1,planSetIndex:0}]}]};
- assert.equal(adapter.collect(incompatible).reason,'invalid_observation');
+ assert.equal(adapter.collect(incompatible).reason,'different_set_count');
 });
