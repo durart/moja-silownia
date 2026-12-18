@@ -3,10 +3,13 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const css=readFileSync(new URL('../sport-performance.css',import.meta.url),'utf8');
-const workoutSelectors=await import('../modules/workout-selectors.js');
-const script=html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+const preview=process.env.GYM_PLAN_EXTRAS_SURFACE==='preview';
+const surface=preview?'../preview/':'../';
+const asset=file=>new URL(surface+file,import.meta.url);
+const html=readFileSync(asset('index.html'),'utf8');
+const css=readFileSync(asset('sport-performance.css'),'utf8');
+const workoutSelectors=preview?null:await import('../modules/workout-selectors.js');
+const script=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g), m=>m[1]).find(source=>source.includes('function commitWorkoutMutation('));
 assert.ok(script,'Missing inline JavaScript');
 function fragment(from,to){
  const a=script.indexOf(from),b=script.indexOf(to,a+from.length);
@@ -51,19 +54,20 @@ function setup(){
  };
  vm.createContext(ctx);
  // Browser loads profile-core.js before the inline workout logic; mirror that dependency in VM tests.
- vm.runInContext(readFileSync(new URL('../profile-core.js',import.meta.url),'utf8'),ctx);
- vm.runInContext(readFileSync(new URL('../assistant/session-mode.js',import.meta.url),'utf8'),ctx);
- for(const path of ['../modules/set-observation.js','../assistant/recommendation-safety.js'])vm.runInContext(readFileSync(new URL(path,import.meta.url),'utf8'),ctx);
+ vm.runInContext(readFileSync(asset('profile-core.js'),'utf8'),ctx);
+ vm.runInContext(readFileSync(asset('assistant/session-mode.js'),'utf8'),ctx);
+ for(const path of ['modules/set-observation.js','assistant/recommendation-safety.js'])vm.runInContext(readFileSync(asset(path),'utf8'),ctx);
  ctx.window.MojaRecommendationSafety=ctx.MojaRecommendationSafety;
- for(const module of ['timed-exercise-core.js','timed-workout-ui.js']) vm.runInContext(readFileSync(new URL('../modules/'+module,import.meta.url),'utf8'),ctx);
+ for(const module of ['timed-exercise-core.js','timed-workout-ui.js']) vm.runInContext(readFileSync(asset('modules/'+module),'utf8'),ctx);
  ctx.window.MojaTimedExercise=ctx.MojaTimedExercise;ctx.window.MojaTimedWorkoutUI=ctx.MojaTimedWorkoutUI;
- vm.runInContext(readFileSync(new URL('../modules/timed-workout-integration.js',import.meta.url),'utf8'),ctx);
+ vm.runInContext(readFileSync(asset('modules/timed-workout-integration.js'),'utf8'),ctx);
  // Load the real cardio dependencies in the same order as the application.
  for(const [file,global] of [['cardio-catalog.js','MojaCardioCatalog'],['cardio-core.js','MojaCardioCore'],['cardio-energy.js','MojaCardioEnergy'],['cardio-progression.js','MojaCardioProgression'],['cardio-plans.js','MojaCardioPlans'],['cardio-ui.js','MojaCardioUI']]){
-  vm.runInContext(readFileSync(new URL('../modules/'+file,import.meta.url),'utf8'),ctx);
+  vm.runInContext(readFileSync(asset('modules/'+file),'utf8'),ctx);
   ctx.window[global]=ctx[global];
  }
- vm.runInContext(readFileSync(new URL('../modules/cardio-workout.js',import.meta.url),'utf8'),ctx);
+ vm.runInContext(readFileSync(asset('modules/cardio-workout.js'),'utf8'),ctx);
+ if(preview)vm.runInContext(readFileSync(asset('modules/workout-selectors.js'),'utf8'),ctx);
  vm.runInContext(code+'\nthis.api={normalizePlanExtraIds,planExtraStatus,addPlanExtraExercise,removePlanExtraExercise,renderPlanExtraExercises,saveManualRow,removeManualRow,detachPlanExtrasToManual,finishWorkout,togglePlanRow,savePlanRow,planSets,manualSetRows,toggleManualRow};',ctx);
  return {get state(){return ctx.state},store,calls,elements,api:ctx.api};
 }
