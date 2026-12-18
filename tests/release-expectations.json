@@ -24,7 +24,9 @@
       "preview/sw.js",
       "docs/offline-shell-refactor.md",
       "tests/offline-shell.test.cjs",
-      "tests/release-expectations.json"
+      "tests/release-expectations.json",
+      "tests/preview-upgrade-browser.cjs",
+      "tests/upgrade-browser.cjs"
     ]
   },
   "previousPreview": {
