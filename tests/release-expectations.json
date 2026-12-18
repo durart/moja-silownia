@@ -6,43 +6,37 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.10-alpha.1",
-      "cache": "moja-silownia-preview-shell-v112-4.7.10-alpha.1",
+      "version": "4.7.11-alpha.1",
+      "cache": "moja-silownia-preview-shell-v113-4.7.11-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "assistant/trainer-preparation.js": {
+      "production": "418a9e18f13bd7f7873e7579fb3585805b5942ab",
+      "preview": "432eeff6ec0a302065672fa180e2f75006afe3a4"
+    }
+  },
   "integrity": {
-    "productionRef": "e3c8488abc288d6b845503052e3cce35763fe455",
-    "previewRef": "8076e56d09374efd755189040c617bec3bb71740",
-    "stagingBaseRef": "8d2f3b34948efab8ef2a2a7e2b16e21e6909b86a",
+    "productionRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
+    "previewRef": "b54e4fb267633c469ece8869a31955a4d6ad3e36",
+    "stagingBaseRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
     "previousReleaseRef": "8076e56d09374efd755189040c617bec3bb71740",
-    "previousPreviewRef": "8d2f3b34948efab8ef2a2a7e2b16e21e6909b86a",
+    "previousPreviewRef": "a5be0c678183f9d4921b2a6e299b8ffa78132f1f",
     "stagingAllowedPaths": [
-      ".github/workflows/staging-release.yml",
-      "docs/refaktoring-01-podsumowanie.md",
-      "tests/plan-extras.test.mjs",
-      "tests/release-expectations.json",
-      "tests/simple-advisor-browser.cjs",
-      "tests/workout-finish-browser.cjs",
-      "tests/workout-session.test.cjs",
+      "preview/assistant/trainer-preparation.js",
       "preview/index.html",
       "preview/sw.js",
-      "preview/modules/workout-session.js",
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "tests/session-mode.test.cjs"
-    ],
-    "productionPromotionBaseRef": "8076e56d09374efd755189040c617bec3bb71740",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "index.html",
-      "modules/workout-session.js",
-      "sw.js"
+      "tests/release-expectations.json",
+      "tests/simple-advisor-browser.cjs",
+      "docs/refaktoring-02-podpowiedzi.md",
+      "tests/trainer-evidence-parity.test.cjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.9-alpha.1",
-    "cache": "moja-silownia-preview-shell-v111-4.7.9-alpha.1"
+    "version": "4.7.10-alpha.1",
+    "cache": "moja-silownia-preview-shell-v112-4.7.10-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -94,7 +88,7 @@
       "assistant/assistant-progression-ui.js": 320,
       "assistant/equipment-settings-ui.js": 202,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 325,
+      "assistant/trainer-preparation.js": 326,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
       "assistant/adaptive-explanation.js": 6,
