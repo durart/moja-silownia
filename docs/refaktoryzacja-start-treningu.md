@@ -1,0 +1,4 @@
+# Robocza zmiana: start treningu, bez wdrażania
+Kandydat 4.7.9-alpha.1 wydziela do małego modułu przygotowanie pól startowych sesji z planem i bez planu oraz danych z formularza poprzedzającego trening. Moduł nie dotyka ekranu, zapisu ani istniejących danych. Ekran nadal obsługuje wybór planu, walidację, potwierdzenia, tryb regeneracyjny, zapis lub jego wycofanie oraz odświeżanie widoku. Działający trening zachowuje datę startu w ścieżce planu; trening dowolny otrzymuje nowy czas i nie przejmuje timera odpoczynku.
+
+Test mobilny przechodzi przez te same przyciski co użytkownik. Sprawdza anulowanie formularza, nieudany zapis, skuteczny start planowy i dowolny, zachowanie trybu i czasu po odświeżeniu bez sieci oraz izolację danych produkcji. Zakończenie sesji i zasady podpowiedzi pozostają poza zakresem.
