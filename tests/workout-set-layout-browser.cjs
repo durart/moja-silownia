@@ -4,7 +4,10 @@ const fs=require('node:fs');
 const http=require('node:http');
 const path=require('node:path');
 const {chromium}=require('playwright');
-const root=path.join(__dirname,'..','preview');
+const production=process.env.WORKOUT_LAYOUT_SURFACE==='production';
+const root=path.join(__dirname,'..',production?'':'preview');
+const key=production?'moja-silownia-v01':'moja-silownia-preview-v01';
+const otherKey=production?'moja-silownia-preview-v01':'moja-silownia-v01';
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://127.0.0.1').pathname;
@@ -22,8 +25,7 @@ const server=http.createServer((req,res)=>{
    const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'allow',isMobile:true,hasTouch:true});
    const page=await context.newPage(),errors=[];
    page.on('pageerror',err=>errors.push(err.message));
-   await page.addInitScript(manual=>{
-    const key='moja-silownia-preview-v01';
+   await page.addInitScript(({manual,key,otherKey})=>{
     if(localStorage.getItem(key))return;
     const exercises=[['layout-a','Wyciskanie testowe'],['layout-b','Wiosłowanie testowe'],['layout-c','Zamiennik testowy']].map(([id,name])=>({id,name,group:'Klatka piersiowa',equipment:'Maszyna'}));
     const planId='layout-plan', at=new Date().toISOString();
@@ -35,8 +37,8 @@ const server=http.createServer((req,res)=>{
     localStorage.setItem(key,JSON.stringify({exercises,plans:[plan],sessions:[],active,startedAt:at,
       activePlan:manual?null:planId,manualStarted:manual,manualExerciseIds:manual?['layout-a','layout-b']:[],
       workoutSwaps:manual?{}:{1:'layout-c'}}));
-    localStorage.setItem('moja-silownia-v01','production-untouched');
-   },manual);
+    localStorage.setItem(otherKey,'other-surface-untouched');
+   },{manual,key,otherKey});
    await page.goto('http://127.0.0.1:'+server.address().port+'/');
    const expected=manual?
     [['m_layout-a_0_w','23'],['m_layout-a_2_w','42'],['m_layout-b_0_w','30']]:
@@ -52,9 +54,9 @@ const server=http.createServer((req,res)=>{
      assert.equal(await page.locator('#planWorkout [data-exercise-id="layout-b"]').count(),0);
      assert.equal(await page.locator('#r_1_1_r').inputValue(),'9');
     }
-    const status=await page.evaluate(()=>({history:state.sessions.length,records:state.active.length,
-      external:localStorage.getItem('moja-silownia-v01'),legacy:state.active[1]}));
-    assert.deepEqual([status.history,status.records,status.external],[0,3,'production-untouched']);
+    const status=await page.evaluate(otherKey=>({history:state.sessions.length,records:state.active.length,
+      external:localStorage.getItem(otherKey),legacy:state.active[1]}),otherKey);
+    assert.deepEqual([status.history,status.records,status.external],[0,3,'other-surface-untouched']);
     assert.equal(status.legacy[manual?'manualSetIndex':'planSlotIndex'],0);
     if(!manual)assert.equal(status.legacy.planSetIndex,0);
    };
@@ -69,7 +71,7 @@ const server=http.createServer((req,res)=>{
    assert.deepEqual(errors,[]);
    await context.close();
   }
-  console.log('PASS: planned repeat slots, replacement and manual layout, gaps, legacy repairs, reload, offline and isolation');
+  console.log('PASS ('+(production?'production':'preview')+'): planned repeat slots, replacement and manual layout, gaps, legacy repairs, reload, offline and isolation');
  }finally{
   await browser?.close();
   server.closeAllConnections();
