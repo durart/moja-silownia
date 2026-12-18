@@ -29,7 +29,8 @@
       "preview/index.html",
       "preview/sw.js",
       "preview/modules/workout-session.js",
-      "preview/INSTRUKCJA_UZYTKOWNIKA.md"
+      "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "tests/session-mode.test.cjs"
     ]
   },
   "previousPreview": {
