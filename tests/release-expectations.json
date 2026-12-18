@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.12",
-      "cache": "moja-silownia-shell-v114-4.7.12",
+      "version": "4.7.13",
+      "cache": "moja-silownia-shell-v115-4.7.13",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -13,10 +13,10 @@
   },
   "differences": {},
   "integrity": {
-    "productionRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
-    "previewRef": "70424831a2335d24c3c5628a8b7366cfea83616b",
+    "productionRef": "377c8ecde73ff08d2e6fe274002c78280ff66c01",
+    "previewRef": "9cfadd777aaec3b55013f484a42bec83a44b5836",
     "stagingBaseRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
-    "previousReleaseRef": "c042051ba61907b18e119b13694305958a438b07",
+    "previousReleaseRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
     "previousPreviewRef": "9ac0f4db6f3ce135c08e55d429477f636f5cadcc",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
@@ -24,9 +24,13 @@
       "preview/sw.js",
       "docs/offline-shell-refactor.md",
       "tests/offline-shell.test.cjs",
-      "tests/release-expectations.json",
-      "tests/preview-upgrade-browser.cjs",
-      "tests/upgrade-browser.cjs"
+      "tests/release-expectations.json"
+    ],
+    "productionPromotionBaseRef": "9cfadd777aaec3b55013f484a42bec83a44b5836",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "index.html",
+      "sw.js"
     ]
   },
   "previousPreview": {
