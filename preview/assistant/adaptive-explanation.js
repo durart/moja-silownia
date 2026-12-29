@@ -125,7 +125,7 @@
         const verified=items.some(item=>item.verified);
         return {heading:verified?'Zacznij od sprawdzonego ciężaru':'Dobierz ciężar bez zwiększania',
           notice:(source.length?'Ostatnie serie robocze: '+source.map(r=>kg(r.weight)+' × '+r.reps+' (RIR '+r.rir+')').join(' · ')+'. ':'')+
-            'Liczba serii jest inna niż dziś. '+(verified?'Nie zwiększaj ciężaru. Zapisz rzeczywiste powtórzenia i RIR.':
+            'Liczba serii jest inna niż dziś. '+(verified?(advice.equipmentBaselineStrained===true?'Wykonana seria miała mniejszy zapas niż cel. W razie potrzeby zmniejsz ciężar; nie zwiększaj go. Zapisz rzeczywisty wynik.':'Nie zwiększaj ciężaru. Zapisz rzeczywiste powtórzenia i RIR.'):
               'Jeśli nie masz sprawdzonego ciężaru dla dzisiejszego celu, zacznij lekko.'),
           tone:verified?'progress':'neutral',items};
       }

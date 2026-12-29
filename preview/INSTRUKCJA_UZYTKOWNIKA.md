@@ -1,6 +1,9 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.11 | Aplikacja testowa: 4.7.14-alpha.1 | Aktualizacja: 18.12.2026
+Wersja dokumentacji: 2.12 | Aplikacja testowa: 4.7.15-alpha.1 | Aktualizacja: 29.12.2026
+
+### Stabilne cele kolejnych serii
+Przy różnej liczbie serii sprawdzony wspólny ciężar pozostaje w niezapisanych, nieedytowanych seriach także po zmianie powtórzeń lub RIR w innej serii. Asystent nie wraca wtedy do przypadkowych ciężarów z historii. Po serii z mniejszym zapasem niż cel zachowuje punkt odniesienia i podpowiada, że w razie potrzeby należy zmniejszyć ciężar. Ręczne korekty i wyniki zapisane pozostają nienaruszone; blokady bezpieczeństwa, zmiana sprzętu, tryb regeneracyjny i wycofywanie niepotwierdzonej progresji nadal działają.
 
 ### Dobór historii po zmianie sprzętu
 W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**. Wpisz odrębną nazwę dla każdej maszyny tego samego typu i używaj tej samej nazwy, kiedy do niej wrócisz. Nowe serie są zapisywane z oznaczeniem użytego sprzętu; starsze zapisy nie są zmieniane. Po zmianie aplikacja może skorzystać z wyników na tym samym oznaczonym sprzęcie nawet z innego planu. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii karta pokazuje cel każdej aktualnej serii od razu, bez rozwijania uzasadnienia. Używa sprawdzonego ciężaru z tego samego sprzętu, jeśli odpowiada dzisiejszemu celowi. Jeśli brakuje podstaw, wskazuje ręczny dobór ciężaru zamiast zgadywać kilogramy. Poprzednie wyniki są pod „Pokaż uzasadnienie”. Nie zwiększa automatycznie ciężaru i nie zmienia zapisanej historii.

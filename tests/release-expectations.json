@@ -6,40 +6,41 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.14-alpha.1",
-      "cache": "moja-silownia-preview-shell-v116-4.7.14-alpha.1",
+      "version": "4.7.15-alpha.1",
+      "cache": "moja-silownia-preview-shell-v117-4.7.15-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "assistant/trainer-preparation.js": {
+      "production": "432eeff6ec0a302065672fa180e2f75006afe3a4",
+      "preview": "ccea4da509f243a13ff13cb161f9f27b6ca53f7c"
+    },
+    "assistant/adaptive-explanation.js": {
+      "production": "c352e30d42767daf11a8f8b5ed0c30e4b62dde51",
+      "preview": "eee4ce331b2e0c24fb83d43be0ea7e2abb351632"
+    }
+  },
   "integrity": {
-    "productionRef": "f585ce518602c5079d0896f2beecafa8c7e78517",
-    "previewRef": "dd226935664cca42c273bcde0f9f82df1b1b936a",
-    "stagingBaseRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
+    "productionRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
+    "previewRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
+    "stagingBaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
     "previousReleaseRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
-    "previousPreviewRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
+    "previousPreviewRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
+      "preview/assistant/adaptive-explanation.js",
+      "preview/assistant/trainer-preparation.js",
       "preview/index.html",
       "preview/sw.js",
-      ".github/workflows/staging-release.yml",
-      "scripts/test-production-upgrade.sh",
-      "docs/refaktoring-05-publikacja.md",
-      "tests/release-expectations.json",
-      "tests/preview-upgrade-browser.cjs",
-      "tests/upgrade-browser.cjs",
-      "tests/open-activated-app.cjs"
-    ],
-    "productionPromotionBaseRef": "dd226935664cca42c273bcde0f9f82df1b1b936a",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "index.html",
-      "sw.js"
+      "tests/equipment-history-475-browser.cjs",
+      "tests/stable-working-set-baseline.test.cjs",
+      "tests/release-expectations.json"
     ]
   },
   "previousPreview": {
-    "version": "4.7.13-alpha.1",
-    "cache": "moja-silownia-preview-shell-v115-4.7.13-alpha.1"
+    "version": "4.7.14-alpha.1",
+    "cache": "moja-silownia-preview-shell-v116-4.7.14-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -92,10 +93,10 @@
       "assistant/assistant-progression-ui.js": 320,
       "assistant/equipment-settings-ui.js": 202,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 326,
+      "assistant/trainer-preparation.js": 327,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
-      "assistant/adaptive-explanation.js": 6,
+      "assistant/adaptive-explanation.js": 7,
       "assistant/intelligent-progression.js": 2,
       "assistant/intelligent-progression-history.js": 4,
       "assistant/trainer-drafts.js": 319,
