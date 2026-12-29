@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.14",
-      "cache": "moja-silownia-shell-v116-4.7.14",
+      "version": "4.7.15",
+      "cache": "moja-silownia-shell-v117-4.7.15",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,21 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "assistant/trainer-preparation.js": {
-      "production": "432eeff6ec0a302065672fa180e2f75006afe3a4",
-      "preview": "ccea4da509f243a13ff13cb161f9f27b6ca53f7c"
-    },
-    "assistant/adaptive-explanation.js": {
-      "production": "c352e30d42767daf11a8f8b5ed0c30e4b62dde51",
-      "preview": "eee4ce331b2e0c24fb83d43be0ea7e2abb351632"
-    }
-  },
+  "differences": {},
   "integrity": {
     "productionRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
     "previewRef": "8e3cfc41a6f8a15bf49abab78dd774dce2648919",
     "stagingBaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
-    "previousReleaseRef": "fa82e144aaa82dca0c83eb4545e3e668b89d45bc",
+    "previousReleaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
     "previousPreviewRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
@@ -36,6 +27,14 @@
       "tests/equipment-history-475-browser.cjs",
       "tests/stable-working-set-baseline.test.cjs",
       "tests/release-expectations.json"
+    ],
+    "productionPromotionBaseRef": "8e3cfc41a6f8a15bf49abab78dd774dce2648919",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "assistant/adaptive-explanation.js",
+      "assistant/trainer-preparation.js",
+      "index.html",
+      "sw.js"
     ]
   },
   "previousPreview": {
@@ -49,10 +48,10 @@
       "assistant/assistant-progression-ui.js": 320,
       "assistant/equipment-settings-ui.js": 202,
       "assistant/adaptive-adapter.js": 4,
-      "assistant/trainer-preparation.js": 326,
+      "assistant/trainer-preparation.js": 327,
       "progress-core-v2.js": 314,
       "summary-core.js": 5,
-      "assistant/adaptive-explanation.js": 6,
+      "assistant/adaptive-explanation.js": 7,
       "assistant/intelligent-progression.js": 2,
       "assistant/intelligent-progression-history.js": 4,
       "assistant/trainer-drafts.js": 319,

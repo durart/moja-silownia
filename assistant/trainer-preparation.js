@@ -347,13 +347,20 @@
       const changes=decisions.filter(d=>d.action.startsWith('increase_'));
       const review=decisions.some(d=>d.action==='review');
       const reason=describeManagedDecision({changes,caution,blockedReason:advice.reason,suppressProgression,changedDraft,block,review});
-      const referenceRows=block==='different_set_count'&&!changedDraft&&!caution?workingPrior.filter(r=>
+      // A verified starting load is not an increase. Recording or editing one set
+      // must not replace the other planned sets with unrelated historical loads.
+      // Keep structural changes, preferences, and safety restrictions independent.
+      const referenceRows=block==='different_set_count'&&!manualSetCount&&!suppressProgression&&!caution?workingPrior.filter(r=>
         observation.isTrustedWorking(r)&&Number(r.weight)>0&&integer(r.reps)!==null&&observation.rir(r.rir).status==='valid'
       ).map(r=>({weight:Number(r.weight),reps:Number(r.reps),rir:observation.rir(r.rir).value})):[];
       const equipmentBaseline=[];
+      let equipmentBaselineStrained=false;
       if(referenceRows.length&&uniformTargets&&explicitRir){
         const baseline=referenceRows.filter(r=>r.reps>=range.min&&r.reps<=range.max&&r.rir>=plannedRir)
           .sort((a,b)=>a.weight-b.weight||Math.abs(a.rir-plannedRir)-Math.abs(b.rir-plannedRir))[0];
+        if(baseline)equipmentBaselineStrained=protectedRows.some(p=>p?.completed===true&&
+          observation.isTrustedWorking(p)&&observation.number(p.weight)>0&&Number(p.weight)<=baseline.weight&&
+          observation.rir(p.rir).status==='valid'&&observation.rir(p.rir).value<plannedRir);
         if(baseline)for(let i=0;i<rows.length;i++){
           const detail=target?.setDetails?.[i];
           if(rows[i].setType==='W'&&number(detail?.weight)===null&&number(target?.weight)===null&&Number.isFinite(baseline.weight)){
@@ -363,7 +370,7 @@
         }
       }
       advice={action:changes.some(d=>d.action==='increase_weight')?'consider_increase':changes.length?'increase_reps':review||advice.action==='review'?'review':'maintain',
-        reason,...(referenceRows.length?{equipmentReference:referenceRows,equipmentBaseline,equipmentTargets:targets}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
+        reason,...(referenceRows.length?{equipmentReference:referenceRows,equipmentBaseline,...(equipmentBaselineStrained?{equipmentBaselineStrained:true}:{}),equipmentTargets:targets}:{}),...(historySource&&candidate?.status==='ready'?{historySource}:{}),...(!changes.length?{suggestedWeight:null}:{}),weight,lastWeight,lastTopWeight,lastTopReps,bestWeight,sessionCount,lastDate,ipeVersion:'ipe-1',decisions,structure:candidate?.structure??null,uniform:candidate?.uniform===true,ipeBlock:block||null};
       // A multi-series decision has no single suggestedWeight: the old bulk-apply action must not run.
     }
     // Show trustworthy results from another plan even when the goals cannot be
