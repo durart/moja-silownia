@@ -61,6 +61,44 @@ const server=http.createServer((req,res)=>{
   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['','']);
   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),original);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),otherKey),'production-sentinel');
+  // The staged fix is deliberately not present on the unchanged production surface.
+  const version=require('./release-surfaces.cjs').surfaces[production?'production':'preview'].version;
+  if(Number(version.match(/^4\.7\.(\d+)/)?.[1])>=15){
+   await page.evaluate(()=>{
+    const exercise=state.exercises.find(e=>e.id==='fixture-raise');
+    delete exercise.equipmentLabel;delete exercise.equipmentChangedAt;
+    state.activeExerciseNotes={};
+    const target={sets:3,reps:'12-20',rir:1};
+    state.plans.find(p=>p.id===1).targets=[target];
+    state.sessions=[{id:3,date:new Date(Date.now()-86400000).toISOString(),sessionMode:'standard',
+     sets:[[73,12,2],[82,8,1]].map(([weight,reps,rir],planSetIndex)=>({exerciseId:exercise.id,planId:2,
+      planSlotIndex:0,planSetIndex,weight,reps,rir,setType:'W',equipmentIdentity:MojaRecommendationSafety.equipmentIdentity(exercise)}))}];
+    state.active=[];state.activePlan=1;state.startedAt=new Date().toISOString();
+    MojaTrainerDrafts.initialize(state);renderPlanWorkout();save();
+   });
+   const before=await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans}));
+   const weights=()=>card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value));
+   const reps=()=>card.locator('input[id$="_r"]').evaluateAll(inputs=>inputs.map(e=>e.value));
+   assert.deepEqual(await weights(),['73','73','73']);
+   assert.deepEqual(await reps(),['12','12','12']);
+   await card.locator('#r_0_0_r').fill('15');
+   await card.locator('#r_0_0_rir').selectOption('1');
+   assert.deepEqual(await weights(),['73','73','73']);
+   assert.deepEqual(await reps(),['15','12','12']);
+   await card.locator('.hevy-set').first().getByRole('button',{name:'Zapisz wykonaną serię'}).click();
+   await card.locator('.hevy-done').waitFor();
+   assert.deepEqual(await weights(),['73','73','73']);
+   assert.deepEqual(await summary.locator('div').allTextContents(),['Seria 2: 73 kg × 12 · RIR 1','Seria 3: 73 kg × 12 · RIR 1']);
+   await context.setOffline(true);
+   await page.reload({waitUntil:'domcontentloaded'});
+   await card.locator('.hevy-done').waitFor();
+   assert.deepEqual(await weights(),['73','73','73']);assert.deepEqual(await reps(),['15','12','12']);
+   assert.deepEqual(await page.evaluate(()=>state.active.map(r=>[r.weight,r.reps,r.rir])),[[73,15,1]]);
+   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),before);
+   assert.equal(await page.evaluate(key=>localStorage.getItem(key),otherKey),'production-sentinel');
+   await context.setOffline(false);
+   console.log('PASS: actual input, saved set, unchanged remaining goals and offline recovery');
+  }
   assert.deepEqual(errors,[]);
   console.log('PASS: mobile '+(production?'production':'preview')+', equipment switch, 3-to-2 history, offline, storage isolation');
  } finally {await browser?.close();server.close();}
