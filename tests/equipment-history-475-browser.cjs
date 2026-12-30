@@ -56,6 +56,8 @@ const server=http.createServer((req,res)=>{
   await card.locator('.compact-advisor-toggle').click();
   await card.getByText('Dostosuj sprzęt i skok ciężaru',{exact:true}).click();
   await card.locator('.advisor-equipment-config input[type=text]').fill('Druga maszyna');
+  const equipmentChoice=card.getByRole('combobox',{name:'Rodzaj zmiany sprzętu'});
+  if(await equipmentChoice.count())await equipmentChoice.selectOption('different');
   await card.getByRole('button',{name:'Zapisz ustawienia sprzętu'}).click();
   await page.waitForFunction(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentLabel==='Druga maszyna');
   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['','']);
@@ -98,6 +100,54 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.evaluate(key=>localStorage.getItem(key),otherKey),'production-sentinel');
    await context.setOffline(false);
    console.log('PASS: actual input, saved set, unchanged remaining goals and offline recovery');
+  }
+  if(require('./release-expectations.json').assetVersions[production?'production':'preview']['assistant/recommendation-safety.js']>=4){
+   await page.evaluate(()=>{
+    const ex=state.exercises.find(e=>e.id==='fixture-raise');delete ex.equipmentAliases;delete ex.equipmentCorrections;
+    ex.equipmentLabel='Maszyna A';ex.equipmentChangedAt=new Date(Date.now()-86400000).toISOString();
+    const previous={...ex};delete previous.equipmentLabel;
+    const identities=[MojaRecommendationSafety.equipmentIdentity(previous),MojaRecommendationSafety.equipmentIdentity(ex)];
+    state.active=[];state.activeExerciseNotes={};
+    state.sessions=[{id:4,date:new Date(Date.now()-86400000).toISOString(),sessionMode:'standard',
+     sets:[0,1,2].map(planSetIndex=>({exerciseId:ex.id,planId:2,planSlotIndex:0,planSetIndex,weight:73,reps:12,rir:2,setType:'W',equipmentIdentity:identities[planSetIndex<2?0:1]})),
+     exerciseNotes:{[ex.id]:{text:'',flag:'equipment'}}}];
+    state.plans.find(p=>p.id===1).targets=[{sets:3,reps:'12-20',rir:1}];
+    state.activePlan=1;state.startedAt=new Date().toISOString();
+    MojaTrainerDrafts.initialize(state);renderPlanWorkout();save();
+   });
+   const before=await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans}));
+   const config=card.locator('.advisor-equipment-config');
+   const openConfig=async()=>{
+    if(!await config.isVisible())await card.locator('.compact-advisor-toggle').click();
+    if(!await config.locator('input[type=text]').isVisible())await config.locator('summary').click();
+   };
+   await openConfig();
+   const fix=card.getByRole('button',{name:/Potwierdź tę samą maszynę/});await fix.waitFor();
+   page.once('dialog',d=>d.accept());await fix.click();
+   await page.waitForFunction(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentCorrections?.length===1);
+   assert.equal(await card.locator('.exercise-note-warning').count(),0);
+   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),before);
+   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['73','73','73']);
+   const identity=await page.evaluate(()=>MojaRecommendationSafety.equipmentIdentity(state.exercises.find(e=>e.id==='fixture-raise')));
+   await card.locator('#r_0_0_r').fill('12');
+   await card.locator('#r_0_0_rir').selectOption('1');
+   await card.locator('.hevy-set').first().getByRole('button',{name:'Zapisz wykonaną serię'}).click();
+   await card.locator('.hevy-done').waitFor();
+   await openConfig();
+   await config.locator('input[type=text]').fill('Maszyna przy oknie');
+   await config.getByRole('button',{name:'Zapisz ustawienia sprzętu'}).click();
+   assert.match(await config.getByRole('status').innerText(),/Wskaż/);
+   await config.getByRole('combobox',{name:'Rodzaj zmiany sprzętu'}).selectOption('same');
+   await config.getByRole('button',{name:'Zapisz ustawienia sprzętu'}).click();
+   await page.waitForFunction(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentLabel==='Maszyna przy oknie');
+   const after=await page.evaluate(()=>({identity:MojaRecommendationSafety.equipmentIdentity(state.exercises.find(e=>e.id==='fixture-raise')),flag:state.activeExerciseNotes?.['fixture-raise']?.flag,active:state.active.map(r=>[r.weight,r.reps,r.rir])}));
+   assert.equal(after.identity,identity);assert.notEqual(after.flag,'equipment');
+   assert.deepEqual(after.active,[[73,12,1]]);
+   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),before);
+   await page.reload();await card.locator('.hevy-done').waitFor();
+   assert.equal(await page.evaluate(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentCorrections.length),1);
+   assert.equal(await page.evaluate(()=>MojaRecommendationSafety.equipmentIdentity(state.exercises.find(e=>e.id==='fixture-raise'))),identity);
+   console.log('PASS: explicit historical label review and same-machine rename preserve series, history and physical identity');
   }
   assert.deepEqual(errors,[]);
   console.log('PASS: mobile '+(production?'production':'preview')+', equipment switch, 3-to-2 history, offline, storage isolation');

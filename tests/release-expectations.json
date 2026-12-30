@@ -6,8 +6,8 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.16-alpha.1",
-      "cache": "moja-silownia-preview-shell-v118-4.7.16-alpha.1",
+      "version": "4.7.16-alpha.2",
+      "cache": "moja-silownia-preview-shell-v119-4.7.16-alpha.2",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
@@ -15,14 +15,30 @@
     "dashboard-cyan-ui.js": {
       "production": "6ff1c42a6a73eab22ab4a4b677460a6acedb008f",
       "preview": "b100601d933750d80134805ad1e01d3b918496ae"
+    },
+    "assistant/recommendation-safety.js": {
+      "production": "206df3e64e0ba970ecec425c1d9fc231acf86ee7",
+      "preview": "ba89d151dab3b9c3ceac40e3406656ac2db5bef4"
+    },
+    "assistant/equipment-settings-ui.js": {
+      "production": "e757c7e41f7800b5e7de17e36a95dda5b048907f",
+      "preview": "6fa73964281a7692890c869ef21ca3f99b1b1f65"
+    },
+    "modules/exercise-notes-ui.js": {
+      "production": "ba8439c9495e9684713adffcd46bd10aecd966a2",
+      "preview": "9458b1a08fc151a04803f7e55d7904b721df15d0"
+    },
+    "modules/coach-core.js": {
+      "production": "c0e6108235413d45a457943d7b2d2eb5e8f5b2bd",
+      "preview": "485fccc2482c49569e2f892ea4d7f354f5f77be7"
     }
   },
   "integrity": {
     "productionRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
-    "previewRef": "ef029046ceabca3f17e5555207ded2e33ac99972",
+    "previewRef": "dab3ac04b2e2c48ed61ecce519ea058b2bfd5e3a",
     "stagingBaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "previousReleaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
-    "previousPreviewRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
+    "previousPreviewRef": "f12879184eb473964ba61ee2045347d3ee277875",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
       "preview/dashboard-cyan-ui.js",
@@ -34,12 +50,18 @@
       "tests/daily-readiness.test.cjs",
       "tests/daily-readiness-browser.cjs",
       "tests/release-expectations.json",
-      ".github/workflows/staging-release.yml"
+      ".github/workflows/staging-release.yml",
+      "preview/assistant/recommendation-safety.js",
+      "preview/assistant/equipment-settings-ui.js",
+      "preview/modules/exercise-notes-ui.js",
+      "preview/modules/coach-core.js",
+      "tests/equipment-label-correction.test.cjs",
+      "tests/equipment-history-475-browser.cjs"
     ]
   },
   "previousPreview": {
-    "version": "4.7.15-alpha.1",
-    "cache": "moja-silownia-preview-shell-v117-4.7.15-alpha.1"
+    "version": "4.7.16-alpha.1",
+    "cache": "moja-silownia-preview-shell-v118-4.7.16-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -91,7 +113,7 @@
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
       "assistant/assistant-progression-ui.js": 320,
-      "assistant/equipment-settings-ui.js": 202,
+      "assistant/equipment-settings-ui.js": 203,
       "assistant/adaptive-adapter.js": 4,
       "assistant/trainer-preparation.js": 327,
       "progress-core-v2.js": 314,
@@ -117,7 +139,7 @@
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
       "styles/plan-optimizer.css": 1,
-      "modules/coach-core.js": 4,
+      "modules/coach-core.js": 5,
       "modules/coach-ui.js": 4,
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
@@ -125,8 +147,8 @@
       "modules/bootstrap.js": 2,
       "modules/junior-core.js": 1,
       "modules/junior-ui.js": 2,
-      "assistant/recommendation-safety.js": 3,
-      "modules/exercise-notes-ui.js": 311,
+      "assistant/recommendation-safety.js": 4,
+      "modules/exercise-notes-ui.js": 312,
       "modules/workout-start.js": 1,
       "modules/workout-session.js": 1,
       "modules/storage-writer.js": 3,
