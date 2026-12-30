@@ -1,9 +1,12 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.12 | Aplikacja: 4.7.15 | Aktualizacja: 29.12.2026
+Wersja dokumentacji: 2.13 | Aplikacja: 4.7.16 | Aktualizacja: 30.12.2026
 
 ### Stabilne cele kolejnych serii
 Przy różnej liczbie serii sprawdzony wspólny ciężar pozostaje w niezapisanych, nieedytowanych seriach także po zmianie powtórzeń lub RIR w innej serii. Asystent nie wraca wtedy do przypadkowych ciężarów z historii. Po serii z mniejszym zapasem niż cel zachowuje punkt odniesienia i podpowiada, że w razie potrzeby należy zmniejszyć ciężar. Ręczne korekty i wyniki zapisane pozostają nienaruszone; blokady bezpieczeństwa, zmiana sprzętu, tryb regeneracyjny i wycofywanie niepotwierdzonej progresji nadal działają.
+
+### Nadanie nazwy tej samej maszynie
+Przy zmianie nazwy sprzętu wybierz „Ta sama maszyna — tylko zmiana nazwy” albo „Inna maszyna — zmiana sprzętu”. Pierwsza opcja zachowuje tożsamość sprzętu i nie tworzy flagi zmiany. Druga nadal stosuje dotychczasowe blokady. Nie używaj tej samej nazwy dla różnych urządzeń. Jeśli wcześniejszy wpis ma dwie jednoznacznie zapisane etykiety tego samego rodzaju sprzętu i dotyczył naprawdę jednej maszyny, w „Dostosuj sprzęt i skok ciężaru” możesz potwierdzić ten konkretny wpis. Oryginalne serie i notatki pozostają w historii; korekta działa tylko dla potwierdzonego treningu, a nie dla wszystkich dawnych nieoznaczonych maszyn.
 
 ### Dobór historii po zmianie sprzętu
 W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**. Wpisz odrębną nazwę dla każdej maszyny tego samego typu i używaj tej samej nazwy, kiedy do niej wrócisz. Nowe serie są zapisywane z oznaczeniem użytego sprzętu; starsze zapisy nie są zmieniane. Po zmianie aplikacja może skorzystać z wyników na tym samym oznaczonym sprzęcie nawet z innego planu. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii karta pokazuje cel każdej aktualnej serii od razu, bez rozwijania uzasadnienia. Używa sprawdzonego ciężaru z tego samego sprzętu, jeśli odpowiada dzisiejszemu celowi. Jeśli brakuje podstaw, wskazuje ręczny dobór ciężaru zamiast zgadywać kilogramy. Poprzednie wyniki są pod „Pokaż uzasadnienie”. Nie zwiększa automatycznie ciężaru i nie zmienia zapisanej historii.
@@ -23,6 +26,9 @@ Otwórz aplikację w przeglądarce, uzupełnij Profil i wybierz plan lub trening
 
 ## 3. Start
 Panel umożliwia rozpoczęcie treningu oraz przegląd obciążenia mięśni. Pokaż wszystkie rozwija zestawienie. Obciążenie jest szacunkiem, nie pomiarem regeneracji.
+
+### Gotowość do treningu na dziś
+Na ekranie Start, ponad przyciskiem rozpoczęcia treningu, karta pokazuje zielone „Trening”, żółte „Lżejszy trening”, czerwone „Dzień regeneracji” lub brak danych. Analizuje wiarygodne serie robocze z zakończonych treningów, pracę z ostatnich 72 godzin, powtarzające się partie, RIR 0–2 oraz istniejący model obciążenia mięśni. Pomija oznaczone sesje testowe i rozgrzewki; treningi regeneracyjne nie są liczone jako kolejne dni normalnej pracy, ale wiarygodne serie nadal są uwzględniane w obciążeniu. Podaj opcjonalne bieżące samopoczucie; wybór nie jest zapisywany i nie zmienia historii. Ocena jest orientacyjna, nie mierzy regeneracji, nie uwzględnia kardio ani Garmin LIVE i nigdy nie blokuje rozpoczęcia treningu.
 
 ### Rozwój muskulatury — 4.3.0
 Na ekranie Start rozwiń raport. Wybierz 7 lub 28 dni. Raport pokazuje 15 grup mięśniowych na podstawie zapisanych, zakończonych treningów. Seria bezpośrednia ma wagę 1, pośrednia 0,5; stabilizacja nie jest automatycznie liczona. Rozgrzewki, niepewne zapisy i aktywności nieoporowe nie zwiększają wyniku. Rozwiń grupę, aby zobaczyć ćwiczenia, daty, częstotliwość, RIR i oddzielny czas pracy izometrycznej/czasowej. Brak danych nie oznacza braku bodźca. To szacunek dawki, nie pomiar wzrostu mięśnia, regeneracji ani optymalnej objętości. Raport nie zmienia planu, ciężarów ani historii. Porównanie dotyczy zapisanych danych z poprzedniego okresu.
