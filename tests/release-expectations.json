@@ -6,55 +6,49 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.16-alpha.2",
-      "cache": "moja-silownia-preview-shell-v119-4.7.16-alpha.2",
+      "version": "4.7.17-alpha.1",
+      "cache": "moja-silownia-preview-shell-v120-4.7.17-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "assistant/recommendation-safety.js": {
+      "production": "ba89d151dab3b9c3ceac40e3406656ac2db5bef4",
+      "preview": "85d50698adf94d94e967d11ab0b792242c62237c"
+    },
+    "assistant/equipment-settings-ui.js": {
+      "production": "6fa73964281a7692890c869ef21ca3f99b1b1f65",
+      "preview": "dd38ddf096320cf4e0e514207ddd899ecd25ef58"
+    },
+    "assistant/trainer-drafts.js": {
+      "production": "3ad983d72cb4247c2d944a467c493b408c546baa",
+      "preview": "8601d7cab0e46e934b2a2cf3439665bb8ba811c3"
+    }
+  },
   "integrity": {
-    "productionRef": "8abf6eaedd2e10f9c27aa4233a547383853b02dd",
-    "previewRef": "dab3ac04b2e2c48ed61ecce519ea058b2bfd5e3a",
-    "stagingBaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
+    "productionRef": "b0b0140312e02ef5530952abfbfa8a70466d8312",
+    "previewRef": "10fd6674ea0cc4c95d6bc78280a27c8d35248bc3",
+    "stagingBaseRef": "b0b0140312e02ef5530952abfbfa8a70466d8312",
     "previousReleaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
-    "previousPreviewRef": "f12879184eb473964ba61ee2045347d3ee277875",
+    "previousPreviewRef": "b0b0140312e02ef5530952abfbfa8a70466d8312",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "preview/dashboard-cyan-ui.js",
-      "preview/index.html",
-      "preview/sw.js",
-      "preview/modules/daily-readiness-core.js",
-      "preview/modules/daily-readiness-ui.js",
-      "preview/styles/daily-readiness.css",
-      "tests/daily-readiness.test.cjs",
-      "tests/daily-readiness-browser.cjs",
-      "tests/release-expectations.json",
-      ".github/workflows/staging-release.yml",
       "preview/assistant/recommendation-safety.js",
       "preview/assistant/equipment-settings-ui.js",
-      "preview/modules/exercise-notes-ui.js",
-      "preview/modules/coach-core.js",
+      "preview/assistant/trainer-drafts.js",
+      "preview/index.html",
+      "preview/sw.js",
       "tests/equipment-label-correction.test.cjs",
-      "tests/equipment-history-475-browser.cjs"
-    ],
-    "productionPromotionBaseRef": "dab3ac04b2e2c48ed61ecce519ea058b2bfd5e3a",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "dashboard-cyan-ui.js",
-      "index.html",
-      "modules/daily-readiness-core.js",
-      "modules/daily-readiness-ui.js",
-      "styles/daily-readiness.css",
-      "sw.js",
-      "assistant/recommendation-safety.js",
-      "assistant/equipment-settings-ui.js",
-      "modules/exercise-notes-ui.js",
-      "modules/coach-core.js"
+      "tests/equipment-history-475.test.cjs",
+      "tests/equipment-history-475-browser.cjs",
+      "tests/stable-working-set-baseline.test.cjs",
+      "tests/trainer-evidence-parity.test.cjs",
+      "tests/release-expectations.json"
     ]
   },
   "previousPreview": {
-    "version": "4.7.16-alpha.1",
-    "cache": "moja-silownia-preview-shell-v118-4.7.16-alpha.1"
+    "version": "4.7.16-alpha.2",
+    "cache": "moja-silownia-preview-shell-v119-4.7.16-alpha.2"
   },
   "assetVersions": {
     "production": {
@@ -109,7 +103,7 @@
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
       "assistant/assistant-progression-ui.js": 320,
-      "assistant/equipment-settings-ui.js": 203,
+      "assistant/equipment-settings-ui.js": 204,
       "assistant/adaptive-adapter.js": 4,
       "assistant/trainer-preparation.js": 327,
       "progress-core-v2.js": 314,
@@ -117,7 +111,7 @@
       "assistant/adaptive-explanation.js": 7,
       "assistant/intelligent-progression.js": 2,
       "assistant/intelligent-progression-history.js": 4,
-      "assistant/trainer-drafts.js": 319,
+      "assistant/trainer-drafts.js": 320,
       "assistant/trainer-workout-ui.js": 318,
       "assistant/assistant-progression.css": 2,
       "modules/exercise-knowledge-data.js": 1,
@@ -143,7 +137,7 @@
       "modules/bootstrap.js": 2,
       "modules/junior-core.js": 1,
       "modules/junior-ui.js": 2,
-      "assistant/recommendation-safety.js": 4,
+      "assistant/recommendation-safety.js": 5,
       "modules/exercise-notes-ui.js": 312,
       "modules/workout-start.js": 1,
       "modules/workout-session.js": 1,

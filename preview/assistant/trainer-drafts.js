@@ -9,7 +9,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function(preparation,explanation) {
   'use strict';
   const safety=typeof module==='object'&&module.exports?require('./recommendation-safety.js'):globalThis.MojaRecommendationSafety;
-  const equipmentChanged=(entry,exercise)=>entry?.equipmentChanged===true||(typeof entry?.equipmentContext==='string'&&entry.equipmentContext!==safety.equipmentContext(exercise));
+  const equipmentChanged=(entry,exercise)=>entry?.equipmentChanged===true||(typeof entry?.equipmentContext==='string'&&!safety.sameEquipmentContext(entry.equipmentContext,safety.equipmentContext(exercise)));
   const VERSION = 1;
   const MAX_ROWS = 100;
   const validNumber = (value,min,max,integer=false) =>

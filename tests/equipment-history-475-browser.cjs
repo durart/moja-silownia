@@ -56,10 +56,18 @@ const server=http.createServer((req,res)=>{
   await card.locator('.compact-advisor-toggle').click();
   await card.getByText('Dostosuj sprzęt i skok ciężaru',{exact:true}).click();
   await card.locator('.advisor-equipment-config input[type=text]').fill('Druga maszyna');
+  const safetyVersion=require('./release-expectations.json').assetVersions[production?'production':'preview']['assistant/recommendation-safety.js'];
   const equipmentChoice=card.getByRole('combobox',{name:'Rodzaj zmiany sprzętu'});
   if(await equipmentChoice.count())await equipmentChoice.selectOption('different');
   await card.getByRole('button',{name:'Zapisz ustawienia sprzętu'}).click();
   await page.waitForFunction(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentLabel==='Druga maszyna');
+  if(safetyVersion>=5){
+   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['73','73']);
+   assert.equal(await equipmentChoice.count(),0);
+   assert.equal(await page.evaluate(()=>state.activeExerciseNotes?.['fixture-raise']?.flag??null),null);
+   await card.locator('.exercise-note-flag').selectOption('equipment');
+   await page.waitForFunction(()=>state.activeExerciseNotes?.['fixture-raise']?.flag==='equipment');
+  }
   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['','']);
   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans})),original);
   assert.equal(await page.evaluate(key=>localStorage.getItem(key),otherKey),'production-sentinel');
@@ -101,7 +109,7 @@ const server=http.createServer((req,res)=>{
    await context.setOffline(false);
    console.log('PASS: actual input, saved set, unchanged remaining goals and offline recovery');
   }
-  if(require('./release-expectations.json').assetVersions[production?'production':'preview']['assistant/recommendation-safety.js']>=4){
+  if(safetyVersion===4){
    await page.evaluate(()=>{
     const ex=state.exercises.find(e=>e.id==='fixture-raise');delete ex.equipmentAliases;delete ex.equipmentCorrections;
     ex.equipmentLabel='Maszyna A';ex.equipmentChangedAt=new Date(Date.now()-86400000).toISOString();
@@ -148,6 +156,27 @@ const server=http.createServer((req,res)=>{
    assert.equal(await page.evaluate(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentCorrections.length),1);
    assert.equal(await page.evaluate(()=>MojaRecommendationSafety.equipmentIdentity(state.exercises.find(e=>e.id==='fixture-raise'))),identity);
    console.log('PASS: explicit historical label review and same-machine rename preserve series, history and physical identity');
+  }
+  if(safetyVersion>=5){
+   const before=await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans,active:state.active}));
+   const config=card.locator('.advisor-equipment-config');
+   if(!await config.isVisible())await card.locator('.compact-advisor-toggle').click();
+   if(!await config.locator('input[type=text]').isVisible())await config.locator('summary').click();
+   await config.locator('input[type=text]').fill('Maszyna przy lustrach');
+   assert.equal(await config.getByRole('combobox',{name:'Rodzaj zmiany sprzętu'}).count(),0);
+   assert.equal(await config.getByRole('button',{name:/Potwierdź tę samą maszynę/}).count(),0);
+   await config.getByRole('button',{name:'Zapisz ustawienia sprzętu'}).click();
+   await page.waitForFunction(()=>state.exercises.find(e=>e.id==='fixture-raise').equipmentLabel==='Maszyna przy lustrach');
+   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['73','73','73']);
+   assert.equal(await page.evaluate(()=>state.activeExerciseNotes?.['fixture-raise']?.flag??null),null);
+   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans,active:state.active})),before);
+   await page.reload();await card.locator('.hevy-done').waitFor();
+   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['73','73','73']);
+   await card.locator('.exercise-note-flag').selectOption('equipment');
+   await page.waitForFunction(()=>state.activeExerciseNotes?.['fixture-raise']?.flag==='equipment');
+   assert.deepEqual(await card.locator('input[id$="_w"]').evaluateAll(inputs=>inputs.map(e=>e.value)),['73','','']);
+   assert.equal(await page.evaluate(()=>JSON.stringify({sessions:state.sessions,plans:state.plans,active:state.active})),before);
+   console.log('PASS: cosmetic label before and after a set, only existing manual equipment flag blocks, reload preserves data');
   }
   assert.deepEqual(errors,[]);
   console.log('PASS: mobile '+(production?'production':'preview')+', equipment switch, 3-to-2 history, offline, storage isolation');

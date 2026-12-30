@@ -5,7 +5,7 @@ const safety=require('../preview/assistant/recommendation-safety.js');
 const trainer=require('../preview/assistant/trainer-preparation.js');
 const explanation=require('../preview/assistant/adaptive-explanation.js');
 
-test('reference selection, decisions, protected series and green card match 4.7.10',t=>{
+test('reference selection and protected series match reviewed label-independent behavior',t=>{
   t.mock.method(Date,'now',()=>Date.parse('2026-12-18T12:00:00Z'));
   const machine={id:'raise',equipment:'Maszyna',equipmentLabel:'Maszyna A',equipmentStepKg:2.5};
   const other={...machine,equipmentLabel:'Maszyna B'};
@@ -31,5 +31,8 @@ test('reference selection, decisions, protected series and green card match 4.7.
     return [prepared,explanation.ipeView(prepared.advice,{applied:true,rows:prepared.rows})];
   });
   const digest=createHash('sha256').update(JSON.stringify(snapshot)).digest('hex');
-  assert.equal(digest,'f4969b54d0de339a44685aef1b2adf44b6aab74185f1ff39d3c80d29ac30d7d4');
+  // Labels are deliberately no longer part of equipment comparison. The renamed
+  // fixture must produce identical results to the same exercise without renaming.
+  assert.deepEqual(snapshot[0],snapshot[5]);
+  assert.equal(digest,'e5cf708454cacab478ba46577269d304917d7d0b5945e1aa97abecab11da8509');
 });
