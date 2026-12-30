@@ -6,40 +6,40 @@
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
-      "version": "4.7.15-alpha.1",
-      "cache": "moja-silownia-preview-shell-v117-4.7.15-alpha.1",
+      "version": "4.7.16-alpha.1",
+      "cache": "moja-silownia-preview-shell-v118-4.7.16-alpha.1",
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {},
+  "differences": {
+    "dashboard-cyan-ui.js": {
+      "production": "6ff1c42a6a73eab22ab4a4b677460a6acedb008f",
+      "preview": "b100601d933750d80134805ad1e01d3b918496ae"
+    }
+  },
   "integrity": {
-    "productionRef": "319873362536149f34ed65f0ac837f3f69895b53",
-    "previewRef": "8e3cfc41a6f8a15bf49abab78dd774dce2648919",
-    "stagingBaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
+    "productionRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
+    "previewRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
+    "stagingBaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "previousReleaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
-    "previousPreviewRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
+    "previousPreviewRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
-      "preview/assistant/adaptive-explanation.js",
-      "preview/assistant/trainer-preparation.js",
+      "preview/dashboard-cyan-ui.js",
       "preview/index.html",
       "preview/sw.js",
-      "tests/equipment-history-475-browser.cjs",
-      "tests/stable-working-set-baseline.test.cjs",
-      "tests/release-expectations.json"
-    ],
-    "productionPromotionBaseRef": "8e3cfc41a6f8a15bf49abab78dd774dce2648919",
-    "productionPromotionPaths": [
-      "INSTRUKCJA_UZYTKOWNIKA.md",
-      "assistant/adaptive-explanation.js",
-      "assistant/trainer-preparation.js",
-      "index.html",
-      "sw.js"
+      "preview/modules/daily-readiness-core.js",
+      "preview/modules/daily-readiness-ui.js",
+      "preview/styles/daily-readiness.css",
+      "tests/daily-readiness.test.cjs",
+      "tests/daily-readiness-browser.cjs",
+      "tests/release-expectations.json",
+      ".github/workflows/staging-release.yml"
     ]
   },
   "previousPreview": {
-    "version": "4.7.14-alpha.1",
-    "cache": "moja-silownia-preview-shell-v116-4.7.14-alpha.1"
+    "version": "4.7.15-alpha.1",
+    "cache": "moja-silownia-preview-shell-v117-4.7.15-alpha.1"
   },
   "assetVersions": {
     "production": {
@@ -84,7 +84,8 @@
       "modules/exercise-notes-ui.js": 311,
       "modules/workout-start.js": 1,
       "modules/workout-session.js": 1,
-      "modules/storage-writer.js": 3
+      "modules/storage-writer.js": 3,
+      "dashboard-cyan-ui.js": 3
     },
     "preview": {
       "muscle-fatigue-core.js": 8,
@@ -128,7 +129,11 @@
       "modules/exercise-notes-ui.js": 311,
       "modules/workout-start.js": 1,
       "modules/workout-session.js": 1,
-      "modules/storage-writer.js": 3
+      "modules/storage-writer.js": 3,
+      "modules/daily-readiness-core.js": 1,
+      "modules/daily-readiness-ui.js": 1,
+      "styles/daily-readiness.css": 1,
+      "dashboard-cyan-ui.js": 4
     }
   }
 }

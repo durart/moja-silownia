@@ -57,6 +57,10 @@ jobs:
         run: WORKOUT_LAYOUT_SURFACE=production node tests/workout-set-layout-browser.cjs
       - name: Verify direct set targets with different set counts
         run: node tests/equipment-history-475-browser.cjs
+      - name: Verify daily readiness, mobile and offline
+        run: |
+          node tests/daily-readiness-browser.cjs
+          if test -f modules/daily-readiness-core.js; then READINESS_SURFACE=production node tests/daily-readiness-browser.cjs; fi
       - name: Verify the concise mobile workout advisor in preview
         run: node tests/simple-advisor-browser.cjs
       - name: Verify production advice from the same equipment
