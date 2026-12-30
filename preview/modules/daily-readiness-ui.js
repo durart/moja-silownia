@@ -36,7 +36,7 @@
   if(!entry){
    host.replaceChildren();
    add(host,'span','GOTOWOŚĆ DO TRENINGU · DZISIAJ').className='daily-readiness-kicker';
-   const heading=add(host,'h3');heading.className='daily-readiness-heading';heading.setAttribute('role','status');
+   const heading=add(host,'h3');heading.className='daily-readiness-heading';heading.setAttribute('aria-live','polite');
    const reason=add(host,'p'),recommendation=add(host,'p'),metrics=add(host,'p'),groups=add(host,'p');
    reason.className='daily-readiness-reason';recommendation.className='daily-readiness-advice';metrics.className=groups.className='daily-readiness-meta';
    const label=add(host,'label','Samopoczucie (opcjonalnie)');
