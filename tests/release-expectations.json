@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.15",
-      "cache": "moja-silownia-shell-v117-4.7.15",
+      "version": "4.7.16",
+      "cache": "moja-silownia-shell-v118-4.7.16",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,17 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "dashboard-cyan-ui.js": {
-      "production": "6ff1c42a6a73eab22ab4a4b677460a6acedb008f",
-      "preview": "b100601d933750d80134805ad1e01d3b918496ae"
-    }
-  },
+  "differences": {},
   "integrity": {
     "productionRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "previewRef": "ef029046ceabca3f17e5555207ded2e33ac99972",
     "stagingBaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
-    "previousReleaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
+    "previousReleaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "previousPreviewRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
@@ -35,6 +30,16 @@
       "tests/daily-readiness-browser.cjs",
       "tests/release-expectations.json",
       ".github/workflows/staging-release.yml"
+    ],
+    "productionPromotionBaseRef": "ef029046ceabca3f17e5555207ded2e33ac99972",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "dashboard-cyan-ui.js",
+      "index.html",
+      "modules/daily-readiness-core.js",
+      "modules/daily-readiness-ui.js",
+      "styles/daily-readiness.css",
+      "sw.js"
     ]
   },
   "previousPreview": {
@@ -85,7 +90,10 @@
       "modules/workout-start.js": 1,
       "modules/workout-session.js": 1,
       "modules/storage-writer.js": 3,
-      "dashboard-cyan-ui.js": 3
+      "dashboard-cyan-ui.js": 4,
+      "modules/daily-readiness-core.js": 1,
+      "modules/daily-readiness-ui.js": 1,
+      "styles/daily-readiness.css": 1
     },
     "preview": {
       "muscle-fatigue-core.js": 8,
