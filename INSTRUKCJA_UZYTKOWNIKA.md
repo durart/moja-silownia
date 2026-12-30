@@ -1,15 +1,15 @@
 # Moja Siłownia — instrukcja użytkownika
 
-Wersja dokumentacji: 2.13 | Aplikacja: 4.7.16 | Aktualizacja: 30.12.2026
+Wersja dokumentacji: 2.14 | Aplikacja: 4.7.17 | Aktualizacja: 30.12.2026
 
 ### Stabilne cele kolejnych serii
 Przy różnej liczbie serii sprawdzony wspólny ciężar pozostaje w niezapisanych, nieedytowanych seriach także po zmianie powtórzeń lub RIR w innej serii. Asystent nie wraca wtedy do przypadkowych ciężarów z historii. Po serii z mniejszym zapasem niż cel zachowuje punkt odniesienia i podpowiada, że w razie potrzeby należy zmniejszyć ciężar. Ręczne korekty i wyniki zapisane pozostają nienaruszone; blokady bezpieczeństwa, zmiana sprzętu, tryb regeneracyjny i wycofywanie niepotwierdzonej progresji nadal działają.
 
-### Nadanie nazwy tej samej maszynie
-Przy zmianie nazwy sprzętu wybierz „Ta sama maszyna — tylko zmiana nazwy” albo „Inna maszyna — zmiana sprzętu”. Pierwsza opcja zachowuje tożsamość sprzętu i nie tworzy flagi zmiany. Druga nadal stosuje dotychczasowe blokady. Nie używaj tej samej nazwy dla różnych urządzeń. Jeśli wcześniejszy wpis ma dwie jednoznacznie zapisane etykiety tego samego rodzaju sprzętu i dotyczył naprawdę jednej maszyny, w „Dostosuj sprzęt i skok ciężaru” możesz potwierdzić ten konkretny wpis. Oryginalne serie i notatki pozostają w historii; korekta działa tylko dla potwierdzonego treningu, a nie dla wszystkich dawnych nieoznaczonych maszyn.
+### Nazwa sprzętu i rzeczywista zmiana maszyny
+Nazwa maszyny jest wyłącznie opisem. Wpisanie, poprawienie lub usunięcie nazwy nie wpływa na ciężar, porównywanie serii ani progresję. Tylko przy rzeczywistym przejściu na inne urządzenie wybierz istniejące oznaczenie „Inna maszyna / sprzęt” w notatce do ćwiczenia. Asystent nie przenosi wyników przez taką oznaczoną zmianę; po kolejnym normalnym treningu korzysta z nowego punktu wyjścia. Rodzaj oporu i rzeczywisty skok ciężaru pozostają ustawieniami technicznymi. Dawne zapisy i potwierdzone korekty nie są zmieniane.
 
 ### Dobór historii po zmianie sprzętu
-W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**. Wpisz odrębną nazwę dla każdej maszyny tego samego typu i używaj tej samej nazwy, kiedy do niej wrócisz. Nowe serie są zapisywane z oznaczeniem użytego sprzętu; starsze zapisy nie są zmieniane. Po zmianie aplikacja może skorzystać z wyników na tym samym oznaczonym sprzęcie nawet z innego planu. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii karta pokazuje cel każdej aktualnej serii od razu, bez rozwijania uzasadnienia. Używa sprawdzonego ciężaru z tego samego sprzętu, jeśli odpowiada dzisiejszemu celowi. Jeśli brakuje podstaw, wskazuje ręczny dobór ciężaru zamiast zgadywać kilogramy. Poprzednie wyniki są pod „Pokaż uzasadnienie”. Nie zwiększa automatycznie ciężaru i nie zmienia zapisanej historii.
+W podpowiedzi ćwiczenia rozwiń **Dostosuj sprzęt i skok ciężaru**, by ustawić rodzaj oporu i minimalny skok ciężaru. Nazwa jest tylko informacją dla użytkownika. Przy ręcznie oznaczonej fizycznej zmianie urządzenia aplikacja nie miesza wcześniejszych serii z nowym punktem wyjścia. Starsze zapisy nie są zmieniane. Jeśli nie ma potwierdzonego wyniku, ustaw ciężar ręcznie. Przy różnej liczbie serii karta pokazuje cel każdej aktualnej serii od razu, bez rozwijania uzasadnienia. Używa sprawdzonego ciężaru z tego samego sprzętu, jeśli odpowiada dzisiejszemu celowi. Jeśli brakuje podstaw, wskazuje ręczny dobór ciężaru zamiast zgadywać kilogramy. Poprzednie wyniki są pod „Pokaż uzasadnienie”. Nie zwiększa automatycznie ciężaru i nie zmienia zapisanej historii.
 
 
 [Aplikacja](https://durart.github.io/moja-silownia/)
