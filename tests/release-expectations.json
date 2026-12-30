@@ -1,8 +1,8 @@
 {
   "surfaces": {
     "production": {
-      "version": "4.7.15",
-      "cache": "moja-silownia-shell-v117-4.7.15",
+      "version": "4.7.16",
+      "cache": "moja-silownia-shell-v119-4.7.16",
       "storageKey": "moja-silownia-v01"
     },
     "preview": {
@@ -11,33 +11,12 @@
       "storageKey": "moja-silownia-preview-v01"
     }
   },
-  "differences": {
-    "dashboard-cyan-ui.js": {
-      "production": "6ff1c42a6a73eab22ab4a4b677460a6acedb008f",
-      "preview": "b100601d933750d80134805ad1e01d3b918496ae"
-    },
-    "assistant/recommendation-safety.js": {
-      "production": "206df3e64e0ba970ecec425c1d9fc231acf86ee7",
-      "preview": "ba89d151dab3b9c3ceac40e3406656ac2db5bef4"
-    },
-    "assistant/equipment-settings-ui.js": {
-      "production": "e757c7e41f7800b5e7de17e36a95dda5b048907f",
-      "preview": "6fa73964281a7692890c869ef21ca3f99b1b1f65"
-    },
-    "modules/exercise-notes-ui.js": {
-      "production": "ba8439c9495e9684713adffcd46bd10aecd966a2",
-      "preview": "9458b1a08fc151a04803f7e55d7904b721df15d0"
-    },
-    "modules/coach-core.js": {
-      "production": "c0e6108235413d45a457943d7b2d2eb5e8f5b2bd",
-      "preview": "485fccc2482c49569e2f892ea4d7f354f5f77be7"
-    }
-  },
+  "differences": {},
   "integrity": {
-    "productionRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
+    "productionRef": "8abf6eaedd2e10f9c27aa4233a547383853b02dd",
     "previewRef": "dab3ac04b2e2c48ed61ecce519ea058b2bfd5e3a",
     "stagingBaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
-    "previousReleaseRef": "1a7330af1d74b01f6a9d9f161c3ea253415431d7",
+    "previousReleaseRef": "c6cb4808d49e003c67c8ff5a05479128f47478b8",
     "previousPreviewRef": "f12879184eb473964ba61ee2045347d3ee277875",
     "stagingAllowedPaths": [
       "preview/INSTRUKCJA_UZYTKOWNIKA.md",
@@ -57,6 +36,20 @@
       "preview/modules/coach-core.js",
       "tests/equipment-label-correction.test.cjs",
       "tests/equipment-history-475-browser.cjs"
+    ],
+    "productionPromotionBaseRef": "dab3ac04b2e2c48ed61ecce519ea058b2bfd5e3a",
+    "productionPromotionPaths": [
+      "INSTRUKCJA_UZYTKOWNIKA.md",
+      "dashboard-cyan-ui.js",
+      "index.html",
+      "modules/daily-readiness-core.js",
+      "modules/daily-readiness-ui.js",
+      "styles/daily-readiness.css",
+      "sw.js",
+      "assistant/recommendation-safety.js",
+      "assistant/equipment-settings-ui.js",
+      "modules/exercise-notes-ui.js",
+      "modules/coach-core.js"
     ]
   },
   "previousPreview": {
@@ -68,7 +61,7 @@
       "muscle-fatigue-core.js": 8,
       "assistant/assistant-progression.js": 203,
       "assistant/assistant-progression-ui.js": 320,
-      "assistant/equipment-settings-ui.js": 202,
+      "assistant/equipment-settings-ui.js": 203,
       "assistant/adaptive-adapter.js": 4,
       "assistant/trainer-preparation.js": 327,
       "progress-core-v2.js": 314,
@@ -94,7 +87,7 @@
       "modules/plan-optimizer-core.js": 1,
       "modules/plan-optimizer-ui.js": 1,
       "styles/plan-optimizer.css": 1,
-      "modules/coach-core.js": 4,
+      "modules/coach-core.js": 5,
       "modules/coach-ui.js": 4,
       "styles/coach.css": 2,
       "modules/analysis-sessions.js": 1,
@@ -102,12 +95,15 @@
       "modules/bootstrap.js": 2,
       "modules/junior-core.js": 1,
       "modules/junior-ui.js": 2,
-      "assistant/recommendation-safety.js": 3,
-      "modules/exercise-notes-ui.js": 311,
+      "assistant/recommendation-safety.js": 4,
+      "modules/exercise-notes-ui.js": 312,
       "modules/workout-start.js": 1,
       "modules/workout-session.js": 1,
       "modules/storage-writer.js": 3,
-      "dashboard-cyan-ui.js": 3
+      "dashboard-cyan-ui.js": 4,
+      "modules/daily-readiness-core.js": 1,
+      "modules/daily-readiness-ui.js": 1,
+      "styles/daily-readiness.css": 1
     },
     "preview": {
       "muscle-fatigue-core.js": 8,

@@ -10,6 +10,9 @@ function previousNote(id, forWarning = false) {
   let newerWorking = false;
   for (const session of state.sessions || []) {
     if (!session.sets?.some(set => String(set.exerciseId) === String(id))) continue;
+    const exercise=state.exercises?.find(e=>String(e.id)===String(id));
+    const corrected=exercise&&window.MojaRecommendationSafety?.confirmedCorrection?.(session,exercise);
+    if(forWarning&&corrected){if(session.sessionMode!=='recovery'&&session.sets.some(r=>String(r.exerciseId)===id&&window.MojaSetObservation?.isTrustedWorking(r)))newerWorking=true;continue;}
     const note = getExerciseNote(session.exerciseNotes, id);
     if (note.text.trim() || note.flag !== 'none') {
       if (!forWarning || note.flag !== 'equipment' || !newerWorking) return note;
@@ -81,7 +84,8 @@ function decorateHistory() {
       const note = getExerciseNote(session.exerciseNotes,id);
       const exercise = state.exercises.find(e=>String(e.id)===id);
       const p = document.createElement('p');
-      const flag = flagLabels.find(([value])=>value===note.flag)?.[1];
+      const corrected=exercise&&window.MojaRecommendationSafety?.confirmedCorrection?.(session,exercise);
+      const flag = corrected?'Potwierdzono tę samą maszynę (korekta)':flagLabels.find(([value])=>value===note.flag)?.[1];
       p.textContent = (exercise?.name || 'Ćwiczenie')+': '+note.text+(note.flag!=='none'?' ['+flag+']':'');
       block.append(p);
     }

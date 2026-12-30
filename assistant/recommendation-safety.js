@@ -12,15 +12,88 @@
   return (sleep!==null&&sleep<6)||(battery!==null&&battery<30)||(score!==null&&score<50)||
    /^(bad|poor|low|slabo|słabo|zle|źle|tired|1|2)$/i.test(String(pre?.feeling??''));
  }
- const equipmentContext=exercise=>JSON.stringify([exercise?.id??null,exercise?.equipmentType??null,exercise?.equipment??null,exercise?.equipmentStepKg??null,exercise?.resistanceKind??null,exercise?.weightConvention??null,...(exercise?.equipmentLabel?[exercise.equipmentLabel]:[])]);
  const typeAliases={Sztanga:'barbell',Hantle:'dumbbell',Maszyna:'machine_stack',Wyciąg:'machine_stack'};
- const equipmentIdentity=exercise=>{
+ const normalizeLabel=value=>String(value??'').trim().normalize('NFC').toLowerCase();
+ const rawEquipmentIdentity=exercise=>{
   const type=exercise?.equipmentType||exercise?.equipment||'';
-  return JSON.stringify([typeAliases[type]??type,String(exercise?.equipmentLabel??'').trim().normalize('NFC').toLowerCase(),exercise?.resistanceKind??null,exercise?.weightConvention??null]);
+  return JSON.stringify([typeAliases[type]??type,normalizeLabel(exercise?.equipmentLabel),exercise?.resistanceKind??null,exercise?.weightConvention??null]);
  };
+ const identityParts=value=>{
+  try{const p=JSON.parse(value);return Array.isArray(p)&&p.length===4&&typeof p[0]==='string'&&typeof p[1]==='string'&&p[1].length<=60&&
+   typeof value==='string'&&JSON.stringify(p)===value?p:null;}catch{return null;}
+ };
+ const sameKind=(a,b)=>{const x=identityParts(a),y=identityParts(b);return !!x&&!!y&&x[0]===y[0]&&x[2]===y[2]&&x[3]===y[3];};
+ function aliasFor(exercise,identity){
+  const aliases=Array.isArray(exercise?.equipmentAliases)?exercise.equipmentAliases:[];
+  const matches=aliases.filter(a=>a?.identity===identity&&sameKind(a.identity,a.canonical)&&
+   typeof a.contextLabel==='string'&&normalizeLabel(a.contextLabel)===identityParts(a.canonical)[1]);
+  return matches.length===1?matches[0]:null;
+ }
+ const canonicalIdentity=(exercise,identity)=>aliasFor(exercise,identity)?.canonical??identity;
+ const equipmentIdentity=exercise=>canonicalIdentity(exercise,rawEquipmentIdentity(exercise));
+ const equipmentContext=exercise=>{
+  const label=aliasFor(exercise,rawEquipmentIdentity(exercise))?.contextLabel??exercise?.equipmentLabel;
+  return JSON.stringify([exercise?.id??null,exercise?.equipmentType??null,exercise?.equipment??null,exercise?.equipmentStepKg??null,exercise?.resistanceKind??null,exercise?.weightConvention??null,...(label?[label]:[])]);
+ };
+ // Explicit renaming leaves the physical identity unchanged. Reject collisions
+ // with known different machines rather than merge their history automatically.
+ function renameEquipment(previous,next,sessions=[]){
+  const before=equipmentIdentity(previous),raw=rawEquipmentIdentity(next);
+  if(!sameKind(before,raw))return null;
+  if(equipmentIdentity(next)===before)return next;
+  const previousAlias=aliasFor(previous,rawEquipmentIdentity(previous));
+  if(aliasFor(previous,raw))return null;
+  if((Array.isArray(sessions)?sessions:[]).some(s=>Array.isArray(s?.sets)&&s.sets.some(r=>String(r.exerciseId)===String(previous.id)&&r.equipmentIdentity===raw)))return null;
+  const aliases=(Array.isArray(previous.equipmentAliases)?previous.equipmentAliases:[]).filter(a=>a?.identity!==raw);
+  if(aliases.length>=100)return null;
+  return {...next,equipmentAliases:[...aliases,{identity:raw,canonical:before,contextLabel:previousAlias?.contextLabel??String(previous.equipmentLabel??'')}]};
+ }
+ // An earlier false equipment flag can be resolved only for an identified
+ // session with two recorded, same-kind identities, after explicit user review.
+ function correctionCandidate(session,exercise){
+  if(session?.id==null||typeof session.date!=='string'||!Number.isFinite(Date.parse(session.date))||
+   session.exerciseNotes?.[exercise.id]?.flag!=='equipment'||!Array.isArray(session.sets))return null;
+  const rows=session.sets.filter(r=>String(r?.exerciseId)===String(exercise.id));
+  const identities=[...new Set(rows.map(r=>r.equipmentIdentity))].sort();
+  const canonical=equipmentIdentity(exercise);
+  if(identities.length!==2||identities.some(i=>!sameKind(i,canonical))||
+   !identities.some(i=>canonicalIdentity(exercise,i)===canonical))return null;
+  return {sessionId:session.id,date:session.date,identities,canonical};
+ }
+ function confirmedCorrection(session,exercise){
+  const records=Array.isArray(exercise?.equipmentCorrections)?exercise.equipmentCorrections:[];
+  const matching=records.filter(c=>c?.sessionId===session?.id&&c?.date===session?.date);
+  if(matching.length!==1||session?.exerciseNotes?.[exercise?.id]?.flag!=='equipment'||!Array.isArray(session.sets))return null;
+  const record=matching[0],identities=[...new Set(session.sets.filter(r=>String(r?.exerciseId)===String(exercise.id)).map(r=>r.equipmentIdentity))].sort();
+  if(identities.length!==2||JSON.stringify(record.identities)!==JSON.stringify(identities)||
+   identities.some(i=>!sameKind(i,record.canonical))||!identities.some(i=>canonicalIdentity(exercise,i)===record.canonical))return null;
+  return record;
+ }
+ function reviewNote(session,exercise){
+  const original=session?.exerciseNotes?.[exercise?.id];
+  return confirmedCorrection(session,exercise)?{...original,flag:'none',equipmentCorrected:true}:original;
+ }
+ function correctedSession(session,exercise){
+  const correction=confirmedCorrection(session,exercise);
+  if(!correction)return session;
+  const id=exercise.id;
+  return {...session,exerciseNotes:{...session.exerciseNotes,[id]:reviewNote(session,exercise)},
+   sets:session.sets.map(r=>String(r?.exerciseId)===String(id)?{...r,equipmentIdentity:correction.canonical}:r)};
+ }
+ function resolveEquipmentNotes(sessions,exercises){
+  const byId=new Map((Array.isArray(exercises)?exercises:[]).map(e=>[String(e.id),e]));
+  return (Array.isArray(sessions)?sessions:[]).map(s=>{
+   let changed=false,notes=s?.exerciseNotes;
+   for(const [id,n] of Object.entries(notes||{})){
+    const ex=byId.get(id);
+    if(n?.flag==='equipment'&&ex&&confirmedCorrection(s,ex)){if(!changed){notes={...notes};changed=true;}notes[id]=reviewNote(s,ex);}
+   }
+   return changed?{...s,exerciseNotes:notes}:s;
+  });
+ }
  const equipmentChangedAt=e=>Date.parse(e?.equipmentChangedAt??'');
  function sameEquipment(row,exercise){
-  if(row.equipmentIdentity!=null)return row.equipmentIdentity===equipmentIdentity(exercise);
+  if(row.equipmentIdentity!=null)return canonicalIdentity(exercise,row.equipmentIdentity)===equipmentIdentity(exercise);
   // A legacy row is usable only if no known equipment switch came after it.
   if(Number.isFinite(equipmentChangedAt(exercise)))return false;
   if(row.equipmentContext!=null&&row.equipmentContext!==equipmentContext(exercise))return false;
@@ -28,7 +101,7 @@
  }
  function equipmentHistory(sessions,exercise,now=Date.now()){
   const id=exercise?.id;
-  const source=Array.isArray(sessions)?sessions:[];
+  const source=(Array.isArray(sessions)?sessions:[]).map(s=>correctedSession(s,exercise));
   let boundary=-Infinity;
   // Old unlabelled observations cannot cross a recorded switch; positively
   // identified observations can be matched even when returning to old equipment.
@@ -140,5 +213,5 @@
   };
   return {...advice,action:reason==='flag'||reason==='assisted'?'review':'maintain',suggestedWeight:null,reason:descriptions[reason]??'Brak podstaw do automatycznej zmiany obciążenia.',safetyReason:reason};
  }
- return Object.freeze({flagNeedsReview,readinessCaution,equipmentContext,equipmentIdentity,sameEquipment,equipmentHistory,recentFlaggedSession,currentBlock,historyBlock,blockedAdvice,rowContext,contextKey,manualHistory});
+ return Object.freeze({flagNeedsReview,readinessCaution,equipmentContext,equipmentIdentity,rawEquipmentIdentity,renameEquipment,correctionCandidate,confirmedCorrection,reviewNote,resolveEquipmentNotes,sameEquipment,equipmentHistory,recentFlaggedSession,currentBlock,historyBlock,blockedAdvice,rowContext,contextKey,manualHistory});
 });
