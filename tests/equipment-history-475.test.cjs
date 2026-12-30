@@ -29,16 +29,16 @@ test('3 to 2: complete same-equipment history becomes a reference, not a missing
  assert.equal(a.advice.suggestedWeight,null);
  assert.equal(safety.recentFlaggedSession([legacy,old],'raise'),null);
 });
-test('returns to exact equipment from another plan; skips newer dumbbells, other same-type machine and recovery',()=>{
+test('names are descriptive: matches same type, skips newer incompatible type and recovery',()=>{
  const a=prepare([attempts(1,dumbbells,[[20,12,1],[20,12,1]]),attempts(2,second,[[95,12,1],[95,12,1]]),attempts(3,current,two,{},'A','recovery'),attempts(4,current,two)]);
- assert.deepEqual(a.rows.map(r=>r.weight),[73,73]);assert.equal(a.advice.lastTopWeight,73);
+ assert.deepEqual(a.rows.map(r=>r.weight),[95,95]);assert.equal(a.advice.lastTopWeight,95);
 });
-test('no prior session on a new labelled machine: no carry-over from untagged records or another machine',()=>{
+test('adding a label, including an old label timestamp, does not invalidate comparable records',()=>{
  const a=prepare([legacy,attempts(4,current,two)],{...second,equipmentChangedAt:ago(1)});
- assert.deepEqual(a.rows.map(r=>r.weight),[null,null]);assert.equal(a.advice.ipeBlock,'equipment_review');
+ assert.deepEqual(a.rows.map(r=>r.weight),[73,73]);assert.notEqual(a.advice.ipeBlock,'equipment_review');
 });
 test('mixed equipment attempt is never passed off as valid shorter evidence',()=>{
- const mix=attempts(1,current,two);mix.sets[1].equipmentIdentity=safety.equipmentIdentity(second);
+ const mix=attempts(1,current,two);mix.sets[1].equipmentIdentity=safety.equipmentIdentity(dumbbells);
  assert.equal(safety.equipmentHistory([mix],current)[0].sets.length,0);
 });
 test('same machine identity survives changing the increment; active and recent pain gates stay in place',()=>{

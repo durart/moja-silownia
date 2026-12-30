@@ -57,7 +57,7 @@ test('a hard completed working set retains the safe starting reference and displ
 test('flag, equipment, recovery, preferences and manual series count never resurrect the stable reference',()=>enabled(()=>{
  for(const apply of [
   s=>{s.activeExerciseNotes={raise:{flag:'pain'}};},
-  s=>{s.exercises[0]={...exercise,equipmentLabel:'Machine B'};},
+  s=>{s.exercises[0]={...exercise,equipment:'Hantle'};},
   s=>{s.activeSessionMode='recovery';},
   s=>{s.trainerSettings={weights:false};},
   s=>{drafts.append(s,'raise',0);}
